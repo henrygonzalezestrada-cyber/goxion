@@ -102,6 +102,8 @@
   function field(box,label,type,value="",options={}){
     const l=el("label","",label);const f=el(type==="textarea"?"textarea":type==="select"?"select":"input");
     if(type!=="textarea"&&type!=="select")f.type=type;
+    // La etiqueta explícita evita que las opciones del select formen parte del nombre accesible.
+    f.setAttribute("aria-label",label);
     for(const [k,v] of Object.entries(options))f.setAttribute(k,String(v));
     f.value=value;l.append(f);box.append(l);return f;
   }
