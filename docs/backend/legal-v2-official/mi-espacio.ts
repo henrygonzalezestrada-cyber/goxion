@@ -54,6 +54,21 @@ Deno.serve(async(req)=>{
       }
     }
 
+    // K5: this informational receipt is bound to the validated client session.
+    // No legal consent or financial state is written.
+    if(modo==="novedades_estado"||modo==="novedades_vista"){
+      const version="nov2026-mi-espacio-lanzamiento-k5";
+      if(body?.version!==version)return respuesta({ok:false,error:"Versión de novedades no disponible."},400);
+      const receipts=supabase.from("goxion_release_seen");
+      if(modo==="novedades_vista"){
+        const saved=await receipts.upsert({cliente_id:clienteId,version},{onConflict:"cliente_id,version",ignoreDuplicates:true});
+        if(saved.error)throw saved.error;
+        return respuesta({ok:true,vista:true,version});
+      }
+      const read=await receipts.select("completed_at").eq("cliente_id",clienteId).eq("version",version).maybeSingle();
+      if(read.error)throw read.error;
+      return respuesta({ok:true,vista:!!read.data,version});
+    }
     if(modo==="completar_mision"){const gamif=await gamificacionActual(supabase,clienteId);const idx=Number(body?.mision_index);const completadas=await registrarIndices(supabase,clienteId,gamif,[idx],"cliente");return respuesta({ok:true,misiones_version:Math.max(1,Number(gamif?.misiones_version||1)),completadas,progreso:await progresoActual(supabase,clienteId,gamif)})}
     if(modo==="completar_mision_tipo"){const gamif=await gamificacionActual(supabase,clienteId);const tipo=String(body?.tipo||"").toUpperCase();const completadas=await registrarTipo(supabase,clienteId,gamif,tipo,"automatico");return respuesta({ok:true,tipo,completadas,progreso:await progresoActual(supabase,clienteId,gamif)})}
     if(modo==="importar_progreso_misiones"){const gamif=await gamificacionActual(supabase,clienteId);const version=Math.max(1,Number(gamif?.misiones_version||1));if(Number(body?.misiones_version||version)!==version)return respuesta({ok:false,error:"La ronda de misiones cambió; no se importó progreso antiguo."},409);const indices=Array.isArray(body?.indices)?body.indices:[];const completadas=await registrarIndices(supabase,clienteId,gamif,indices,"migracion_local");return respuesta({ok:true,completadas,progreso:await progresoActual(supabase,clienteId,gamif)})}
