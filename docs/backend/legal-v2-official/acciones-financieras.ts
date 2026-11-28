@@ -1,3 +1,4 @@
+import { actualizarDivisas } from "./finanzas-divisas.mjs";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.116.0";
 
 const cors = {
@@ -284,6 +285,12 @@ Deno.serve(async (req) => {
         modo:"propuesta_sin_acreditacion",acreditada:false,cobrable:false});
     }
 
+    // K6.2: el proveedor externo solo recibe pares de monedas, tras validar Admin.
+    if (action === "finanzas_actualizar_divisas") {
+      const resultado = await actualizarDivisas(sb);
+      return json({ok:true,accion:action,resultado,operation_id:operationId});
+    }
+
     // K6: Admin autentica una sola vez, el RPC valida saldo y registra efectos.
     if (["admin_cotizar_pago_externo","admin_registrar_pago_externo","finanzas_resumen","finanzas_registrar_movimiento","finanzas_configurar_costo"].includes(action)) {
       const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
@@ -306,13 +313,13 @@ Deno.serve(async (req) => {
           p_fecha_pago:data.fecha_pago,p_evidencia_nota:String(data.evidencia_nota).trim(),p_operation_id:key,p_confirmado:true};
       } else if(action==="finanzas_resumen"){
         if(!first.test(String(data.mes||"")))return json({ok:false,codigo:"FIN_MES_INVALIDO",error:"Selecciona un mes válido."},400);
-        rpc="goxion_finanzas_resumen_v1";args={p_mes:data.mes};
+        rpc="goxion_finanzas_resumen_divisas_v1";args={p_mes:data.mes};
       } else if(action==="finanzas_configurar_costo"){
         const servicio=String(data.servicio_id||"");
         const currency=String(data.moneda||"");
         const original=Number(data.importe_original),periodicity=Number(data.periodicidad_meses),rate=Number(data.tipo_cambio_mxn);
         const market=data.mercado_mensual_mxn===null||data.mercado_mensual_mxn===undefined?null:Number(data.mercado_mensual_mxn);
-        if(!uuid.test(servicio)||!["MXN","TRY","INR"].includes(currency)||!Number.isFinite(original)||original<0||
+        if(!uuid.test(servicio)||!["MXN","TRY","INR","ARS"].includes(currency)||!Number.isFinite(original)||original<0||
           ![1,12].includes(periodicity)||!Number.isFinite(rate)||rate<=0||!date.test(String(data.tipo_cambio_fecha||""))||
           (data.vencimiento&&!date.test(String(data.vencimiento)))||(market!==null&&(!Number.isFinite(market)||market<0||!date.test(String(data.mercado_revisado||""))))||data.confirmado!==true)
           return json({ok:false,codigo:"FIN_COSTO_INVALIDO",error:"Revisa moneda, importe, periodicidad y fechas."},400);

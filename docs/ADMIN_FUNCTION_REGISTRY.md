@@ -308,3 +308,6 @@ Propietario único: `assets/js/ayuda/20-release-announcement.js` / `GOXION_RELEA
 
 ## K6 · Candidato Finanzas
 `gxFinOpenModule`, `gxFinOpenPayment`, `gxFinOpenState`: `assets/js/admin/38-admin-finanzas.js`. Sólo se habilita al publicar el candidato tras QA. Admin autentica la Edge; la escritura contable sigue en motor V1. Detalle en [registro K6](GOXION_BLOQUE_K6_ADMIN_FINANZAS_2026-11-28.md).
+
+### K6.2 · Referencias de divisas
+`acciones-financieras.finanzas_actualizar_divisas` y `finanzas_resumen` son las únicas rutas Admin. La primera actualiza una referencia pública de divisas tras autenticar; la segunda reutiliza el resumen contable y calcula proyección sin modificar costos base ni pagos. Evento `goxion:admin:session-ready` del dueño de sesión, consumidor `38-admin-finanzas.js`. [Registro K6.2](GOXION_BLOQUE_K62_DIVISAS_ADMIN_2026-11-28.md).

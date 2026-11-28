@@ -28,6 +28,56 @@
   }
   const finance=(action,data)=>request("acciones-financieras",action,data);
   let report=null,loadingGeneration=0;
+  const fxCodes=["TRY","INR","ARS"];
+  let fxToken="", fxPending=null, fxRates=[], fxState="";
+  const fxMoney=n=>Number(n).toLocaleString("es-MX",{minimumFractionDigits:4,maximumFractionDigits:8});
+  function renderFx(rows=fxRates){
+    const block=$("gx-fin-fx-rates"), status=$("gx-fin-fx-status");
+    if(!block||!status)return;
+    fxRates=Array.isArray(rows)?rows:[];
+    block.replaceChildren();
+    const byCode=new Map(fxRates.map(x=>[x.moneda,x]));
+    for(const code of fxCodes){
+      const q=byCode.get(code), tile=el("div","gx-fin-fx-rate"+(q?.desactualizada?" stale":""));
+      tile.append(el("small","",code+" → MXN"),el("strong","",q?"$"+fxMoney(q.tipo_cambio_mxn):"—"),
+        el("small","",q?(q.desactualizada?"Anterior · ":"")+q.fecha_fuente:"Sin dato validado"));
+      block.append(tile);
+    }
+    const labels={actualizado:"Cotizaciones consultadas · Frankfurter.",cache:"Consulta reciente · Frankfurter.",
+      parcial:"Actualización parcial. Se conservan los últimos datos válidos.",
+      respaldo:"Proveedor no disponible. Se conservan los últimos datos válidos.",
+      sin_datos:"Sin cotizaciones disponibles. Se utiliza el costo base registrado.",
+      error:"No se pudo consultar. Se mantiene el último dato registrado.",consultando:"Consultando cotizaciones…"};
+    status.textContent=(labels[fxState]||"Cotizaciones de referencia.")+
+      (fxRates.some(x=>x.desactualizada)?" Hay cotizaciones de más de 7 días.":"")+
+      " Solo proyecciones; no modifica pagos reales.";
+  }
+  function refreshDivisas(){
+    const token=core?.getAdminToken();
+    if(!token)return Promise.resolve();
+    if(fxPending?.token===token)return fxPending.promise;
+    fxState="consultando";renderFx();$("gx-fin-fx-refresh").disabled=true;
+    const promise=(async()=>{
+      try{
+        const result=await finance("finanzas_actualizar_divisas",{});
+        if(core.getAdminToken()!==token)return;
+        if(result?.ok!==true)throw Error("FX_NO_DISPONIBLE");
+        fxState=result.estado;renderFx(result.tasas);
+      }catch{
+        if(core.getAdminToken()===token){fxState="error";renderFx();}
+      }finally{
+        if(fxPending?.token===token){fxPending=null;$("gx-fin-fx-refresh").disabled=false;}
+      }
+      if(core.getAdminToken()===token)await load();
+    })();
+    fxPending={token,promise};return promise;
+  }
+  function onSession(){
+    const token=core?.getAdminToken();
+    if(!token){fxToken="";return;}
+    if(token!==fxToken){fxToken=token;load();refreshDivisas();}
+    else load();
+  }
   function row(name,sub,value){
     const r=el("div","gx-fin-row");const left=el("div");left.append(el("strong","",name));
     if(sub)left.append(el("small","",sub));r.append(left,el("strong","",value));return r;
@@ -50,15 +100,16 @@
     const current=el("div","gx-fin-metrics");
     current.append(metric("Saldo actual",cents(data.saldo_actual_centavos)),
       metric("Saldo vencido (por cobrar)",cents(data.saldo_vencido_actual_centavos),"negative"),
-      metric("Costo mensual equivalente",money(data.costo_mensual_proyectado_mxn)),
+      metric("Costo mensual proyectado",money(data.costo_mensual_proyectado_mxn)),
       metric("Utilidad bruta proyectada",money(data.margen_bruto_proyectado_mxn),"positive"));
-    out.append(current);
+    out.append(current,el("p","","Proyección con la cotización de referencia más reciente disponible; los desembolsos pagados no se revaloran."));
     if(data.clientes_no_cotizados)out.append(el("p","gx-fin-error",data.clientes_no_cotizados+" cliente(s) sin cotización conciliada; sus saldos no se incluyeron."));
     out.append(el("h3","","Cuentas madres"));
     const list=el("div","gx-fin-table");
     for(const p of data.plataformas||[]){
       let detail=p.cuentas+" contratada(s) · "+money(p.costo_mensual_mxn)+" por cuenta/mes";
       if(p.moneda)detail+=" · "+p.importe_original+" "+p.moneda+"/"+(p.periodicidad_meses===12?"año":"mes");
+      if(p.tipo_cambio_referencia_fecha)detail+=" · Referencia "+p.tipo_cambio_referencia_fecha+" · Base "+money(p.costo_mensual_base_mxn);
       if(p.vencimiento)detail+=" · Renovación: "+p.vencimiento+(p.vencimiento_confirmado?"":" (por confirmar)");
       if(p.mercado_mensual_mxn!==null&&p.mercado_mensual_mxn!==undefined)detail+=" · Mercado "+money(p.mercado_mensual_mxn);
       const item=row(p.nombre,detail,money(p.costo_total_mxn));
@@ -82,7 +133,7 @@
       const data=await finance("finanzas_resumen",{mes:mes+"-01"});
       if(generation!==loadingGeneration)return;
       if(data?.ok!==true)throw Error("Sin datos financieros conciliados.");
-      report=data;render(data);status.textContent="Actualizado · "+data.fecha_snapshot;
+      report=data;render(data);if(Array.isArray(data.divisas))renderFx(data.divisas);status.textContent="Actualizado · "+data.fecha_snapshot;
       $("gx-fin-expense").disabled=false;$("gx-fin-loss").disabled=false;
     }catch(e){if(generation===loadingGeneration){status.className="gx-fin-error";status.textContent=e.message;}}
   }
@@ -174,9 +225,10 @@
   function configureCost(platform){
     const ctx=dialog("Costo de "+platform.nombre,"Conserva importe original, periodicidad y referencia de mercado. No registra egreso ni cambia precios de venta.");
     if(!ctx)return;
+    ctx.fields.append(el("p","","El cambio ingresado es el de tu costo base; la proyección utiliza la cotización de referencia disponible."));
     const currency=field(ctx.fields,"Moneda","select","",{required:""});
-    for(const c of ["MXN","TRY","INR"])option(currency,c,c);currency.value=platform.moneda||"MXN";
-    const original=field(ctx.fields,"Importe por cuenta (moneda original)","number",platform.importe_original??platform.costo_mensual_mxn,{required:"",min:"0",step:".01"});
+    for(const c of ["MXN","TRY","INR","ARS"])option(currency,c,c);currency.value=platform.moneda||"MXN";
+    const original=field(ctx.fields,"Importe por cuenta (moneda original)","number",platform.importe_original??platform.costo_mensual_base_mxn??platform.costo_mensual_mxn,{required:"",min:"0",step:".01"});
     const period=field(ctx.fields,"Periodicidad","select","",{required:""});
     option(period,"1","Mensual");option(period,"12","Anual");period.value=String(platform.periodicidad_meses||1);
     const rate=field(ctx.fields,"Tipo de cambio (pesos por unidad)","number",platform.tipo_cambio_mxn??1,{required:"",min:".00000001",step:".00000001"});
@@ -238,8 +290,11 @@
     $("gx-fin-expense").addEventListener("click",()=>movement("egreso"));
     $("gx-fin-loss").addEventListener("click",()=>movement("incobrable"));
     // No request on login screen; first successful Admin load refreshes.
-    window.addEventListener("goxion:admin:updated",()=>{if(core?.getAdminToken())load();});
-    if(core?.getAdminToken())load();
+    $("gx-fin-fx-refresh").addEventListener("click",refreshDivisas);
+    renderFx();
+    window.addEventListener("goxion:admin:session-ready",onSession);
+    window.addEventListener("goxion:admin:updated",()=>{if(core?.getAdminToken())onSession();});
+    if(window.__GOXION_ADMIN_READY&&core?.getAdminToken())onSession();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

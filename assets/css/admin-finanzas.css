@@ -28,3 +28,12 @@
 .gx-fin-dialog textarea{min-height:76px;resize:vertical}
 .gx-fin-error{color:#ff9ba7!important;overflow-wrap:anywhere}
 @media(max-width:400px){.gx-fin-client-actions .gx-fin-action.primary{width:100%}.gx-fin-dialog{padding:16px}}
+
+/* K6.2: cotización compacta, separada de dinero acreditado. */
+.gx-fin-fx{display:grid;gap:7px;margin-top:4px}
+.gx-fin-fx .gx-fin-heading{align-items:center}
+.gx-fin-fx-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.gx-fin-fx-rate{display:grid;gap:3px;background:rgba(255,255,255,.055);padding:10px;border-radius:12px;min-width:0}
+.gx-fin-fx-rate small{color:var(--text-secondary,#a7b7c4);font-size:.73rem;overflow-wrap:anywhere}
+.gx-fin-fx-rate strong{font-variant-numeric:tabular-nums;font-size:.98rem;overflow-wrap:anywhere}
+.gx-fin-fx-rate.stale small{color:#ffc788}

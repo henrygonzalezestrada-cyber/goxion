@@ -7,7 +7,7 @@
 <title>GOXION // ADMIN</title>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="./assets/css/admin.css?v=20261011j">
-<link rel="stylesheet" href="./assets/css/admin-finanzas.css?v=k6-1">
+<link rel="stylesheet" href="./assets/css/admin-finanzas.css?v=k6-2">
 <link rel="stylesheet" href="./assets/css/admin-recordatorios.css?v=20261019c">
 <link rel="stylesheet" href="./assets/css/admin-prorrogas-vencidas.css?v=20261118-1">
 <link rel="stylesheet" href="./assets/css/admin-legal-bajas.css?v=legal-general-1">
@@ -107,13 +107,18 @@
 <div class="gx-business-panel-body">
 <div class="gx-kpi-strip">
 <div class="gx-kpi-card gx-kpi-blue"><span class="gx-kpi-label">Ingresos previstos</span><strong id="kpi-ingresos">$0.00</strong><small>Mensualidades contratadas</small></div>
-<div class="gx-kpi-card gx-kpi-red"><span class="gx-kpi-label">Costos</span><strong id="kpi-costos">$0.00</strong><small>Costo mensual equivalente</small></div>
-<div class="gx-kpi-card gx-kpi-green"><span class="gx-kpi-label">Utilidad bruta</span><strong id="kpi-ganancias">$0.00</strong><small>Proyección, no caja</small></div>
-<div class="gx-kpi-card gx-kpi-purple"><span class="gx-kpi-label">Margen</span><strong id="kpi-margen">0%</strong><small>Rentabilidad</small></div>
+<div class="gx-kpi-card gx-kpi-red"><span class="gx-kpi-label">Costos base</span><strong id="kpi-costos">$0.00</strong><small>Costo mensual equivalente</small></div>
+<div class="gx-kpi-card gx-kpi-green"><span class="gx-kpi-label">Utilidad base</span><strong id="kpi-ganancias">$0.00</strong><small>Proyección, no caja</small></div>
+<div class="gx-kpi-card gx-kpi-purple"><span class="gx-kpi-label">Margen base</span><strong id="kpi-margen">0%</strong><small>Rentabilidad</small></div>
 </div>
 <section id="gx-finanzas-panel" class="gx-fin-panel" aria-labelledby="gx-fin-title">
   <div class="gx-fin-heading"><div><h2 id="gx-fin-title">Finanzas</h2><p>Cobros acreditados, gastos y cartera.</p></div><label>Mes <input id="gx-fin-mes" type="month" aria-label="Mes financiero"></label></div>
   <div class="gx-fin-actions"><button id="gx-fin-reload" class="gx-fin-action" type="button">Actualizar</button><button id="gx-fin-expense" class="gx-fin-action primary" type="button" disabled>Registrar egreso</button><button id="gx-fin-loss" class="gx-fin-action" type="button" disabled>Registrar incobrable</button></div>
+  <div class="gx-fin-fx">
+    <div class="gx-fin-heading"><h3>Tipos de cambio</h3><button id="gx-fin-fx-refresh" class="gx-fin-action" type="button">Actualizar divisas</button></div>
+    <div id="gx-fin-fx-rates" class="gx-fin-fx-rates"></div>
+    <p id="gx-fin-fx-status" role="status">Se consultan al iniciar sesión.</p>
+  </div>
   <p id="gx-fin-status" role="status">Consulta tus movimientos.</p>
   <div id="gx-fin-report" hidden></div>
 </section>
@@ -857,7 +862,7 @@
 <script src="./assets/js/admin/01-01-inline.js?v=k6-1"></script>
 <!-- GOXION ADMIN // CAPA SUPABASE V2
          Mantiene intacta la interfaz y añade diagnóstico visible. -->
-<script id="goxion-admin-supabase-layer" src="./assets/js/admin/02-admin-supabase-layer.js"></script>
+<script id="goxion-admin-supabase-layer" src="./assets/js/admin/02-admin-supabase-layer.js?v=k6-2"></script>
 <!-- GOXION ADMIN // ESCRITURA INMEDIATA SUPABASE -->
 <script id="goxion-supabase-v3-writes" src="./assets/js/admin/03-supabase-v3-writes.js?v=20261113-b2-safe-cancel"></script>
 <!-- GOXION ADMIN // STOCK REAL + REACTIVACIÓN DE REFERIDOS -->
@@ -1016,6 +1021,6 @@
 <script src="./assets/js/admin/35-admin-prorrogas-vencidas.js?v=20261118-2"></script>
 <script src="./assets/js/admin/36-admin-legal-bajas.js?v=legal-general-1"></script>
 <script src="./assets/js/admin/37-admin-experiencia-servicio.js?v=auth-resilience-20261126"></script>
-<script src="./assets/js/admin/38-admin-finanzas.js?v=k6-1"></script>
+<script src="./assets/js/admin/38-admin-finanzas.js?v=k6-2"></script>
 </body>
 </html>
