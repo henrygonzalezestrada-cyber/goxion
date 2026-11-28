@@ -6,7 +6,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 
 const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
-const secret='synthetic-fixture-key',tasks='Conoce tus avisos [PUSH_PILOTO_GUIA]\nActiva los avisos en tu teléfono [PUSH_PILOTO_ACTIVAR]\nComparte tu experiencia [PUSH_PILOTO_FEEDBACK]';
+const secret='synthetic-fixture-key',tasks='Activa tus avisos [PUSH_PILOTO_ACTIVAR]\nComparte tu experiencia [PUSH_PILOTO_FEEDBACK]';
 function sign(role){const payload=Buffer.from(JSON.stringify({role,cliente_id:id,exp:Math.floor(Date.now()/1000)+300})).toString('base64url');return payload+'.'+createHmac('sha256',secret).update(payload).digest('base64url')}
 function fixture(file,overrides={}){
  const opts={eligible:true,legal:{},conflict:false,...overrides},writes=[],g={id:'round',cliente_id:id,misiones_activas:true,descuento:5,tareas:'Catálogo [CATALOGO]\nSoporte [SOPORTE]',misiones_version:8,cupon_ciclo:4,cupon_reclamado_ciclo:4,cupon_reclamado:true,cupon_reclamado_at:'2026-01-01'};
@@ -51,8 +51,8 @@ test('native round renders without competing preview; no write-enabled client ne
  const source=readFileSync('preview/mi-espacio-v2/official-feed-runtime-k3.js','utf8');
  const fn=source.slice(source.indexOf('function missionInfo('),source.indexOf('function benefitState('));
  const info=vm.runInNewContext(fn+';missionInfo')({gamificacion:{misiones_activas:true,tareas:tasks,descuento:20,misiones_version:9,cupon_ciclo:5,cupon_reclamado_ciclo:4},misiones_progreso:[]});
- assert.equal(info.pushPilot,true);assert.equal(info.done,0);assert.equal(info.total,3);assert.equal(info.claimed,false);
- assert.match(source,/if\(mi\.pushPilot&&kind\.startsWith\('push_piloto_'\)\).*openSettings\(\);return\}\s*if\(!ENABLE_WRITES\)return;/);
+ assert.equal(info.pushPilot,true);assert.equal(info.done,0);assert.equal(info.total,2);assert.equal(info.claimed,false);
+ assert.match(source,/if\(mi\.pushPilot&&kind\.startsWith\('push_piloto_'\)\).*openMission\(kind\);return\}\s*if\(!ENABLE_WRITES\)return;/);
  assert.match(readFileSync('assets/js/ayuda/24-push-piloto.js','utf8'),/host\.hasAttribute\("data-gxb-push-pilot"\)/);
  assert.match(readFileSync('admin.html','utf8'),/onclick="gxActivatePushMissionPilot\(\)">Activar en Casone/);
 });
@@ -61,4 +61,19 @@ test('legacy beta endpoint also blocks pilot coupon without changing earlier cou
  const f=fixture('mi-espacio-beta');Object.assign(f.g,{tareas:tasks,misiones_version:9,cupon_ciclo:5,cupon_reclamado:false,descuento:20});
  assert.equal((await f.call({modo:'reclamar_cupon'})).status,409);assert.equal(f.writes.length,0);
  f.g.tareas='Catálogo [CATALOGO]';f.g.cupon_ciclo=4;const r=await f.call({modo:'reclamar_cupon'});assert.equal(r.status,200);assert.equal(r.body.ya_reclamado,true);assert.equal(f.writes.length,0)
+});
+
+test('refine already activated K4a round without incrementing coupon cycle',async()=>{
+ const f=fixture('admin-ajustes');
+ Object.assign(f.g,{tareas:'Conoce tus avisos [PUSH_PILOTO_GUIA]\nActiva los avisos en tu teléfono [PUSH_PILOTO_ACTIVAR]\nComparte tu experiencia [PUSH_PILOTO_FEEDBACK]',misiones_activas:true,descuento:20,misiones_version:9,cupon_ciclo:5,cupon_reclamado_ciclo:4,cupon_reclamado:false});
+ assert.equal((await f.call(activate())).status,200);assert.equal(f.g.misiones_version,10);assert.equal(f.g.cupon_ciclo,5);assert.equal(f.g.tareas,tasks);
+ assert.equal((await f.call(activate())).body.ya_activa,true);assert.equal(f.writes.length,1);
+});
+test('general mission help is an independent control and uses actual tags',()=>{
+ const source=readFileSync('preview/mi-espacio-v2/official-feed-runtime-k3.js','utf8');
+ const f=source.slice(source.indexOf('function missionInstruction('),source.indexOf('function setBenefitPanel('));
+ const hint=vm.runInNewContext(f+';missionInstruction');
+ for(const raw of ['Ir al catálogo [CATALOGO]','Pago [PAGO]','Enlace [LINK:https://example.invalid]','Avisos [PUSH_PILOTO_ACTIVAR]','Experiencia [PUSH_PILOTO_FEEDBACK]'])assert(hint(raw).length>10);
+ assert.match(hint('Experiencia [PUSH_PILOTO_FEEDBACK]'),/tarjeta inteligente/);
+ assert.match(source,/data-gxb-mission-info/);assert.match(source,/aria-expanded.*String\(open\)/);
 });

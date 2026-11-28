@@ -73,7 +73,13 @@ function create({card,logo,openCancellation,storage=true,seconds=5}){
  if(!reduced())anim=panel.animate?.([{opacity:0,transform:'translateX(9px)'},{opacity:1,transform:'translateX(0)'}],{duration:260,easing:'cubic-bezier(.2,.75,.25,1)'});
  if(auto){timer=win.setTimeout(()=>hide(),seconds*1000);if(item.sig){seen=item.sig;save()}}else (isSurvey?surveyYes:back).focus({preventScroll:true});
  }
- surveyBack.onclick=()=>hide();surveyYes.onclick=()=>{if(win.GOXION_PUSH_K3?.answerFeedback(true))hide(true)};surveyNo.onclick=()=>{if(win.GOXION_PUSH_K3?.answerFeedback(false)){hide(true);win.GOXION_PUSH_K3?.openSettings()}};
+ surveyBack.onclick=()=>hide();
+ let surveyBusy=false;
+ async function respondSurvey(yes){if(surveyBusy)return;surveyBusy=true;surveyYes.disabled=surveyNo.disabled=true;
+  try{if(await win.GOXION_PUSH_K3?.answerFeedback(yes)){hide(true);if(!yes)win.GOXION_PUSH_K3?.openSettings()}}
+  finally{surveyBusy=false;surveyYes.disabled=surveyNo.disabled=false}
+ }
+ surveyYes.onclick=()=>void respondSurvey(true);surveyNo.onclick=()=>void respondSurvey(false);
  back.onclick=()=>hide();follow.onclick=()=>{const id=opened?.serviceId;if(id){hide(true);openCancellation?.(id)}};panel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();hide()}};
  function drain(){if(account&&queued&&!opened&&!closing&&visible()){const item=queued;queued=null;show(item,true)}}
  function update(view,primaryCode){latestView=view;latestPrimary=primaryCode;const id=String(view?.cliente?.id||'');if(!id){reset();return}read(id);latestView=view;latestPrimary=primaryCode;const raw=view.alertas,a=globalItem(raw,logo);items=collect(view,primaryCode,logo);const survey=win.GOXION_PUSH_K3?.feedbackItem(id);if(survey)items.push(survey);
@@ -85,6 +91,7 @@ function create({card,logo,openCancellation,storage=true,seconds=5}){
  function reset(){clearTimeout(timer);queued=null;latestView=null;latestPrimary='';account='';hide(true);items=[];last=null;seen='';lastKey='';render()}
  new win.MutationObserver(()=>{if(!visible()&&opened&&automatic)hide(true);else drain()}).observe(doc.body,{attributes:true,attributeFilter:['class']});
  win.addEventListener('goxion:push-k3-feedback',()=>{if(latestView)update(latestView,latestPrimary)});
+ win.addEventListener('goxion:push-k4-open-feedback',()=>{const survey=items.find(i=>i.kind==='push-feedback');if(survey&&visible()){card.scrollIntoView?.({behavior:reduced()?'auto':'smooth',block:'center'});show(survey)}});
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden&&opened&&automatic)hide(true);else drain()});
  return {update,reset};
 }

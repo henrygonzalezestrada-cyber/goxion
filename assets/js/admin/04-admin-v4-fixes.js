@@ -30,7 +30,7 @@
             const button=document.getElementById("gx-push-mission-activate"), status=document.getElementById("gx-push-mission-status");
             const cliente=Object.entries(typeof clientesDict==="undefined"?{}:clientesDict).find(([key])=>key.toLowerCase()==="casone")?.[1];
             if(!cliente?._id){if(status)status.textContent="No se encontró Casone. Actualiza Admin.";return;}
-            if(!confirm("¿Activar Conéctate a GOXION únicamente en Casone?\n\nSe creará una nueva ronda de prueba del 20%. El cupón anterior se conserva y el canje nuevo queda bloqueado."))return;
+            if(!confirm("¿Activar Conéctate a GOXION únicamente en Casone?\n\nSe preparará la ronda de dos actividades del 20%. El cupón anterior se conserva y el canje nuevo queda bloqueado."))return;
             if(button)button.disabled=true;
             if(status)status.textContent="Preparando la ronda…";
             try{

@@ -178,3 +178,13 @@
 @keyframes gx-k3-bell-event{0%,100%{transform:rotate(0)}18%{transform:rotate(-16deg)}36%{transform:rotate(13deg)}54%{transform:rotate(-8deg)}73%{transform:rotate(4deg)}}
 @keyframes gx-k3-clapper-event{0%,100%{transform:translateX(0)}22%{transform:translateX(1.5px)}45%{transform:translateX(-1.5px)}65%{transform:translateX(.7px)}}
 @media(prefers-reduced-motion:reduce){.gx-k3-pulse-once .gx-k3-pulso-body,.gx-k3-pulse-once .gx-k3-pulso-clapper{animation:none!important}.gx-k3-back:active{transform:none}}
+
+
+/* K4b: small inline help beside Pending; only the mirror loads this stylesheet. */
+#gx-v2-feed .gxb-tasks li[data-status="pending"]{display:grid;grid-template-columns:minmax(0,1fr) 30px;column-gap:2px;row-gap:0}
+#gx-v2-feed .gx-mission-task-info{width:30px;min-height:44px;display:grid;place-items:center;border:0;background:transparent;color:#bba5fb;padding:0;border-radius:12px;cursor:pointer}
+#gx-v2-feed .gx-mission-task-info svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#gx-v2-feed .gx-mission-task-info[aria-expanded="true"]{color:#79e6fc}
+#gx-v2-feed .gx-mission-task-info:focus-visible{outline:2px solid #79e6fc;outline-offset:-3px}
+#gx-v2-feed .gx-mission-task-hint{grid-column:1/-1;font-size:11px;line-height:1.45;color:#ccd2e5;margin:0 0 9px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.18)}
+#gx-v2-feed .gx-mission-task-hint[hidden]{display:none!important}

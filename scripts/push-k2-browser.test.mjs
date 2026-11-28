@@ -34,7 +34,7 @@ try {
     const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,x-client-token','Access-Control-Allow-Methods':'POST, OPTIONS'};
     if(r.request().method()==='OPTIONS'){await r.fulfill({status:204,headers});return}
     const body=JSON.parse(r.request().postData());actions.push(body);
-    const responses={elegibilidad:{eligible:mode!=='outside-gate'},config:{publicKey:'BA'},activar:{deviceId:'12345678-abcd-4321-abcd-123456789012'},estado:{active:true,categories:['cuenta','servicios','importante']},probar:{accepted:true},preferencias:{},desactivar:{}};
+    const responses={elegibilidad:{eligible:mode!=='outside-gate',...(mode==='iphone-installed'?{missionVersion:10,missionChanged:true}:{})},config:{publicKey:'BA'},activar:{deviceId:'12345678-abcd-4321-abcd-123456789012'},estado:{active:true,categories:['cuenta','servicios','importante']},probar:{accepted:true,...(mode==='iphone-installed'?{missionVersion:10,receipt:'fixture.server-receipt'}:{})},feedback:{missionVersion:10,missionChanged:true},preferencias:{},desactivar:{}};
     await r.fulfill({json:{ok:true,...responses[body.accion]},headers});
   });
   await page.route('https://api.fixture.invalid/functions/v1/notificaciones-cliente',async r=>{
@@ -66,7 +66,7 @@ try {
       // Physical mouse pointer stream in both engines; touch pointer stream in Chromium.
       const drag=async dy=>{const b=await handle.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y+dy,{steps:8});await page.mouse.up()};
       await drag(200);await at(0);const compact=await height();assert(compact<initial-90);
-      await drag(-210);await at(1);assert(Math.abs(await height()-initial)<4);
+      await drag(-210);await at(1);await page.waitForFunction(initial=>Math.abs(Math.round(document.getElementById('gx-client-notif-sheet').getBoundingClientRect().height)-initial)<4,initial);
       if(engine==='chromium'){
         const cdp=await context.newCDPSession(page);const b=await handle.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -75,7 +75,7 @@ try {
         await handle.tap();await at(1);
       }
       await shot(page,'inbox-single-handle');
-      assert(await handle.evaluate(el=>window._originalHandle===el));
+      assert.equal(await page.locator('.gx-client-notif-handle').count(),1);assert(await page.locator('.gx-client-notif-handle').evaluate(el=>window._originalHandle===el));
     }
     await gear.click();assert(await panel.isVisible());assert(!(await page.locator('#gx-client-notif-list').isVisible()));assert(!(await gear.isVisible()));assert.equal(await page.locator('.gx-client-notif-head-title').textContent(),'Ajustes');assert(await page.getByRole('button',{name:'Volver',exact:true}).isVisible());
     if(mode==='iphone-web'){
@@ -120,10 +120,11 @@ try {
       await panel.getByRole('checkbox',{name:'Misiones y recompensas'}).check();await panel.getByRole('button',{name:'Guardar preferencias'}).click();await panel.getByText('Preferencias guardadas.').waitFor();
       assert(actions.find(x=>x.accion==='preferencias').datos.categories.includes('beneficios'));
       await panel.getByRole('button',{name:'Compartir mi experiencia'}).click();
-      assert(await page.getByRole('button',{name:'Ver mi cuenta'}).isVisible());
-      const bubble=page.getByRole('button',{name:'¿Recibiste nuestro aviso?'});await bubble.click();const pulse=page.locator('.gx-state-panel[data-kind=push-feedback] .gx-k3-pulso-body');assert(await pulse.isVisible());assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),mode==='iphone-installed'?'gx-k3-bell-event':'none');await shot(page,'hero-feedback');
+      const bubble=page.getByRole('button',{name:'¿Recibiste nuestro aviso?'});
+      const pulse=page.locator('.gx-state-panel[data-kind=push-feedback] .gx-k3-pulso-body');await pulse.waitFor({state:'visible'});assert(await pulse.isVisible());assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),mode==='iphone-installed'?'gx-k3-bell-event':'none');await shot(page,'hero-feedback');
       await page.getByRole('button',{name:mode==='android'?'No me llegó':'Sí, me llegó'}).click();
-      assert(!(await bubble.count()));assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('goxion_push_k3_feedback_local')).answer),mode==='android'?'no':'yes');
+      await page.waitForFunction(answer=>JSON.parse(localStorage.getItem('goxion_push_k3_feedback_local')||'null')?.answer===answer,mode==='android'?'no':'yes');await bubble.waitFor({state:'detached'});
+      if(mode==='iphone-installed')assert.deepEqual(actions.find(x=>x.accion==='feedback').datos,{deviceId:'12345678-abcd-4321-abcd-123456789012',receipt:'fixture.server-receipt',answer:'yes'});
       if(mode==='android'){
         await panel.getByRole('button',{name:'Desactivar avisos'}).click();await panel.getByText('Avisos desactivados.').waitFor();
       }else{
