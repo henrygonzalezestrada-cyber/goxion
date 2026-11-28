@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - name: Policy and JavaScript
         run: |
-          node --test scripts/push-k2-policy.test.mjs scripts/push-k2-mission-pilot.test.mjs
+          node --test scripts/push-k2-policy.test.mjs scripts/push-k2-mission-pilot.test.mjs scripts/push-k2-mission-events.test.mjs
           node --check assets/js/ayuda/24-push-piloto.js
           node --check goxion-push-pilot-sw.js
           node --check preview/mi-espacio-v2/official-feed-runtime-k3.js
@@ -41,7 +41,9 @@ jobs:
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
           K3_SCREENSHOTS: /tmp/goxion-k3-shots
-        run: node scripts/push-k2-browser.test.mjs
+        run: |
+          node scripts/push-k2-browser.test.mjs
+          node scripts/push-k2-native-mission-browser.mjs
       - name: Capturas de revisión (sólo fixtures)
         if: always()
         uses: actions/upload-artifact@v4

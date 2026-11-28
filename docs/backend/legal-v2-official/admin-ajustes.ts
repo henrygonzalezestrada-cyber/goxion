@@ -44,13 +44,15 @@ Deno.serve(async(req)=>{
    if(legal.data?.bloquea_operaciones===true||legal.data?.restringido===true)return responder({ok:false,error:"Acepta los términos vigentes antes de activar beneficios."},409);
    const gate=await supabase.rpc("goxion_push_eligible",{p_cliente_id:clienteId});if(gate.error)throw gate.error;
    if(gate.data!==true)return responder({ok:false,error:"El piloto de avisos no está habilitado."},409);
-   const tareas="Conoce tus avisos [PUSH_PILOTO_GUIA]\nActiva los avisos en tu teléfono [PUSH_PILOTO_ACTIVAR]\nComparte tu experiencia [PUSH_PILOTO_FEEDBACK]";
+   const anterior="Conoce tus avisos [PUSH_PILOTO_GUIA]\nActiva los avisos en tu teléfono [PUSH_PILOTO_ACTIVAR]\nComparte tu experiencia [PUSH_PILOTO_FEEDBACK]";
+   const tareas="Activa tus avisos [PUSH_PILOTO_ACTIVAR]\nComparte tu experiencia [PUSH_PILOTO_FEEDBACK]";
    const {data:g,error:buscarError}=await supabase.from("gamificacion").select("id,misiones_activas,descuento,tareas,misiones_version,cupon_ciclo,cupon_reclamado_ciclo").eq("cliente_id",clienteId).maybeSingle();
    if(buscarError)throw buscarError;
    if(!g)return responder({ok:false,error:"No hay una ronda anterior para preservar."},409);
    if(g.tareas===tareas&&g.misiones_activas===true&&Number(g.descuento)===20)return responder({ok:true,ya_activa:true,misiones_version:g.misiones_version,cupon_ciclo:g.cupon_ciclo});
-   if(Number(g.cupon_reclamado_ciclo)<Number(g.cupon_ciclo))return responder({ok:false,error:"Hay una ronda anterior pendiente. No se reemplazará."},409);
-   const version=Number(g.misiones_version)+1,ciclo=Number(g.cupon_ciclo)+1;
+   const refinar=g.tareas===anterior&&g.misiones_activas===true&&Number(g.descuento)===20&&Number(g.cupon_reclamado_ciclo)<Number(g.cupon_ciclo);
+   if(!refinar&&Number(g.cupon_reclamado_ciclo)<Number(g.cupon_ciclo))return responder({ok:false,error:"Hay una ronda anterior pendiente. No se reemplazará."},409);
+   const version=Number(g.misiones_version)+1,ciclo=Number(g.cupon_ciclo)+(refinar?0:1);
    let changes=supabase.from("gamificacion").update({misiones_activas:true,descuento:20,tareas,misiones_version:version,cupon_ciclo:ciclo,cupon_reclamado:false,cupon_reclamado_at:null})
      .eq("id",g.id).eq("cliente_id",clienteId).eq("misiones_version",g.misiones_version).eq("cupon_ciclo",g.cupon_ciclo).eq("cupon_reclamado_ciclo",g.cupon_reclamado_ciclo).eq("misiones_activas",g.misiones_activas).eq("descuento",g.descuento);
    changes=g.tareas===null?changes.is("tareas",null):changes.eq("tareas",g.tareas);
