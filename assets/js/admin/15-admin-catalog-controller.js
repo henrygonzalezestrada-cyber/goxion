@@ -73,7 +73,7 @@
         if(!editor || !srv) return;
 
         const stock=catalogStock(index);
-        const cuentas=Number(srv.cuentas||1);
+        const cuentas=Number(srv.cuentas??1);
         const limite=Number(srv.limite||0);
         const fixed=srv.stock_manual===undefined || srv.stock_manual===null ? "" : srv.stock_manual;
 

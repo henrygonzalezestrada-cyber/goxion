@@ -1,0 +1,30 @@
+/* K6: componente financiero en el Admin existente, sin redefinir su shell. */
+.gx-fin-panel{margin:18px 0;display:grid;gap:12px}
+.gx-fin-heading{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.gx-fin-heading h2,.gx-fin-panel h3{margin:0;font-size:1.15rem}
+.gx-fin-heading p,.gx-fin-panel p,.gx-fin-dialog p{margin:5px 0;color:var(--text-secondary,#a7b7c4);font-size:.89rem;line-height:1.45}
+.gx-fin-heading label,.gx-fin-dialog label{display:grid;gap:5px;color:var(--text-secondary,#a7b7c4);font-size:.85rem}
+.gx-fin-heading input,.gx-fin-dialog input,.gx-fin-dialog select,.gx-fin-dialog textarea{box-sizing:border-box;min-width:0;width:100%;padding:10px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.075);color:inherit;font:inherit;min-height:42px}
+.gx-fin-dialog select option{background:#171c26;color:#f2f6fa}
+.gx-fin-actions,.gx-fin-client-actions{display:flex;gap:8px;flex-wrap:wrap}
+.gx-fin-client-actions{margin:12px 0}
+.gx-fin-action{border:0;border-radius:12px;min-height:42px;padding:8px 13px;font:inherit;color:inherit;background:rgba(255,255,255,.075);cursor:pointer}
+.gx-fin-action.primary{color:#72e9ef;background:rgba(77,205,223,.15);font-weight:700}
+.gx-fin-action.danger{color:#ff909b}
+.gx-fin-action:disabled{opacity:.4;cursor:not-allowed}
+.gx-fin-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px;margin:10px 0 16px}
+.gx-fin-metric{display:grid;gap:4px;padding:12px;border-radius:14px;background:rgba(255,255,255,.055)}
+.gx-fin-metric span,.gx-fin-table small{font-size:.8rem;color:var(--text-secondary,#a7b7c4)}
+.gx-fin-metric strong{font-size:1.35rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gx-fin-metric.positive strong{color:#72e6b2}.gx-fin-metric.negative strong{color:#ff929f}
+.gx-fin-table{display:grid;gap:6px;margin:8px 0 18px}
+.gx-fin-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:center}
+.gx-fin-row>div{min-width:0;display:grid;gap:3px}.gx-fin-row strong{overflow-wrap:anywhere}.gx-fin-row>strong{white-space:nowrap}
+.gx-fin-dialog{border:0;border-radius:22px;background:#141922;color:#f0f4fa;max-width:min(500px,calc(100vw - 28px));width:100%;max-height:calc(100dvh - 36px);padding:20px;box-sizing:border-box;overflow:auto;box-shadow:0 22px 70px #0007}
+.gx-fin-dialog::backdrop{background:#070912b5;backdrop-filter:blur(4px)}
+.gx-fin-dialog h2{font-size:1.2rem;margin:0 0 8px}
+.gx-fin-dialog form,.gx-fin-dialog .gx-fin-fields{display:grid;gap:12px}
+.gx-fin-dialog .gx-fin-check{display:flex;align-items:flex-start;gap:10px}.gx-fin-dialog .gx-fin-check input{min-height:auto;width:18px;height:18px;flex:0 0 18px}
+.gx-fin-dialog textarea{min-height:76px;resize:vertical}
+.gx-fin-error{color:#ff9ba7!important;overflow-wrap:anywhere}
+@media(max-width:400px){.gx-fin-client-actions .gx-fin-action.primary{width:100%}.gx-fin-dialog{padding:16px}}

@@ -69,7 +69,7 @@ let clientesDict = {};
 
         configGlobal.serviciosGlobales.forEach(s => { 
             inventarioActivo[s.nombre] = 0; 
-            costosTotales += parseFloat(s.costo || 0) * parseInt(s.cuentas || 1);
+            costosTotales += parseFloat(s.costo || 0) * parseInt(s.cuentas ?? 1);
         });
 
         Object.values(clientesDict).forEach(cliente => {
@@ -123,7 +123,7 @@ let clientesDict = {};
 
         configGlobal.serviciosGlobales.forEach((srv, index) => {
             let vendidos = inventarioActivo[srv.nombre] || 0;
-            let cuentasMultiplicador = parseInt(srv.cuentas || 1);
+            let cuentasMultiplicador = parseInt(srv.cuentas ?? 1);
             let limiteIndividual = parseInt(srv.limite || 0);
             
             let capacidadTotal = cuentasMultiplicador * limiteIndividual;
@@ -682,6 +682,12 @@ let clientesDict = {};
                             ${gxBillingBreakdownHTML}
 
                             <div class="gx-b2-billing" data-gx-b2-key="${key}" data-gx-b2-cliente="${cliente._id || cliente.id || ''}"></div>
+                            <div class="gx-fin-client-actions">
+                              <button type="button" class="gx-fin-action primary" onclick="gxFinOpenPayment('${key}')" ${cliente.estado==='suspendido'||enRevision?'disabled':''}>Marcar periodo como pagado</button>
+                              <button type="button" class="gx-fin-action" onclick="gxFinOpenState('${key}','pendiente')" ${enRevision?'disabled':''}>${cliente.estado==='suspendido'?'Reactivar como pendiente':'Marcar pendiente'}</button>
+                              ${cliente.estado!=='suspendido'?`<button type="button" class="gx-fin-action danger" onclick="gxFinOpenState('${key}','suspendido')" ${enRevision?'disabled':''}>Suspender cuenta</button>`:''}
+                            </div>
+
 
                             <details class="gx-billing-admin">
                                 <summary><span>Administrar ciclo</span><em>${cliente.ciclo_cobro_manual?'Manual':'Automático'}</em></summary>
@@ -697,7 +703,7 @@ let clientesDict = {};
                                             <button type="button" class="${cliente.ciclo_cobro_manual?'active manual':''}" onclick="gxSetBillingCycleMode('${key}',true)">Manual</button>
                                         </div>
                                     </div>
-                                    ${cliente.ciclo_cobro_manual ? `<label class="gx-manual-status"><span>Estado manual</span><select class="status-select status-${cliente.estado}" onchange="updateClientData('${key}','estado',this.value)"><option value="pendiente" ${cliente.estado==='pendiente'?'selected':''}>Pendiente (Deuda)</option><option value="pagado" ${cliente.estado==='pagado'?'selected':''}>Pagado</option><option value="suspendido" ${cliente.estado==='suspendido'?'selected':''}>Suspendido</option></select></label>` : `<div class="gx-auto-note">Usa Manual únicamente para acuerdos, pruebas o excepciones.</div>`}
+                                    <div class="gx-auto-note">El ciclo determina las fechas; administra el estado y los pagos desde las acciones de arriba.</div>
                                 </div>
                             </details>
 

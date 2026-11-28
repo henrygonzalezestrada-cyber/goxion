@@ -1,0 +1,33 @@
+name: GOXION · Finanzas Admin K6
+on:
+  push:
+    branches: [feat/admin-finanzas-k6-20261128]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/js/admin/38-admin-finanzas.js'
+      - 'assets/css/admin-finanzas.css'
+      - 'scripts/admin-finanzas-k6-smoke.mjs'
+      - '.github/workflows/goxion-admin-finanzas-k6.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidatura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Contrato estático y regresión anterior
+        run: |
+          node --check assets/js/admin/38-admin-finanzas.js
+          npm run verify
+      - name: Instalación de navegadores
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium webkit
+      - name: UI de pagos y caja con servidor simulado (sin datos reales)
+        run: node scripts/admin-finanzas-k6-smoke.mjs

@@ -285,6 +285,38 @@ Deno.serve(async (req) => {
     // CLIENTES
     // ======================================
 
+    if (accion === "estado_operativo_admin") {
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
+      const clienteId=String(datos.cliente_id||"");
+      const key=String(datos.operation_id||"");
+      const estado=String(datos.estado||"");
+      const motivo=String(datos.motivo||"").trim();
+      const periodo=String(datos.periodo||"");
+      if(!uuid.test(clienteId)||!uuid.test(key)||!["pendiente","suspendido"].includes(estado)||
+        !/^\d{4}-(0[1-9]|1[0-2])-01$/.test(periodo)||motivo.length<3||motivo.length>240||datos.confirmado!==true)
+        return responder({ok:false,codigo:"FIN_ESTADO_DATOS_INVALIDOS",error:"Confirma el cliente, estado, periodo y motivo."},400);
+      if(estado==="pendiente"){
+        const capacidad=await validarCapacidadReactivacion(supabase,clienteId);
+        if(!capacidad.ok)return responder({ok:false,codigo:"CAPACIDAD_REACTIVACION_INSUFICIENTE",error:"No hay cupos suficientes para reactivar este espacio.",bloqueos:capacidad.bloqueos},409);
+      }
+      const r=await supabase.rpc("goxion_admin_estado_operativo_v1",{p_cliente_id:clienteId,p_estado:estado,
+        p_periodo:periodo,p_motivo:motivo,p_operation_id:key,p_confirmado:true});
+      if(r.error||r.data?.ok!==true){
+        const raw=String(r.error?.message||"");
+        const map:Record<string,string>={
+          FIN_COMPROBANTE_EN_REVISION:"Resuelve primero el comprobante en revisión.",
+          FIN_SALDO_O_PERIODO_DESACTUALIZADO:"El periodo cambió. Actualiza la ficha.",
+          FIN_SIN_SALDO_COBRABLE:"No hay saldo pendiente; no corresponde cambiar el estado a pendiente.",
+          FIN_TERMINOS_RECHAZADOS:"Los términos rechazados impiden una reactivación.",
+          FIN_CLAVE_REUTILIZADA:"La clave corresponde a otro movimiento.",
+          FIN_CLIENTE_NO_HABILITADO:"No se encontró el cliente."
+        };
+        const codigo=Object.keys(map).find(k=>raw.includes(k))||"FIN_ESTADO_NO_CONFIRMADO";
+        return responder({ok:false,codigo,error:map[codigo]||"No se pudo confirmar el estado. Consulta de nuevo la ficha."},409);
+      }
+      return responder({ok:true,accion,resultado:r.data});
+    }
+
     if (accion === "crear_cliente") {
       const nombre =
         String(datos.nombre ?? "").trim();
@@ -368,6 +400,11 @@ Deno.serve(async (req) => {
     }
 
     if (accion === "editar_cliente") {
+      // El cambio financiero no es un campo editable. Evita que un estado
+      // pagado aparente ingreso sin recibo, o que una suspensión eluda auditoría.
+      if(datos.estado!==undefined)
+        return responder({ok:false,codigo:"FIN_ESTADO_REQUIERE_ACCION",error:"Usa Marcar periodo como pagado o las acciones de estado operativo en la ficha del cliente."},409);
+
       const clienteId =
         String(
           datos.cliente_id ?? ""
