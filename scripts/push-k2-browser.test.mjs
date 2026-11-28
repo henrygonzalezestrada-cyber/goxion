@@ -75,7 +75,7 @@ try {
         await handle.tap();await at(1);
       }
       await shot(page,'inbox-single-handle');
-      assert(await handle.evaluate(el=>window._originalHandle===el));
+      assert.equal(await page.locator('.gx-client-notif-handle').count(),1);assert(await page.locator('.gx-client-notif-handle').evaluate(el=>window._originalHandle===el));
     }
     await gear.click();assert(await panel.isVisible());assert(!(await page.locator('#gx-client-notif-list').isVisible()));assert(!(await gear.isVisible()));assert.equal(await page.locator('.gx-client-notif-head-title').textContent(),'Ajustes');assert(await page.getByRole('button',{name:'Volver',exact:true}).isVisible());
     if(mode==='iphone-web'){
@@ -123,7 +123,7 @@ try {
       const bubble=page.getByRole('button',{name:'¿Recibiste nuestro aviso?'});
       const pulse=page.locator('.gx-state-panel[data-kind=push-feedback] .gx-k3-pulso-body');await pulse.waitFor({state:'visible'});assert(await pulse.isVisible());assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),mode==='iphone-installed'?'gx-k3-bell-event':'none');await shot(page,'hero-feedback');
       await page.getByRole('button',{name:mode==='android'?'No me llegó':'Sí, me llegó'}).click();
-      await bubble.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('goxion_push_k3_feedback_local')).answer),mode==='android'?'no':'yes');
+      await page.waitForFunction(answer=>JSON.parse(localStorage.getItem('goxion_push_k3_feedback_local')||'null')?.answer===answer,mode==='android'?'no':'yes');await bubble.waitFor({state:'detached'});
       if(mode==='iphone-installed')assert.deepEqual(actions.find(x=>x.accion==='feedback').datos,{deviceId:'12345678-abcd-4321-abcd-123456789012',receipt:'fixture.server-receipt',answer:'yes'});
       if(mode==='android'){
         await panel.getByRole('button',{name:'Desactivar avisos'}).click();await panel.getByText('Avisos desactivados.').waitFor();

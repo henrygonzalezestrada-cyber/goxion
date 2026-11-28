@@ -41,9 +41,13 @@ jobs:
         env:
           BROWSER_ENGINE: ${{ matrix.engine }}
           K3_SCREENSHOTS: /tmp/goxion-k3-shots
-        run: |
-          node scripts/push-k2-browser.test.mjs
-          node scripts/push-k2-native-mission-browser.mjs
+        run: node scripts/push-k2-browser.test.mjs
+      - name: Native mission help and verified progress
+        if: ${{ !cancelled() }}
+        env:
+          BROWSER_ENGINE: ${{ matrix.engine }}
+          K3_SCREENSHOTS: /tmp/goxion-k3-shots
+        run: node scripts/push-k2-native-mission-browser.mjs
       - name: Capturas de revisión (sólo fixtures)
         if: always()
         uses: actions/upload-artifact@v4
