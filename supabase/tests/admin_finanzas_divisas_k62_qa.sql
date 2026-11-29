@@ -5,14 +5,14 @@ do $$
 declare hoy date:=(now() at time zone 'UTC')::date;
  mx date:=(now() at time zone 'America/Mexico_City')::date;
  m date:=date_trunc('month',mx)::date;
- sid uuid; precio_base numeric; r jsonb; before_report jsonb; after_report jsonb; p jsonb;
+ sid uuid; precio_base numeric; costo_catalogo numeric; r jsonb; before_report jsonb; after_report jsonb; p jsonb;
 begin
  if has_table_privilege('anon','public.goxion_finanzas_divisas_v1','select')
  or has_table_privilege('authenticated','public.goxion_finanzas_divisas_v1','update')
  or has_function_privilege('anon','public.goxion_finanzas_guardar_divisas_v1(jsonb)','execute')
  or has_function_privilege('authenticated','public.goxion_finanzas_resumen_divisas_v1(date)','execute')
  then raise exception 'TEST_ACL'; end if;
- select id,precio into strict sid,precio_base from public.servicios where activo order by id limit 1;
+ select id,precio,costo into strict sid,precio_base,costo_catalogo from public.servicios where activo order by id limit 1;
  perform public.goxion_finanzas_configurar_costo_v1(sid,'TRY',300,12,0.4,mx,null,false,null,null,null,null,true);
  before_report:=public.goxion_finanzas_resumen_v1(m);
  r:=public.goxion_finanzas_guardar_divisas_v1(jsonb_build_array(
@@ -24,7 +24,7 @@ begin
  select value into strict p from jsonb_array_elements(after_report->'plataformas') where value->>'id'=sid::text;
  if (p->>'costo_mensual_mxn')::numeric<>12.50 or (p->>'costo_mensual_base_mxn')::numeric<>10
  or (p->>'tipo_cambio_mxn')::numeric<>0.4 or (p->>'tipo_cambio_referencia_mxn')::numeric<>0.5
- or (select costo from public.servicios where id=sid)<>10 or (select precio from public.servicios where id=sid)<>precio_base
+ or (select costo from public.servicios where id=sid) is distinct from costo_catalogo or (select precio from public.servicios where id=sid)<>precio_base
  then raise exception 'TEST_PROYECCION';end if;
  if before_report->'ingresos_registrados_centavos'<>after_report->'ingresos_registrados_centavos'
  or before_report->'egresos_registrados_centavos'<>after_report->'egresos_registrados_centavos'
