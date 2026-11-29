@@ -19,10 +19,18 @@ test('receipt bound to account, device, exact round and expiry; cannot act as cl
  assert.equal(await policy.signed(receipt,key),null);
 });
 function fixture(){
- const writes=[],opts={eligible:true,active:false,provider:201,round:true,version:10},seen=new Set();
+ const writes=[],rpcCalls=[],opts={eligible:true,officialEligible:false,dispatchEnabled:true,active:false,provider:201,round:true,version:10,testAllowed:true,renewed:true},seen=new Set();
  const now=()=>new Date(Date.now()+3600000).toISOString(),response=data=>({data,error:null});
  const device=()=>({id:deviceId,cliente_id:cid,expires_at:now(),categories:policy.DEFAULT_CATEGORIES,endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_key:'test'});
- const sb={rpc:async(name)=>response(name==='goxion_push_eligible'?opts.eligible:name==='goxion_push_key_config'?[{public_key:'fixture',private_key:'fixture'}]:name==='goxion_push_register'?(opts.active=true,deviceId):null),from(table){
+ const sb={rpc:async(name,args={})=>{rpcCalls.push({name,args});return response(
+ name==='goxion_push_channel_eligible'?(args.p_channel==='pilot'?opts.eligible:opts.officialEligible):
+ name==='goxion_push_dispatch_enabled'?opts.dispatchEnabled:
+ name==='goxion_push_key_config'?[{public_key:'fixture',private_key:'fixture'}]:
+ name==='goxion_push_register_channel'?(opts.active=true,deviceId):
+ name==='goxion_push_renew_official'?opts.renewed:
+ name==='goxion_push_take_test'?(opts.active&&opts.testAllowed&&args.p_cliente_id===cid&&args.p_device===deviceId?[device()]:[]):
+ name==='goxion_push_consume_ticket'?args.p_ticket==='valid-ticket':
+ name==='goxion_push_claim'?[]:null)},from(table){
   let filters={},up=null,row=null;
   const results=()=>{if(table==='goxion_push_devices')return opts.active&&filters.cliente_id===cid&&(!filters.id||filters.id===deviceId)?[device()]:[];return []};
   const q={eq:(k,v)=>{filters[k]=v;return q},gt:()=>q,or:()=>q,limit:()=>q,update:v=>{up=v;return q},select:()=>{if(table==='cliente_misiones_progreso'&&row){const k=row.cliente_id+':'+row.misiones_version+':'+row.mision_index;if(seen.has(k))return Promise.resolve(response([]));seen.add(k);writes.push(row);return Promise.resolve(response([row]))}return q},upsert:r=>{row=r;return q},delete:()=>{opts.active=false;return q},then:r=>r(response(results())),maybeSingle:async()=>table==='gamificacion'?response(opts.round&&filters.cliente_id===cid?{misiones_activas:true,descuento:20,tareas:mission.PILOT_TASKS,misiones_version:opts.version,cupon_ciclo:5,cupon_reclamado_ciclo:4}:null):response(results()[0]||null)};
@@ -31,8 +39,8 @@ function fixture(){
  let handler;
  const code=readFileSync('supabase/functions/push-cliente/index.ts','utf8').replace(/^import[^\n]*\n/gm,'');
  vm.runInNewContext(stripTypeScriptTypes(code),{...policy,...mission,crypto:webcrypto,TextEncoder,TextDecoder,Request,Response,AbortSignal,Date,console,createClient:()=>sb,webpush:{generateRequestDetails:()=>({endpoint:'https://fcm.googleapis.com/test',headers:{},body:''})},fetch:async()=>new Response(null,{status:opts.provider}),Deno:{serve:f=>handler=f,env:{get:k=>k==='SUPABASE_URL'?'https://hmpevcwodcgbkviarfic.supabase.co':key}}});
- const call=async(accion,datos={},token=sign())=>{const r=await handler(new Request('https://fixture.invalid',{method:'POST',headers:{'x-client-token':token},body:JSON.stringify({accion,datos})}));return{status:r.status,body:await r.json()}};
- return {opts,writes,call}
+ const call=async(accion,datos={},token=sign(),canal,dispatchTicket)=>{const r=await handler(new Request('https://fixture.invalid',{method:'POST',headers:{'x-client-token':token,...(dispatchTicket?{'x-gx-dispatch':dispatchTicket}:{})},body:JSON.stringify({accion,datos,...(canal?{canal}:{})})}));return{status:r.status,body:await r.json()}};
+ return {opts,writes,call,rpcCalls}
 }
 test('active registered device credits only activation; successful test receipt gates honest yes/no feedback',async()=>{
  const f=fixture();
@@ -60,4 +68,24 @@ test('non-pilot eligible clients retain push but cannot accrue reserved missions
  assert.equal((await f.call('elegibilidad')).body.missionChanged,undefined);
  assert.equal((await f.call('probar',{deviceId})).body.receipt,undefined);
  assert.equal(f.writes.length,0);
+});
+
+test('official gate fails closed, does not credit pilot reward, and honors emergency pause',async()=>{
+ const f=fixture();
+ assert.equal((await f.call('elegibilidad',{},sign(),'official')).body.eligible,false);
+ assert.equal((await f.call('config',{},sign(),'official')).status,403);
+ assert.equal((await f.call('config',{},sign(),'unexpected')).status,400);
+ f.opts.officialEligible=true;f.opts.active=true;
+ const r=await f.call('elegibilidad',{},sign(),'official');
+ assert.equal(r.body.eligible,true);assert.equal(r.body.missionChanged,undefined);assert.equal(f.writes.length,0);
+ assert.equal((await f.call('feedback',{deviceId,answer:'yes',receipt:'fixture'},sign(),'official')).status,409);
+ assert.equal((await f.call('estado',{deviceId},sign(),'official')).body.active,false);
+ f.opts.dispatchEnabled=false;
+ assert.equal((await f.call('probar',{deviceId},sign(),'official')).status,503);
+ assert.equal((await f.call('dispatch',{},'',undefined,'invalid')).status,401);
+ const paused=await f.call('dispatch',{},'',undefined,'valid-ticket');
+ assert.equal(paused.body.paused,true);assert(!f.rpcCalls.some(x=>x.name==='goxion_push_claim'));
+ f.opts.dispatchEnabled=true;f.opts.testAllowed=false;
+ assert.equal((await f.call('probar',{deviceId},sign(),'official')).status,429);
+ assert(f.rpcCalls.some(x=>x.name==='goxion_push_take_test'&&x.args.p_channel==='official'));
 });

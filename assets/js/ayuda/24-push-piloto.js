@@ -1,12 +1,16 @@
 (() => {
   "use strict";
-  // Only the existing preproduction mirror; official and QA remain unchanged.
-  if(location.pathname.split("/").pop()!=="ayuda-espejo-feed-v2.html"||window.GOXION_QA_ISOLATED===true)return;
+  // One controller, two isolated installation identities. Official HTML does
+  // not mount this controller until the separately authorized K5/N2 release.
+  const page=location.pathname.split("/").pop(),official=page==="ayuda.html";
+  if((!official&&page!=="ayuda-espejo-feed-v2.html")||window.GOXION_QA_ISOLATED===true)return;
+  const appName=official?"GOXION":"GOXION Piloto";
+  const worker=official?"goxion-push-sw.js":"goxion-push-pilot-sw.js";
   const core=window.GOXION_CORE,key=core?.STORAGE?.CLIENT_TOKEN;
   if(!key||typeof core.endpoint!=="function")return;
   const endpoint=core.endpoint("push-cliente");
-  const token=()=>localStorage.getItem(key)||"",savedKey="goxion_push_pilot_device";
-  const base=new URL("./",location.href),route=new URL("ayuda-espejo-feed-v2.html",base);
+  const token=()=>localStorage.getItem(key)||"",savedKey=official?"goxion_push_official_device":"goxion_push_pilot_device";
+  const base=new URL("./",location.href),route=new URL(page,base);
   const defaults=["cuenta","servicios","importante"],types=[["cuenta","Mi cuenta y pagos"],["servicios","Mis servicios"],["beneficios","Misiones y recompensas"],["importante","Avisos importantes"]];
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const installed=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
@@ -17,13 +21,13 @@
   const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
   async function api(accion,datos={},current=token(),keepalive=false){
     if(!current)throw Error("Inicia sesión nuevamente");
-    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Client-Token":current},body:JSON.stringify({accion,datos}),cache:"no-store",keepalive});
+    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Client-Token":current},body:JSON.stringify(official?{accion,datos,canal:"official"}:{accion,datos}),cache:"no-store",keepalive});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw Error(j.error||"No se pudo conectar");return j;
   }
   // K3 view state: the existing K2 transport stays authoritative. No business writes.
   let gear,sheet,headerTitle,headerBack,headerInfo,settingsOpen=false,guideStep=0,missionObserver,lastBellMode="",missionVersion=0,feedbackBusy=false;
   function progress(r){if(Number.isInteger(r?.missionVersion))missionVersion=r.missionVersion;if(r?.missionChanged)window.dispatchEvent(new Event("goxion:push-mission"));}
-  const surveyKey="goxion_push_k3_feedback_local";
+  const surveyKey=official?"goxion_push_official_feedback":"goxion_push_k3_feedback_local";
   const glyph=(d)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
   const icons={
     // PulsoIcon Settings outline + BellRing (ISC, CityPulso; see PULSOICON-LICENSE.txt).
@@ -52,8 +56,8 @@
   const guideSteps=[
     {title:"Toca Compartir",copy:"En Safari, abre el menú de página y toca Compartir. Si ves el icono de compartir directamente, úsalo.",hint:"Si llegaste desde WhatsApp, abre esta página en Safari.",art:'<div class="gx-k3-guide-art gx-k3-art-share"><div class="gx-k3-browser"><div class="gx-k3-browser-page">'+logo+'<b>GOXION</b></div><div class="gx-k3-browser-nav"><span>'+icons.arrow+'</span><div class="gx-k3-address"><span class="gx-k3-target">'+icons.menu+'<span class="gx-k3-step-number">1</span></span><small>GOXION</small>'+icons.reload+'</div><span>'+icons.tabs+'</span></div></div><div class="gx-k3-share-flyout gx-k3-target">'+icons.share+'<strong>Compartir</strong><span class="gx-k3-step-number">2</span></div></div>'},
     {title:"Agrega GOXION a Inicio",copy:"Si ves Ver más (la flecha hacia abajo), tócalo. Luego busca Agregar a Inicio.",hint:"Si el menú ya está expandido, desliza hasta Agregar a Inicio. Si no está, revisa Editar acciones al final de la lista.",art:'<div class="gx-k3-guide-art gx-k3-art-menu"><div class="gx-k3-app-menu gx-k3-expanded-share"><div class="gx-k3-share-preview">'+logo+'<div><b>GOXION</b><small>Compartir</small></div></div><div class="gx-k3-share-actions"><div><span>'+icons.copy+'</span><small>Copiar</small></div><div><span>'+icons.bookmark+'</span><small>Marcadores</small></div><div><span>'+icons.glasses+'</span><small>Lecturas</small></div><div><span class="gx-k3-target">'+icons.down+'<span class="gx-k3-step-number">1</span></span><small>Ver más</small></div></div><div class="gx-k3-expanded-list"><div class="gx-k3-ios-row"><span>☆</span><span>Agregar a Favoritos</span></div><div class="gx-k3-ios-row"><span>⌕</span><span>Buscar en la página</span></div><div class="gx-k3-ios-row gx-k3-target">'+icons.plus+'<b>Agregar a Inicio</b><span class="gx-k3-step-number">2</span></div></div></div></div>'},
-    {title:"Crea tu icono",copy:"Deja activo Abrir como app web, si aparece. Toca Agregar.",hint:"No necesitas descargar nada de App Store.",art:'<div class="gx-k3-guide-art gx-k3-art-install"><div class="gx-k3-app-menu"><div class="gx-k3-ios-head"><span class="gx-k3-os-close">'+icons.close+'</span><b>Agregar a Inicio</b><span class="gx-k3-target gx-k3-add">Agregar'+tapMarker+'</span></div><div class="gx-k3-install-preview"><div class="gx-k3-app-icon gx-k3-white-icon">'+logo+'</div><div><b>GOXION Piloto</b><small>App web</small></div></div><div class="gx-k3-ios-row"><b>Abrir como app web</b><span class="gx-k3-demo-toggle"></span></div></div></div>'},
-    {title:"Abre GOXION desde Inicio",copy:"Sal de Safari y abre el nuevo icono de GOXION Piloto.",hint:"Si es necesario, vuelve a iniciar sesión.",art:'<div class="gx-k3-guide-art gx-k3-art-home"><div class="gx-k3-home-grid"><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-app"><div class="gx-k3-app-icon gx-k3-white-icon gx-k3-target">'+logo+tapMarker+'</div><b>GOXION Piloto</b></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div></div><div class="gx-k3-handle gx-k3-home-handle"></div></div>'},
+    {title:"Crea tu icono",copy:"Deja activo Abrir como app web, si aparece. Toca Agregar.",hint:"No necesitas descargar nada de App Store.",art:'<div class="gx-k3-guide-art gx-k3-art-install"><div class="gx-k3-app-menu"><div class="gx-k3-ios-head"><span class="gx-k3-os-close">'+icons.close+'</span><b>Agregar a Inicio</b><span class="gx-k3-target gx-k3-add">Agregar'+tapMarker+'</span></div><div class="gx-k3-install-preview"><div class="gx-k3-app-icon gx-k3-white-icon">'+logo+'</div><div><b>'+appName+'</b><small>App web</small></div></div><div class="gx-k3-ios-row"><b>Abrir como app web</b><span class="gx-k3-demo-toggle"></span></div></div></div>'},
+    {title:"Abre GOXION desde Inicio",copy:"Sal de Safari y abre el nuevo icono de "+appName+".",hint:"Si es necesario, vuelve a iniciar sesión.",art:'<div class="gx-k3-guide-art gx-k3-art-home"><div class="gx-k3-home-grid"><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-app"><div class="gx-k3-app-icon gx-k3-white-icon gx-k3-target">'+logo+tapMarker+'</div><b>'+appName+'</b></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div></div><div class="gx-k3-handle gx-k3-home-handle"></div></div>'},
     {title:"Activa tus avisos",copy:"En GOXION, toca la campana, abre Ajustes y pulsa Activar avisos. Confirma Permitir.",hint:"Puedes probar tus avisos y cambiar tus preferencias en cualquier momento.",art:'<div class="gx-k3-guide-art gx-k3-art-permit"><div class="gx-k3-go-header">'+logo+'<span>'+icons.bell+'</span><span class="gx-k3-target">'+icons.gear+tapMarker+'</span></div><div class="gx-k3-activate-example">Activar avisos '+icons.chevron+'</div><div class="gx-k3-permit-example">'+icons.bell+'<b>GOXION quiere enviarte notificaciones</b><div class="gx-k3-permit-choice"><span>No permitir</span><b class="gx-k3-target">Permitir'+tapMarker+'</b></div></div></div>'}
   ];
   function survey(){try{const d=JSON.parse(localStorage.getItem(surveyKey)||"null");return d&&d.deviceId===saved()?.id&&Date.now()-d.at<7*86400000&&(!missionVersion||(d.receipt&&d.missionVersion===missionVersion))?d:null}catch{return null}}
@@ -92,7 +96,7 @@
   function syncMissionPreview(){
     const host=document.getElementById("gxb-panel"),content=document.getElementById("gxb-content");if(!host||!content)return;
     const existing=content.querySelector(".gx-k3-mission");
-    if(!canInvite()||host.hidden||host.dataset.benefit!=="mission"||host.hasAttribute("data-gxb-push-pilot")){existing?.remove();return}
+    if(official||!canInvite()||host.hidden||host.dataset.benefit!=="mission"||host.hasAttribute("data-gxb-push-pilot")){existing?.remove();return}
     if(existing){for(const row of existing.querySelectorAll("[data-mission-preview]")){const isDone=row.dataset.missionPreview==="feedback"?["yes","no"].includes(survey()?.answer):active;row.classList.toggle("done",isDone)}return}
     const m=document.createElement("section");m.className="gx-k3-mission";
     m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de misión de lanzamiento</p><div class="gx-k3-mission-title"><b>Conéctate a GOXION</b><strong>20% <small>OFF</small></strong></div><p>Propuesta: hasta $35 MXN. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
@@ -200,14 +204,14 @@
       eligible=gate.eligible===true;missionVersion=Number(gate.missionVersion)||0;progress(gate);if(eligible)mount();else render();
       if(!eligible){if(saved()?.id||reg)await detach(current);return;}
       if(ios&&!installed()||!capable())return;
-      const r=await navigator.serviceWorker.register(new URL("goxion-push-pilot-sw.js",base),{scope:route.pathname});
+      const r=await navigator.serviceWorker.register(new URL(worker,base),{scope:route.pathname});
       const [c]=await Promise.all([api("config",{},current),navigator.serviceWorker.ready]);
       if(g!==generation||current!==token())return;
       reg=r;pub=c.publicKey;
       const sub=await r.pushManager.getSubscription(),data=saved();
       if(g!==generation||current!==token())return;
       if(sub&&data?.id){
-        const status=await api("estado",{deviceId:data.id},current);
+        const status=await api("estado",official?{deviceId:data.id,subscription:sub.toJSON()}:{deviceId:data.id},current);
         if(g!==generation||current!==token())return;
         active=status.active===true;progress(status);
         if(active&&!options)categories=[...status.categories];

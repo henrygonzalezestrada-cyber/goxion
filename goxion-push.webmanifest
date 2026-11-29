@@ -1,0 +1,19 @@
+{
+  "id": "./ayuda.html",
+  "name": "GOXION",
+  "short_name": "GOXION",
+  "start_url": "./ayuda.html",
+  "scope": "./ayuda.html",
+  "display": "standalone",
+  "lang": "es-MX",
+  "background_color": "#030305",
+  "theme_color": "#030305",
+  "icons": [
+    {
+      "src": "./Logo individual.png",
+      "sizes": "491x491",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

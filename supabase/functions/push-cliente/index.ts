@@ -45,27 +45,36 @@ Deno.serve(async(req)=>{
     if(action==="dispatch"){
       const ticket=req.headers.get("x-gx-dispatch");
       if(!ticket||check(await sb.rpc("goxion_push_consume_ticket",{p_ticket:ticket}))!==true)return fail(401,"No autorizado");
-      const c=await config(sb);
+      if(check(await sb.rpc("goxion_push_dispatch_enabled"))!==true)return reply({ok:true,paused:true,accepted:0,retry:0,failed:0,skipped:0});
       const rows=check(await sb.rpc("goxion_push_claim"))||[];
-      let accepted=0,retry=0,failed=0;
+      if(!rows.length)return reply({ok:true,accepted:0,retry:0,failed:0,skipped:0});
+      const c=await config(sb);
+      let accepted=0,retry=0,failed=0,skipped=0;
       for(let i=0;i<rows.length;i+=4)await Promise.all(rows.slice(i,i+4).map(async(n:any)=>{
         const current=check(await sb.rpc("goxion_push_send_current",{p_device:n.device_id,p_notice:n.notification_id,p_attempt:n.attempt}))||[];
-        const outcome=current.length===1?await send(current[0],c,false,n.notification_id):"failed";
+        if(current.length!==1){
+          check(await sb.rpc("goxion_push_finish",{p_device:n.device_id,p_notice:n.notification_id,p_attempt:n.attempt,p_result:"failed"}));
+          skipped++;return;
+        }
+        const outcome=await send(current[0],c,false,n.notification_id);
         check(await sb.rpc("goxion_push_finish",{p_device:n.device_id,p_notice:n.notification_id,p_attempt:n.attempt,p_result:outcome}));
         if(outcome==="accepted")accepted++;else if(outcome==="retryable"&&n.attempt<3)retry++;else failed++;
       }));
-      return reply({ok:true,accepted,retry,failed});
+      return reply({ok:true,accepted,retry,failed,skipped});
     }
     const session=await signed(req.headers.get("x-client-token"),key);
     if(!session)return fail(401,"Inicia sesión nuevamente");
+    const channel=b.canal===undefined?"pilot":b.canal;
+    if(channel!=="pilot"&&channel!=="official")return fail(400,"Canal inválido");
     const cid=session.cliente_id,devices=()=>sb.from("goxion_push_devices");
-    const eligible=check(await sb.rpc("goxion_push_eligible",{p_cliente_id:cid}))===true;
+    const gate=async()=>check(await sb.rpc("goxion_push_channel_eligible",{p_cliente_id:cid,p_channel:channel}))===true;
+    const eligible=await gate();
     const missionState=async(knownActive=false)=>{
-      if(!eligible)return {};
+      if(!eligible||channel!=="pilot")return {}; // K5 official reward connects in N2, never credit the old 20% pilot.
       try{
         const round=await pilotRound(sb,cid);
         if(!round)return {};
-        const rows=knownActive?null:check(await devices().select("id").eq("cliente_id",cid).gt("expires_at",new Date().toISOString()).limit(1));
+        const rows=knownActive?null:check(await devices().select("id").eq("cliente_id",cid).eq("channel",channel).gt("expires_at",new Date().toISOString()).limit(1));
         const changed=(knownActive||rows?.length>0)?await markPilot(sb,cid,round,0,"push_activacion"):false;
         return {missionVersion:round.version,missionChanged:changed};
       }catch{console.error("goxion-push: progreso pendiente de sincronizar");return {}}
@@ -73,7 +82,7 @@ Deno.serve(async(req)=>{
     if(action==="elegibilidad")return reply({ok:true,eligible,...await missionState()});
     // Owner can revoke even after the pilot or legal gate expires.
     if(action==="desactivar"&&uuid(d.deviceId)){
-      check(await devices().delete().eq("id",d.deviceId).eq("cliente_id",cid));return reply({ok:true});
+      check(await devices().delete().eq("id",d.deviceId).eq("cliente_id",cid).eq("channel",channel));return reply({ok:true});
     }
     if(!eligible)return fail(403,"Avisos aún no disponibles en esta cuenta");
     if(action==="config"){
@@ -83,40 +92,48 @@ Deno.serve(async(req)=>{
     if(action==="activar"){
       if(!subscriptionValid(d.subscription)||!categoriesValid(d.categories))return fail(400,"Revisa tu selección de avisos");
       const s=d.subscription;
-      const id=check(await sb.rpc("goxion_push_register",{p_cliente_id:cid,p_endpoint:s.endpoint,p_p256dh:s.keys.p256dh,p_auth:s.keys.auth,p_categories:d.categories}));
-      if(!id)return fail(409,"Dispositivo no disponible o límite del piloto alcanzado");
+      const id=check(await sb.rpc("goxion_push_register_channel",{p_cliente_id:cid,p_channel:channel,p_endpoint:s.endpoint,p_p256dh:s.keys.p256dh,p_auth:s.keys.auth,p_categories:d.categories}));
+      if(!id)return fail(409,"Dispositivo no disponible o límite alcanzado");
       return reply({ok:true,deviceId:id,...await missionState(true)});
     }
     if(!uuid(d.deviceId))return fail(400,"Dispositivo inválido");
     if(action==="estado"){
-      const row=check(await devices().select("id,expires_at,categories").eq("id",d.deviceId).eq("cliente_id",cid).maybeSingle());
+      if(channel==="official"){
+        const s=d.subscription;
+        if(!subscriptionValid(s))return reply({ok:true,active:false,categories:DEFAULT_CATEGORIES});
+        const renewed=check(await sb.rpc("goxion_push_renew_official",{p_cliente_id:cid,p_device:d.deviceId,p_endpoint:s.endpoint,p_p256dh:s.keys.p256dh,p_auth:s.keys.auth}));
+        if(renewed!==true)return reply({ok:true,active:false,categories:DEFAULT_CATEGORIES});
+      }
+      const row=check(await devices().select("id,expires_at,categories").eq("id",d.deviceId).eq("cliente_id",cid).eq("channel",channel).maybeSingle());
       const active=!!row&&Date.parse(row.expires_at)>Date.now();return reply({ok:true,active,categories:row?.categories||DEFAULT_CATEGORIES,...(active?await missionState(true):{})});
     }
     if(action==="preferencias"){
       if(!categoriesValid(d.categories))return fail(400,"Selecciona al menos un tipo de aviso");
-      const row=check(await devices().update({categories:d.categories,preferences_at:new Date().toISOString()}).eq("id",d.deviceId).eq("cliente_id",cid).gt("expires_at",new Date().toISOString()).select("id").maybeSingle());
+      const row=check(await devices().update({categories:d.categories,preferences_at:new Date().toISOString()}).eq("id",d.deviceId).eq("cliente_id",cid).eq("channel",channel).gt("expires_at",new Date().toISOString()).select("id").maybeSingle());
       return row?reply({ok:true}):fail(404,"Dispositivo no disponible");
     }
     if(action==="feedback"){
+      if(channel!=="pilot")return fail(409,"La campaña oficial aún no está disponible.");
       const round=await pilotRound(sb,cid);
       if(!round||!["yes","no"].includes(d.answer)||!await verifyTest(key,d.receipt,cid,d.deviceId,round))return fail(409,"Envía un nuevo aviso de prueba para responder.");
-      const row=check(await devices().select("id").eq("id",d.deviceId).eq("cliente_id",cid).gt("expires_at",new Date().toISOString()).maybeSingle());
+      const row=check(await devices().select("id").eq("id",d.deviceId).eq("cliente_id",cid).eq("channel",channel).gt("expires_at",new Date().toISOString()).maybeSingle());
       if(!row)return fail(409,"Activa tus avisos antes de responder.");
       const a=await markPilot(sb,cid,round,0,"push_activacion");
       const f=await markPilot(sb,cid,round,1,d.answer==="yes"?"push_feedback_si":"push_feedback_no");
       return reply({ok:true,missionVersion:round.version,missionChanged:a||f});
     }
     if(action==="probar"){
-      const row=check(await devices().update({last_test_at:new Date().toISOString()}).eq("id",d.deviceId).eq("cliente_id",cid)
-        .gt("expires_at",new Date().toISOString()).or("last_test_at.is.null,last_test_at.lt."+new Date(Date.now()-60000).toISOString()).select("id,endpoint,p256dh,auth_key").maybeSingle());
-      if(!row)return fail(429,"Dispositivo no disponible o prueba reciente");
-      if(check(await sb.rpc("goxion_push_eligible",{p_cliente_id:cid}))!==true)return fail(403,"Piloto no disponible");
+      if(check(await sb.rpc("goxion_push_dispatch_enabled"))!==true)return fail(503,"Envíos temporalmente pausados.");
+      const rows=check(await sb.rpc("goxion_push_take_test",{p_cliente_id:cid,p_channel:channel,p_device:d.deviceId}))||[];
+      const row=rows.length===1?rows[0]:null;
+      if(!row)return fail(429,"Dispositivo no disponible o límite de pruebas alcanzado. Inténtalo más tarde.");
+      if(!await gate()||check(await sb.rpc("goxion_push_dispatch_enabled"))!==true)return fail(403,"Avisos no disponibles");
       const c=await config(sb);
       const result=await send(row,c,true,crypto.randomUUID());
-      if(result==="gone")check(await devices().delete().eq("id",row.id).eq("cliente_id",cid));
+      if(result==="gone")check(await devices().delete().eq("id",row.id).eq("cliente_id",cid).eq("channel",channel));
       if(result!=="accepted")return fail(502,"El proveedor no aceptó el aviso. Revisa permisos y vuelve a activar.");
       try{
-        const round=await pilotRound(sb,cid);
+        const round=channel==="pilot"?await pilotRound(sb,cid):null;
         if(round)return reply({ok:true,accepted:true,missionVersion:round.version,receipt:await signTest(key,cid,row.id,round)});
       }catch{console.error("goxion-push: recibo de prueba pendiente");}
       return reply({ok:true,accepted:true});

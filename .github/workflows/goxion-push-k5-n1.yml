@@ -1,0 +1,32 @@
+name: GOXION · N1 transporte global seguro
+on:
+  push:
+    branches: [feat/k5-global-push-release-20261128]
+    paths:
+      - 'goxion-push*'
+      - 'assets/js/ayuda/24-push-piloto.js'
+      - 'supabase/functions/push-cliente/**'
+      - 'docs/sql/push_k5_n1_global_transport.sql'
+      - 'supabase/tests/push_k5_n1_transport_qa.sql'
+      - 'scripts/push-k*'
+      - '.github/workflows/goxion-push-k5-n1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Política, compatibilidad piloto y rutas PWA
+        run: |
+          node --test scripts/push-k2-policy.test.mjs scripts/push-k2-mission-events.test.mjs scripts/push-k2-mission-pilot.test.mjs scripts/push-k5-release-seen.test.mjs scripts/push-k5-n1-worker.test.mjs
+          node --check assets/js/ayuda/24-push-piloto.js
+          node --check goxion-push-worker.js
+      - name: SQL reversible con PostgreSQL local (fixture aislado)
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite@0.3.14
+          node scripts/push-k5-n1-sql-local.mjs

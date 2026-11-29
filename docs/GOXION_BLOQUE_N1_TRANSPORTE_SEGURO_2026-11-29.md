@@ -1,0 +1,22 @@
+# N1 · Identidad y transporte global seguro — 29/nov/2026
+
+**Estado:** candidato técnico en la rama K5 existente; NO activar, fusionar ni desplegar aún. Base K5: `f2dcb19b`. Producción y espejo publicados permanecen como estaban. No se modifica HTML, CSS, tutorial aprobado, Admin, motor financiero, rondas ni cron. No se envía aviso real.
+
+## Decisiones
+- Un solo propietario Edge `push-cliente`, un VAPID y cron/ticket K2 existentes. Nueva columna de canal en las suscripciones; todas las preexistentes son piloto. El gate oficial arranca **cerrado**; sólo estados pagado/pendiente y acceso legal permitido. Cada instalación exige consentimiento individual; no transferir endpoint, cuenta, claves ni autorización del piloto al oficial.
+- Manifiesto `goxion-push.webmanifest`: nombre GOXION, ID/start/scope ayuda.html, logo existente. El piloto conserva su ID y nombre. Un worker compartido, dos entradas con destinos de click fijos y sin caché/intercepción; mensaje genérico sin datos privados. Controlador K3/K4b reutilizado con canal según ruta, datos locales separados y texto oficial GOXION. Ningún HTML monta el nuevo canal oficial todavía. La ruta actual `24-push-piloto.js` es nombre de transición: renombrar a `24-push.js` y actualizar consumidores/pruebas en N2, no duplicar controladores.
+- Nuevo RPC de suscripción propietario, alias K2 compatible; dos dispositivos por canal. Enrolamiento oficial de 90 días, renovable sólo con la misma suscripción real activa y sesión firmada; si caduca se requiere activación manual. No cambia marcas de corte. En automático se priorizan dispositivos oficiales, sin enviar de nuevo al piloto cuando el usuario dispone de oficial activo.
+- Límites iniciales conservadores *por cliente y aviso lógico*: máximo tres automáticos/24 h por ventana móvil, uno por categoría cada 2 h (importante 1 h, beneficios 12 h); los avisos suprimidos siguen en campana. Pruebas oficiales: 3/24 h, intervalo de 10 min, incluso si elimina/reactiva dispositivo. Un aviso que tiene dos dispositivos consentidos se cuenta una vez; reserva antes del proveedor, reintentos del mismo aviso no gastan cuota otra vez. No se reintenta un resultado desconocido. Los límites de piloto existentes se mantienen. La cadencia y prioridades precisas de cobro se integran en N3.
+- Interruptor servidor `dispatch_enabled`: pausa despacho y prueba manual sin eliminar consentimiento; no puede deshacerse una entrega ya en vuelo. `official_enabled` es gate de disponibilidad. Roles públicos no acceden a tabla de presupuestos ni RPCs; mantener claves privadas en Vault. El presupuesto se conserva 7 días, sin datos de contenido.
+- La campaña oficial NO acredita todavía progreso/canje: nunca usar el detector 20% del piloto para una ronda 10%. N2 adapta el motor de misión, asignación y recepción persistente; NO abrir gate hasta completarlo.
+
+## Validación esencial
+- 18 pruebas Node (K2/K4b/K5 y dos tests de worker/identidad) PASS; proveedor simulado, sin red de envíos. Sintaxis JS PASS. Pruebas previas de visual del espejo no repetidas.
+- SQL: harness local PostgreSQL (PGlite pin 0.3.14), esquema K2 real sobre fixtures sintéticos; regresión reversible K2 y prueba N1 de gate, dispositivos, aislamiento, renovación, presupuesto, pausa, ACL y rollback. No son certificación de la base alojada.
+- El intento de transacción reversible en QA Supabase no se ejecutó: autorización de herramienta caducada. Repetir sólo la prueba SQL en proyecto aislado cuando esté disponible; no ejecutar en producción ni reutilizar una confirmación expirada.
+
+## Antes de producción
+1. Ejecutar SQL N1 en QA aislado (sin cron de K2) y regresión en transacción con ROLLBACK; verificar ACL, función desplegada y compatibilidad de la Edge. Revisar las advertencias nuevas.
+2. N2: campaña 10%, canje seguro, trazabilidad Admin, persistencia Novedades, promover un único controlador y montar la identidad oficial sólo con autorización; el manifiesto/worker piloto conserva el alcance. No reabrir diseño aprobado.
+3. N3/N4: integración por evento y pruebas esenciales reales; publicar con `official_enabled=false`, activar sólo tras comprobar versión oficial, estrategia de vuelta atrás y consentimiento. Mantener el gate individual piloto hasta su caducidad prevista.
+4. Contención: `dispatch_enabled=false` detiene nuevos envíos; para revertir disponibilidad oficial, `official_enabled=false`. Ninguna acción exige eliminar datos o tocar motor. Precedente K2 permanece en Git; no desinstalar el piloto automáticamente ni migrar sus suscripciones sin gesto del cliente.
