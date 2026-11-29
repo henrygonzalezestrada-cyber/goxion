@@ -1,6 +1,6 @@
 # N1 · Identidad y transporte global seguro — 29/nov/2026
 
-**Estado:** candidato técnico en la rama K5 existente; NO activar, fusionar ni desplegar aún. Base K5: `f2dcb19b`. Producción y espejo publicados permanecen como estaban. No se modifica HTML, CSS, tutorial aprobado, Admin, motor financiero, rondas ni cron. No se envía aviso real.
+**Estado:** N1 certificado en candidato K5; NO activar, fusionar ni desplegar aún. Base K5: `f2dcb19b`. Producción y espejo publicados permanecen como estaban. No se modifica HTML, CSS, tutorial aprobado, Admin, motor financiero, rondas ni cron. No se envía aviso real.
 
 ## Decisiones
 - Un solo propietario Edge `push-cliente`, un VAPID y cron/ticket K2 existentes. Nueva columna de canal en las suscripciones; todas las preexistentes son piloto. El gate oficial arranca **cerrado**; sólo estados pagado/pendiente y acceso legal permitido. Cada instalación exige consentimiento individual; no transferir endpoint, cuenta, claves ni autorización del piloto al oficial.
@@ -13,10 +13,10 @@
 ## Validación esencial
 - 18 pruebas Node (K2/K4b/K5 y dos tests de worker/identidad) PASS; proveedor simulado, sin red de envíos. Sintaxis JS PASS. Pruebas previas de visual del espejo no repetidas.
 - SQL: harness local PostgreSQL (PGlite pin 0.3.14), esquema K2 real sobre fixtures sintéticos; regresión reversible K2 y prueba N1 de gate, dispositivos, aislamiento, renovación, presupuesto, pausa, ACL y rollback. No son certificación de la base alojada.
-- El intento de transacción reversible en QA Supabase no se ejecutó: autorización de herramienta caducada. Repetir sólo la prueba SQL en proyecto aislado cuando esté disponible; no ejecutar en producción ni reutilizar una confirmación expirada.
+- Tras la autorización de Henry, SQL N1 y su prueba reversible en Supabase QA aislado: **N1 QA PASS** (29/11/2026). Lectura posterior: 0 grants, 0 dispositivos, 0 entregas; columna oficial y tabla de presupuesto ausentes tras ROLLBACK. Sin cambios en producción. Los intentos anteriores habían caducado; no repetir esta prueba salvo modificación del transporte.
 
 ## Antes de producción
-1. Ejecutar SQL N1 en QA aislado (sin cron de K2) y regresión en transacción con ROLLBACK; verificar ACL, función desplegada y compatibilidad de la Edge. Revisar las advertencias nuevas.
+1. SQL N1 QA reversible aprobado. Antes del despliegue, verificar versión de Edge y ACL tras aplicar migración autorizada; no repetir N1 sin cambios relevantes.
 2. N2: campaña 10%, canje seguro, trazabilidad Admin, persistencia Novedades, promover un único controlador y montar la identidad oficial sólo con autorización; el manifiesto/worker piloto conserva el alcance. No reabrir diseño aprobado.
 3. N3/N4: integración por evento y pruebas esenciales reales; publicar con `official_enabled=false`, activar sólo tras comprobar versión oficial, estrategia de vuelta atrás y consentimiento. Mantener el gate individual piloto hasta su caducidad prevista.
 4. Contención: `dispatch_enabled=false` detiene nuevos envíos; para revertir disponibilidad oficial, `official_enabled=false`. Ninguna acción exige eliminar datos o tocar motor. Precedente K2 permanece en Git; no desinstalar el piloto automáticamente ni migrar sus suscripciones sin gesto del cliente.
