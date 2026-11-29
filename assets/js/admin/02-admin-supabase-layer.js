@@ -570,6 +570,9 @@ document.getElementById("combo-active").checked = configGlobal.combo_upsell;
 
             toggleAlertFields();
             filtrarClientes();
+            // Solo después de que el servidor haya aceptado la sesión.
+            window.__GOXION_ADMIN_READY = true;
+            window.dispatchEvent(new Event("goxion:admin:session-ready"));
         }
 
         pedirToken = async function() {

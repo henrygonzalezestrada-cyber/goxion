@@ -65,7 +65,7 @@
             let costosTotales = 0;
 
             configGlobal.serviciosGlobales.forEach(s => {
-                costosTotales += parseFloat(s.costo || 0) * parseInt(s.cuentas || 1);
+                costosTotales += parseFloat(s.costo || 0) * parseInt(s.cuentas ?? 1);
 
                 const info = inventarioServidor.get(String(s.id || s._id || ""));
                 inventarioActivo[s.nombre] = info ? Number(info.asignados || 0) : 0;

@@ -1,3 +1,4 @@
+import { actualizarDivisas } from "./finanzas-divisas.mjs";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.116.0";
 
 const cors = {
@@ -282,6 +283,79 @@ Deno.serve(async (req) => {
       return json({ok:true,accion:action,operation_id:clave,
         contrato:"goxion-b2-shadow-v1",resultado:result.data,
         modo:"propuesta_sin_acreditacion",acreditada:false,cobrable:false});
+    }
+
+    // K6.2: el proveedor externo solo recibe pares de monedas, tras validar Admin.
+    if (action === "finanzas_actualizar_divisas") {
+      const resultado = await actualizarDivisas(sb);
+      return json({ok:true,accion:action,resultado,operation_id:operationId});
+    }
+
+    // K6: Admin autentica una sola vez, el RPC valida saldo y registra efectos.
+    if (["admin_cotizar_pago_externo","admin_registrar_pago_externo","finanzas_resumen","finanzas_registrar_movimiento","finanzas_configurar_costo"].includes(action)) {
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
+      const date=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+      const first=/^\d{4}-(0[1-9]|1[0-2])-01$/;
+      const cliente=String(data.cliente_id||"");
+      const key=String(data.operation_id||"");
+      const amount=Number(data.monto_centavos);
+      const validAmount=Number.isSafeInteger(amount)&&amount>0&&amount<=1000000000;
+      let rpc="",args:Record<string,unknown>={};
+      if(action==="admin_cotizar_pago_externo"){
+        if(!uuid.test(cliente))return json({ok:false,codigo:"FIN_DATOS_INVALIDOS",error:"Selecciona un cliente válido."},400);
+        rpc="goxion_admin_cotizar_pago_externo_v1";args={p_cliente_id:cliente};
+      } else if(action==="admin_registrar_pago_externo"){
+        if(!uuid.test(cliente)||!uuid.test(key)||!first.test(String(data.periodo||""))||!date.test(String(data.fecha_pago||""))||
+           !validAmount||data.confirmado!==true||String(data.evidencia_nota||"").trim().length<8||
+           String(data.evidencia_nota||"").trim().length>240)
+          return json({ok:false,codigo:"FIN_DATOS_INVALIDOS",error:"Confirma cliente, periodo, importe, fecha y referencia del comprobante."},400);
+        rpc="goxion_admin_pago_externo_v1";args={p_cliente_id:cliente,p_periodo:data.periodo,p_monto_centavos:amount,
+          p_fecha_pago:data.fecha_pago,p_evidencia_nota:String(data.evidencia_nota).trim(),p_operation_id:key,p_confirmado:true};
+      } else if(action==="finanzas_resumen"){
+        if(!first.test(String(data.mes||"")))return json({ok:false,codigo:"FIN_MES_INVALIDO",error:"Selecciona un mes válido."},400);
+        rpc="goxion_finanzas_resumen_divisas_v1";args={p_mes:data.mes};
+      } else if(action==="finanzas_configurar_costo"){
+        const servicio=String(data.servicio_id||"");
+        const currency=String(data.moneda||"");
+        const original=Number(data.importe_original),periodicity=Number(data.periodicidad_meses),rate=Number(data.tipo_cambio_mxn);
+        const market=data.mercado_mensual_mxn===null||data.mercado_mensual_mxn===undefined?null:Number(data.mercado_mensual_mxn);
+        if(!uuid.test(servicio)||!["MXN","TRY","INR","ARS"].includes(currency)||!Number.isFinite(original)||original<0||
+          ![1,12].includes(periodicity)||!Number.isFinite(rate)||rate<=0||!date.test(String(data.tipo_cambio_fecha||""))||
+          (data.vencimiento&&!date.test(String(data.vencimiento)))||(market!==null&&(!Number.isFinite(market)||market<0||!date.test(String(data.mercado_revisado||""))))||data.confirmado!==true)
+          return json({ok:false,codigo:"FIN_COSTO_INVALIDO",error:"Revisa moneda, importe, periodicidad y fechas."},400);
+        rpc="goxion_finanzas_configurar_costo_v1";args={p_servicio_id:servicio,p_moneda:currency,p_importe_original:original,
+          p_periodicidad_meses:periodicity,p_tipo_cambio_mxn:rate,p_tipo_cambio_fecha:data.tipo_cambio_fecha,
+          p_vencimiento:data.vencimiento||null,p_vencimiento_confirmado:data.vencimiento_confirmado===true,
+          p_mercado_mensual_mxn:market,p_mercado_plan:data.mercado_plan||null,p_mercado_fuente:data.mercado_fuente||null,
+          p_mercado_revisado:data.mercado_revisado||null,p_confirmado:true};
+      } else {
+        const tipo=String(data.tipo||"");const servicio=String(data.servicio_id||"");
+        if(!uuid.test(key)||!date.test(String(data.fecha||""))||!validAmount||!["egreso","incobrable"].includes(tipo)||
+          data.confirmado!==true||(tipo==="incobrable"&&!uuid.test(cliente))||(tipo==="egreso"&&cliente)||
+          (servicio&&!uuid.test(servicio))||(tipo==="incobrable"&&servicio)||
+          String(data.concepto||"").trim().length<3||String(data.concepto||"").trim().length>240)
+          return json({ok:false,codigo:"FIN_DATOS_INVALIDOS",error:"Revisa concepto, fecha, importe y confirmación."},400);
+        rpc="goxion_finanzas_registrar_movimiento_v1";args={p_operation_id:key,p_tipo:tipo,p_fecha:data.fecha,p_servicio_id:servicio||null,p_cliente_id:cliente||null,p_monto_centavos:amount,p_concepto:String(data.concepto).trim(),p_confirmado:true};
+      }
+      const result=await sb.rpc(rpc,args);
+      if(result.error||result.data?.ok!==true){
+        const raw=String(result.error?.message||"");
+        const codes:Record<string,string>={
+          FIN_COMPROBANTE_EN_REVISION:"Ya hay un comprobante en revisión. Acredítalo desde la ruta normal.",
+          FIN_SIN_SALDO_COBRABLE:"No hay saldo pendiente conciliado para acreditar.",
+          FIN_SALDO_O_PERIODO_DESACTUALIZADO:"El importe o periodo cambió; vuelve a consultar antes de confirmar.",
+          FIN_TERMINOS_RECHAZADOS:"Los términos rechazados impiden una renovación nueva.",
+          FIN_CLIENTE_NO_HABILITADO:"La cuenta no está habilitada. Revisa su estado.",
+          FIN_CLAVE_REUTILIZADA:"La operación ya se usó con datos distintos. Consulta el historial.",
+          FIN_PAGO_EXTERNO_DATOS_INVALIDOS:"Revisa los datos del pago y la fecha de recepción.",
+          FIN_MOVIMIENTO_INVALIDO:"Revisa los datos del movimiento.",
+          FIN_COSTO_INVALIDO:"Revisa moneda, importe, tipo de cambio, vigencia y fuente."
+        };
+        const code=Object.keys(codes).find(k=>raw.includes(k))||"FIN_CONCILIACION_REQUERIDA";
+        console.warn("[finanzas-admin]",{action,code,operation_id:key||operationId});
+        return json({ok:false,codigo:code,error:codes[code]||"No fue posible conciliar esta operación. Actualiza la ficha y revisa el historial antes de reintentar.",operation_id:key||operationId},409);
+      }
+      return json({ok:true,accion:action,resultado:result.data,operation_id:key||operationId});
     }
 
     if (action === "aprobar_pago") {
