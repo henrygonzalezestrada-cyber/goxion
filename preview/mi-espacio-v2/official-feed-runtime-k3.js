@@ -180,13 +180,16 @@ $('focus-action').addEventListener('click',event=>{
 });
 function missionInfo(view){
  const g=view.gamificacion||{};
- const tasks=g.misiones_activas===false?[]:String(g.tareas||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ let tasks=g.misiones_activas===false?[]:String(g.tareas||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const pushOfficial=tasks.length===2&&["PUSH_OFICIAL_ACTIVAR","PUSH_OFICIAL_FEEDBACK"].every(tag=>tasks.some(task=>task.endsWith("["+tag+"]")));
+ const claimedOfficial=g.push_campaign?.claimed===true;
+ if(pushOfficial&&!claimedOfficial&&g.push_campaign?.active!==true)tasks=[];
  const version=Number(g.misiones_version||1);
  const doneSet=new Set((view.misiones_progreso||[]).filter(x=>x.misiones_version==null||Number(x.misiones_version)===version).map(x=>Number(x.mision_index)));
  const done=tasks.filter((x,i)=>doneSet.has(i)).length;
  const claimed=g.cupon_reclamado_ciclo!=null?Number(g.cupon_reclamado_ciclo)>=Math.max(1,Number(g.cupon_ciclo||1)):g.cupon_reclamado===true;
  const pushPilot=(tasks.length===2||tasks.length===3)&&["PUSH_PILOTO_ACTIVAR","PUSH_PILOTO_FEEDBACK"].every(tag=>tasks.some(task=>task.endsWith("["+tag+"]")));
- return {pushPilot,tasks,doneSet,done,total:tasks.length,ready:tasks.length>0&&done>=tasks.length,claimed,discount:Number(g.descuento||0)};
+ return {pushPilot,pushOfficial:pushOfficial&&tasks.length>0,tasks,doneSet,done,total:tasks.length,ready:tasks.length>0&&done>=tasks.length,claimed:pushOfficial?claimedOfficial&&claimed:claimed,discount:Number(g.descuento||0)};
 }
 function benefitState(key){
  const v=state.view,c=v.cliente,mi=missionInfo(v),ref=v.referidos?.[0]||null;
@@ -215,12 +218,13 @@ function benefitState(key){
    progress:months+' de 3 meses',action:claimed?'Ver historial':ready?'Reclamar mes gratis':'Compartir invitación',
    phase:claimed?'claimed':ready?'ready':ref?'active':'none'};
  }
- if(mi.pushPilot)return {label:'Misiones',num:mi.done+'/'+mi.total,unit:'completadas',pct:100*mi.done/mi.total,meter:true,emoji:'🎯',title:'Conéctate a GOXION',accent:'GOXION',copy:mi.ready?'¡Completaste tus actividades!':'Recibe tus avisos donde estés.',note:'La activación y la respuesta se validan en el servidor. Canje del 20% pendiente de aprobación.',progress:mi.done+' de '+mi.total+' misiones',action:mi.ready?'Ver avisos':'Continuar misión',tasks:mi,phase:'active'};
+ if(mi.pushPilot)return {label:'Misiones',num:mi.done+'/'+mi.total,unit:'completadas',pct:100*mi.done/mi.total,meter:true,emoji:'🔔',title:'Conéctate a GOXION',accent:'GOXION',copy:mi.ready?'¡Completaste tus actividades!':'Recibe tus avisos donde estés.',note:'La activación y la respuesta se validan en el servidor. Canje del 20% pendiente de aprobación.',progress:mi.done+' de '+mi.total+' misiones',action:mi.ready?'Ver avisos':'Continuar misión',tasks:mi,phase:'active'};
+ if(mi.pushOfficial&&!mi.claimed&&!mi.ready)return {label:'Misiones',num:mi.done+'/'+mi.total,unit:'completadas',pct:100*mi.done/mi.total,meter:true,emoji:'🔔',title:'Conéctate a GOXION',accent:'GOXION',copy:'Recibe tus avisos donde estés.',note:'10% para el próximo periodo elegible, sin acumular con otros descuentos. Completa y reclama durante la campaña.',progress:mi.done+' de '+mi.total+' misiones',action:'Continuar misión',tasks:mi,phase:'active'};
  return {label:'Misiones',num:mi.total?mi.done+'/'+mi.total:'—',unit:mi.total?'completadas':'sin tareas',pct:mi.total?100*mi.done/mi.total:0,meter:mi.total>0,
    emoji:mi.claimed?'✅':mi.ready?'🏆':'🎯',title:mi.claimed?'Cupón reclamado':mi.ready?'¡Recompensa disponible!':mi.total?'Tu progreso continúa':'Sin misiones activas',
    accent:mi.claimed?'reclamado':mi.ready?'disponible!':mi.total?'continúa':'activas',
    copy:mi.total?'Has completado '+mi.done+' de '+mi.total+' actividades.':'Vuelve pronto para descubrir nuevas actividades.',
-   note:'Las misiones solo se acreditan al validarse. El descuento aprobado es '+mi.discount+'%.',
+   note:mi.pushOfficial?'10% para el próximo periodo elegible, sin acumular con otros descuentos. Completa y reclama durante la campaña.':'Las misiones solo se acreditan al validarse. El descuento aprobado es '+mi.discount+'%.',
    progress:mi.done+' de '+mi.total+' misiones',action:mi.claimed?'Ver historial':mi.ready?'Aplicar cupón':'Continuar misión',
    tasks:mi,phase:mi.claimed?'claimed':mi.ready?'ready':'active'};
 }
@@ -291,7 +295,8 @@ function missionInstruction(raw){
   ESTADO:'Consulta tu estado de cuenta y sigue la indicación de la misión.',LEALTAD:'Consulta tu progreso de Lealtad.',
   BENEFICIOS:'Revisa tus beneficios en Mi Espacio.',MANUAL:'Sigue la instrucción de esta actividad y confirma cuando corresponda.',
   PUSH_PILOTO_GUIA:'Consulta cómo activar tus avisos.',PUSH_PILOTO_ACTIVAR:'Activa los avisos desde la campana. En iPhone, abre GOXION desde Inicio.',
-  PUSH_PILOTO_FEEDBACK:'Envía un aviso de prueba y responde si te llegó desde la tarjeta inteligente.'
+  PUSH_PILOTO_FEEDBACK:'Envía un aviso de prueba y responde si te llegó desde la tarjeta inteligente.',
+  PUSH_OFICIAL_ACTIVAR:'Activa los avisos desde la campana. En iPhone, abre GOXION desde Inicio.',PUSH_OFICIAL_FEEDBACK:'Envía un aviso de prueba y responde si te llegó desde la tarjeta inteligente.'
  };
  return hints[type]||'Sigue la indicación de esta actividad. Se acredita al validar su acción.';
 }
@@ -299,7 +304,7 @@ function setBenefitPanel(detail,key){
  const titleNode=$('gxb-title');const full=detail.title,accent=detail.accent;const at=full.lastIndexOf(accent);
  titleNode.replaceChildren(document.createTextNode(full.slice(0,at>=0?at:full.length)));
  if(at>=0){const span=document.createElement('span');span.className='gxb-title-accent';span.textContent=accent;titleNode.append(span,document.createTextNode(full.slice(at+accent.length)))}
- const panel=$('gxb-panel');panel.dataset.benefit=key;panel.dataset.phase=detail.phase;panel.dataset.detailDigest=JSON.stringify(detail,(_k,v)=>v instanceof Set?[...v]:v);panel.toggleAttribute('data-gxb-push-pilot',key==='mission'&&detail.tasks?.pushPilot===true);
+ const panel=$('gxb-panel');panel.dataset.benefit=key;panel.dataset.phase=detail.phase;panel.dataset.detailDigest=JSON.stringify(detail,(_k,v)=>v instanceof Set?[...v]:v);panel.toggleAttribute('data-gxb-push-pilot',key==='mission'&&(detail.tasks?.pushPilot===true||detail.tasks?.pushOfficial===true));
  $('gxb-copy').textContent=detail.copy;
  const content=$('gxb-content');
  const total=key==='loyalty'?(detail.num.split('/')[1]||'4'):key==='referral'?'3':String(detail.tasks.total);
@@ -509,6 +514,7 @@ function setupBenefits(){
   const tag=(raw.match(/\[([^\]]+)\]/)||[])[1]||'',kind=clean(tag).trim(),token=TOKEN(),version=Number(state.view.gamificacion?.misiones_version||1);
   missionBusy=true;
   try{
+   if(mi.pushOfficial&&kind.startsWith('push_oficial_')){await collapse();if(TOKEN()===token)window.GOXION_PUSH_K3?.openMission(kind);return}
    if(mi.pushPilot&&kind.startsWith('push_piloto_')){await collapse();if(TOKEN()===token)window.GOXION_PUSH_K3?.openMission(kind);return}
    if(!ENABLE_WRITES)return;
    if(kind==='pago'){if(typeof window.irAlTicket==='function')window.irAlTicket();return}
@@ -570,7 +576,7 @@ function setupBenefits(){
     if(!confirm('¿Deseas aplicar el cupón de '+mi.discount+'%?'))return;
     beginFeedBusy(action,'Registrando cupón…');
     try{const token=TOKEN(),r=await data.post('mi-espacio',{modo:'reclamar_cupon'},token);if(TOKEN()!==token)return;await settleFeedBusy(action);if(TOKEN()!==token)return;
-     if(r.cupon_reclamado===true&&state.view?.gamificacion){const g=state.view.gamificacion;g.cupon_reclamado=true;g.cupon_reclamado_ciclo=Number(r.ciclo??g.cupon_ciclo??1);g.cupon_reclamado_at=r.reclamado_at;benefitRevision++;renderBenefits();if(!r.ya_reclamado)celebrateBenefit()}
+     if(r.cupon_reclamado===true&&state.view?.gamificacion){const g=state.view.gamificacion;g.cupon_reclamado=true;g.cupon_reclamado_ciclo=Number(r.ciclo??g.cupon_ciclo??1);g.cupon_reclamado_at=r.reclamado_at;if(g.push_campaign)g.push_campaign={...g.push_campaign,claimed:true,active:false};benefitRevision++;renderBenefits();if(!r.ya_reclamado)celebrateBenefit()}
      void refreshClient();feedback.textContent='Cupón registrado.'}
     catch(e){feedback.textContent=e.message||'No fue posible aplicar el cupón.'}
     finally{endFeedBusy(action)}return;

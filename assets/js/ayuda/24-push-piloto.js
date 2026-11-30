@@ -1,12 +1,16 @@
 (() => {
   "use strict";
-  // Only the existing preproduction mirror; official and QA remain unchanged.
-  if(location.pathname.split("/").pop()!=="ayuda-espejo-feed-v2.html"||window.GOXION_QA_ISOLATED===true)return;
+  // One controller, isolated installation identities; the signed server gate
+  // decides availability. Closing the official gate preserves opt-in.
+  const page=location.pathname.split("/").pop(),official=page==="ayuda.html";
+  if((!official&&page!=="ayuda-espejo-feed-v2.html")||window.GOXION_QA_ISOLATED===true)return;
+  const appName=official?"GOXION":"GOXION Piloto";
+  const worker=official?"goxion-push-sw.js":"goxion-push-pilot-sw.js";
   const core=window.GOXION_CORE,key=core?.STORAGE?.CLIENT_TOKEN;
   if(!key||typeof core.endpoint!=="function")return;
   const endpoint=core.endpoint("push-cliente");
-  const token=()=>localStorage.getItem(key)||"",savedKey="goxion_push_pilot_device";
-  const base=new URL("./",location.href),route=new URL("ayuda-espejo-feed-v2.html",base);
+  const token=()=>localStorage.getItem(key)||"",savedKey=official?"goxion_push_official_device":"goxion_push_pilot_device";
+  const base=new URL("./",location.href),route=new URL(page,base);
   const defaults=["cuenta","servicios","importante"],types=[["cuenta","Mi cuenta y pagos"],["servicios","Mis servicios"],["beneficios","Misiones y recompensas"],["importante","Avisos importantes"]];
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const installed=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
@@ -17,13 +21,13 @@
   const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
   async function api(accion,datos={},current=token(),keepalive=false){
     if(!current)throw Error("Inicia sesión nuevamente");
-    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Client-Token":current},body:JSON.stringify({accion,datos}),cache:"no-store",keepalive});
+    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","X-Client-Token":current},body:JSON.stringify(official?{accion,datos,canal:"official"}:{accion,datos}),cache:"no-store",keepalive});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw Error(j.error||"No se pudo conectar");return j;
   }
   // K3 view state: the existing K2 transport stays authoritative. No business writes.
   let gear,sheet,headerTitle,headerBack,headerInfo,settingsOpen=false,guideStep=0,missionObserver,lastBellMode="",missionVersion=0,feedbackBusy=false;
   function progress(r){if(Number.isInteger(r?.missionVersion))missionVersion=r.missionVersion;if(r?.missionChanged)window.dispatchEvent(new Event("goxion:push-mission"));}
-  const surveyKey="goxion_push_k3_feedback_local";
+  const surveyKey=official?"goxion_push_official_feedback":"goxion_push_k3_feedback_local";
   const glyph=(d)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
   const icons={
     // PulsoIcon Settings outline + BellRing (ISC, CityPulso; see PULSOICON-LICENSE.txt).
@@ -52,8 +56,8 @@
   const guideSteps=[
     {title:"Toca Compartir",copy:"En Safari, abre el menú de página y toca Compartir. Si ves el icono de compartir directamente, úsalo.",hint:"Si llegaste desde WhatsApp, abre esta página en Safari.",art:'<div class="gx-k3-guide-art gx-k3-art-share"><div class="gx-k3-browser"><div class="gx-k3-browser-page">'+logo+'<b>GOXION</b></div><div class="gx-k3-browser-nav"><span>'+icons.arrow+'</span><div class="gx-k3-address"><span class="gx-k3-target">'+icons.menu+'<span class="gx-k3-step-number">1</span></span><small>GOXION</small>'+icons.reload+'</div><span>'+icons.tabs+'</span></div></div><div class="gx-k3-share-flyout gx-k3-target">'+icons.share+'<strong>Compartir</strong><span class="gx-k3-step-number">2</span></div></div>'},
     {title:"Agrega GOXION a Inicio",copy:"Si ves Ver más (la flecha hacia abajo), tócalo. Luego busca Agregar a Inicio.",hint:"Si el menú ya está expandido, desliza hasta Agregar a Inicio. Si no está, revisa Editar acciones al final de la lista.",art:'<div class="gx-k3-guide-art gx-k3-art-menu"><div class="gx-k3-app-menu gx-k3-expanded-share"><div class="gx-k3-share-preview">'+logo+'<div><b>GOXION</b><small>Compartir</small></div></div><div class="gx-k3-share-actions"><div><span>'+icons.copy+'</span><small>Copiar</small></div><div><span>'+icons.bookmark+'</span><small>Marcadores</small></div><div><span>'+icons.glasses+'</span><small>Lecturas</small></div><div><span class="gx-k3-target">'+icons.down+'<span class="gx-k3-step-number">1</span></span><small>Ver más</small></div></div><div class="gx-k3-expanded-list"><div class="gx-k3-ios-row"><span>☆</span><span>Agregar a Favoritos</span></div><div class="gx-k3-ios-row"><span>⌕</span><span>Buscar en la página</span></div><div class="gx-k3-ios-row gx-k3-target">'+icons.plus+'<b>Agregar a Inicio</b><span class="gx-k3-step-number">2</span></div></div></div></div>'},
-    {title:"Crea tu icono",copy:"Deja activo Abrir como app web, si aparece. Toca Agregar.",hint:"No necesitas descargar nada de App Store.",art:'<div class="gx-k3-guide-art gx-k3-art-install"><div class="gx-k3-app-menu"><div class="gx-k3-ios-head"><span class="gx-k3-os-close">'+icons.close+'</span><b>Agregar a Inicio</b><span class="gx-k3-target gx-k3-add">Agregar'+tapMarker+'</span></div><div class="gx-k3-install-preview"><div class="gx-k3-app-icon gx-k3-white-icon">'+logo+'</div><div><b>GOXION Piloto</b><small>App web</small></div></div><div class="gx-k3-ios-row"><b>Abrir como app web</b><span class="gx-k3-demo-toggle"></span></div></div></div>'},
-    {title:"Abre GOXION desde Inicio",copy:"Sal de Safari y abre el nuevo icono de GOXION Piloto.",hint:"Si es necesario, vuelve a iniciar sesión.",art:'<div class="gx-k3-guide-art gx-k3-art-home"><div class="gx-k3-home-grid"><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-app"><div class="gx-k3-app-icon gx-k3-white-icon gx-k3-target">'+logo+tapMarker+'</div><b>GOXION Piloto</b></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div></div><div class="gx-k3-handle gx-k3-home-handle"></div></div>'},
+    {title:"Crea tu icono",copy:"Deja activo Abrir como app web, si aparece. Toca Agregar.",hint:"No necesitas descargar nada de App Store.",art:'<div class="gx-k3-guide-art gx-k3-art-install"><div class="gx-k3-app-menu"><div class="gx-k3-ios-head"><span class="gx-k3-os-close">'+icons.close+'</span><b>Agregar a Inicio</b><span class="gx-k3-target gx-k3-add">Agregar'+tapMarker+'</span></div><div class="gx-k3-install-preview"><div class="gx-k3-app-icon gx-k3-white-icon">'+logo+'</div><div><b>'+appName+'</b><small>App web</small></div></div><div class="gx-k3-ios-row"><b>Abrir como app web</b><span class="gx-k3-demo-toggle"></span></div></div></div>'},
+    {title:"Abre GOXION desde Inicio",copy:"Sal de Safari y abre el nuevo icono de "+appName+".",hint:"Si es necesario, vuelve a iniciar sesión.",art:'<div class="gx-k3-guide-art gx-k3-art-home"><div class="gx-k3-home-grid"><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-app"><div class="gx-k3-app-icon gx-k3-white-icon gx-k3-target">'+logo+tapMarker+'</div><b>'+appName+'</b></div><div class="gx-k3-home-placeholder"></div><div class="gx-k3-home-placeholder"></div></div><div class="gx-k3-handle gx-k3-home-handle"></div></div>'},
     {title:"Activa tus avisos",copy:"En GOXION, toca la campana, abre Ajustes y pulsa Activar avisos. Confirma Permitir.",hint:"Puedes probar tus avisos y cambiar tus preferencias en cualquier momento.",art:'<div class="gx-k3-guide-art gx-k3-art-permit"><div class="gx-k3-go-header">'+logo+'<span>'+icons.bell+'</span><span class="gx-k3-target">'+icons.gear+tapMarker+'</span></div><div class="gx-k3-activate-example">Activar avisos '+icons.chevron+'</div><div class="gx-k3-permit-example">'+icons.bell+'<b>GOXION quiere enviarte notificaciones</b><div class="gx-k3-permit-choice"><span>No permitir</span><b class="gx-k3-target">Permitir'+tapMarker+'</b></div></div></div>'}
   ];
   function survey(){try{const d=JSON.parse(localStorage.getItem(surveyKey)||"null");return d&&d.deviceId===saved()?.id&&Date.now()-d.at<7*86400000&&(!missionVersion||(d.receipt&&d.missionVersion===missionVersion))?d:null}catch{return null}}
@@ -73,9 +77,10 @@
     }catch(e){if(g===generation&&current===token()){notice=e.message||"No se guardó la respuesta. Inténtalo otra vez.";const toast=document.getElementById("gxn-toast");if(toast){toast.textContent=notice;toast.hidden=false;setTimeout(()=>{if(toast.textContent===notice)toast.hidden=true},4000)}render()}return false}
     finally{if(g===generation)feedbackBusy=false}
   }
-  function canInvite(){return eligible&&!blocked&&!!token()}
+  function canInvite(){return eligible&&!blocked&&!!token()&&owner===token()}
+  const pausedDevice=()=>official&&!eligible&&!blocked&&owner===token()&&!!token()&&!!saved()?.id&&!!window.GOXION_V2_CLIENT_ID&&saved()?.account===String(window.GOXION_V2_CLIENT_ID);
   function openSettings(){
-    if(!canInvite())return false;
+    if(!canInvite()&&!pausedDevice())return false;
     window.GOXION_CLIENT_NOTIFICATIONS?.open();mount();if(!panel)return false;
     settingsOpen=true;guide=false;guideStep=0;hideInfo();render();return true;
   }
@@ -86,16 +91,16 @@
     window.dispatchEvent(new Event("goxion:push-k4-open-feedback"));return true;
   }
   function openMission(kind){
-    if(kind==="push_piloto_feedback"&&showFeedback())return true;
-    const opened=openSettings();if(opened&&kind==="push_piloto_feedback"){notice=active?"Envía un aviso de prueba y confirma si te llegó.":"Activa tus avisos en este dispositivo para probarlos.";render()}return opened;
+    if((kind==="push_piloto_feedback"||kind==="push_oficial_feedback")&&showFeedback())return true;
+    const opened=openSettings();if(opened&&(kind==="push_piloto_feedback"||kind==="push_oficial_feedback")){notice=active?"Envía un aviso de prueba y confirma si te llegó.":"Activa tus avisos en este dispositivo para probarlos.";render()}return opened;
   }
   function syncMissionPreview(){
     const host=document.getElementById("gxb-panel"),content=document.getElementById("gxb-content");if(!host||!content)return;
     const existing=content.querySelector(".gx-k3-mission");
-    if(!canInvite()||host.hidden||host.dataset.benefit!=="mission"||host.hasAttribute("data-gxb-push-pilot")){existing?.remove();return}
+    if(official||!canInvite()||host.hidden||host.dataset.benefit!=="mission"||host.hasAttribute("data-gxb-push-pilot")){existing?.remove();return}
     if(existing){for(const row of existing.querySelectorAll("[data-mission-preview]")){const isDone=row.dataset.missionPreview==="feedback"?["yes","no"].includes(survey()?.answer):active;row.classList.toggle("done",isDone)}return}
     const m=document.createElement("section");m.className="gx-k3-mission";
-    m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de misión de lanzamiento</p><div class="gx-k3-mission-title"><b>Conéctate a GOXION</b><strong>20% <small>OFF</small></strong></div><p>Propuesta: hasta $35 MXN. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
+    m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de campaña oficial</p><div class="gx-k3-mission-title"><b>🔔 Conéctate a GOXION</b><strong>10% <small>OFF</small></strong></div><p>Un cupón para el próximo periodo elegible, sin acumular. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
     m.querySelector("button").onclick=()=>openSettings();content.append(m);syncMissionPreview();
   }
   function mount(){
@@ -136,7 +141,7 @@
   }
   function render(){
     if(!panel)return;
-    const allowed=canInvite();if(!allowed){settingsOpen=false;guide=false;guideStep=0;hideInfo()}
+    const paused=pausedDevice(),allowed=canInvite()||paused;if(!allowed){settingsOpen=false;guide=false;guideStep=0;hideInfo()}
     const next=allowed&&settingsOpen;
     const needsInstall=ios&&!installed(),support=capable(),button=panel.querySelector("[data-primary]"),denied=support&&Notification.permission==="denied",showGuide=next&&needsInstall&&guide;
     if(gear){gear.hidden=!allowed||next;gear.setAttribute("aria-expanded",String(next));}
@@ -145,7 +150,7 @@
     if(headerTitle)headerTitle.textContent=next?(showGuide?"Activar en iPhone":"Ajustes"):"Notificaciones";
     sheet?.classList.toggle("gx-k3-settings-open",next);panel.hidden=!next;syncMissionPreview();
     if(!next){lastBellMode="";return;}
-    panel.dataset.mode=showGuide?"guide":active?"active":needsInstall?"install":denied?"denied":support?"inactive":"unsupported";
+    panel.dataset.mode=paused?"paused":showGuide?"guide":active?"active":needsInstall?"install":denied?"denied":support?"inactive":"unsupported";
     const mode=panel.dataset.mode;
     if(mode!==lastBellMode){
       lastBellMode=mode;panel.scrollTop=0;
@@ -165,6 +170,14 @@
       panel.querySelector("[data-step-hint]").textContent=step.hint;
       panel.querySelector("[data-guide-prev]").disabled=guideStep===0;
       panel.querySelector("[data-guide-next]").textContent=guideStep===guideSteps.length-1?"Entendido":"Siguiente";
+      return;
+    }
+    if(paused){
+      panel.querySelector("[data-title]").textContent="Avisos temporalmente en pausa";
+      panel.querySelector("[data-desc]").textContent="Conservamos tu autorización. Puedes desactivarlos cuando quieras.";
+      button.hidden=false;button.disabled=busy;button.textContent="Desactivar avisos";button.classList.add("gx-k3-disable");
+      for(const key of ["options","save","test","feedback"])panel.querySelector("[data-"+key+"]").hidden=true;
+      const status=panel.querySelector("[role=status]");status.textContent=notice;status.hidden=!notice;
       return;
     }
     panel.querySelector("[data-title]").textContent=active?"Avisos activados":needsInstall?"Activa tus avisos":!support?"Avisos no compatibles":denied?"Avisos bloqueados":"Activa tus avisos";
@@ -197,26 +210,31 @@
     try{
       const gate=await api("elegibilidad",{},current);
       if(g!==generation||current!==token())return;
-      eligible=gate.eligible===true;missionVersion=Number(gate.missionVersion)||0;progress(gate);if(eligible)mount();else render();
-      if(!eligible){if(saved()?.id||reg)await detach(current);return;}
+      eligible=gate.eligible===true&&(!official||gate.channel==="official");missionVersion=Number(gate.missionVersion)||0;progress(gate);if(eligible)mount();else render();
+      if(!eligible){
+        if(official){active=false;pub=null;if(pausedDevice())mount();return;}
+        if(saved()?.id||reg)await detach(current);return;
+      }
       if(ios&&!installed()||!capable())return;
-      const r=await navigator.serviceWorker.register(new URL("goxion-push-pilot-sw.js",base),{scope:route.pathname});
+      const r=await navigator.serviceWorker.register(new URL(worker,base),{scope:route.pathname});
       const [c]=await Promise.all([api("config",{},current),navigator.serviceWorker.ready]);
       if(g!==generation||current!==token())return;
       reg=r;pub=c.publicKey;
       const sub=await r.pushManager.getSubscription(),data=saved();
       if(g!==generation||current!==token())return;
       if(sub&&data?.id){
-        const status=await api("estado",{deviceId:data.id},current);
+        const status=await api("estado",official?{deviceId:data.id,subscription:sub.toJSON()}:{deviceId:data.id},current);
         if(g!==generation||current!==token())return;
         active=status.active===true;progress(status);
         if(active&&!options)categories=[...status.categories];
+        if(official&&active&&window.GOXION_V2_CLIENT_ID)save({id:data.id,account:String(window.GOXION_V2_CLIENT_ID)});
         if(!active){await sub.unsubscribe();save(null);}
       }else{active=false;if(sub)await sub.unsubscribe();if(data?.id){await api("desactivar",{deviceId:data.id},current).catch(()=>{});save(null);}}
-    }catch{if(g===generation){notice="No fue posible preparar los avisos. Vuelve a abrir Notificaciones.";pub=null;}}
+    }catch{if(g===generation){if(official){eligible=false;active=false;if(pausedDevice())mount()}notice="No fue posible preparar los avisos. Vuelve a abrir Notificaciones.";pub=null;}}
     finally{if(g===generation){preparing=false;render();window.dispatchEvent(new Event("goxion:push-k3-feedback"));}}
   }
   async function primary(){
+    if(pausedDevice()&&!busy){busy=true;render();const done=await detach(token());await prepare();notice=done?"Avisos desactivados.":"No pudimos confirmar la desactivación. Revisa los permisos.";render();return}
     if(ios&&!installed()){guide=true;guideStep=0;hideInfo();render();return}
     if(busy||!eligible||blocked||!token())return;
     const current=token();
@@ -229,7 +247,7 @@
       if(g!==generation||current!==token())throw Error("La sesión cambió");
       const r=await api("activar",{subscription:sub.toJSON(),categories:[...categories]},current);id=r.deviceId;
       if(g!==generation||current!==token())throw Error("La sesión cambió");
-      save({id});active=true;progress(r);notice="Activadas. Puedes enviar un aviso de prueba.";
+      save(official?{id,account:String(window.GOXION_V2_CLIENT_ID||"")}:{id});active=true;progress(r);notice="Activadas. Puedes enviar un aviso de prueba.";
     }catch(e){
       if(id)void api("desactivar",{deviceId:id},current,true).catch(()=>{});
       if(sub)await sub.unsubscribe().catch(()=>false);
@@ -237,12 +255,12 @@
     }finally{if(g===generation){busy=false;render()}}
   }
   async function preferences(){
-    const d=saved(),g=generation;if(!d?.id||!active||busy||!categories.length)return;
+    const d=saved(),g=generation;if(!d?.id||!canInvite()||!active||busy||!categories.length)return;
     busy=true;render();try{await api("preferencias",{deviceId:d.id,categories:[...categories]});if(g===generation){notice="Preferencias guardadas.";options=false}}
     catch(e){if(g===generation)notice=e.message}finally{if(g===generation){busy=false;render()}}
   }
   async function test(){
-    const d=saved(),g=generation;if(!d?.id||!active||busy||blocked)return;
+    const d=saved(),g=generation;if(!d?.id||!canInvite()||!active||busy||blocked)return;
     busy=true;render();try{const r=await api("probar",{deviceId:d.id});if(g===generation){progress(r);if(missionVersion&&!r.receipt){setSurvey(null);notice="Aviso enviado; la confirmación no se pudo preparar. Inténtalo más tarde.";}else{notice="Aviso de prueba enviado. Revisa tu teléfono.";setSurvey({deviceId:d.id,at:Date.now(),answer:"pending",receipt:r.receipt,missionVersion:r.missionVersion});}}}
     catch(e){if(g===generation)notice=e.message}finally{if(g===generation){busy=false;render()}}
   }
