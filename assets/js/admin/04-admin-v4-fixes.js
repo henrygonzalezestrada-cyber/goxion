@@ -31,9 +31,10 @@
             if(!status||!list)return;
             status.textContent="Consultando…";list.replaceChildren();
             try{
-                const {status:s}=await ajusteAdmin("push_campaign_status");
+                const {status:s,operational:o}=await ajusteAdmin("push_campaign_status");
                 status.textContent=(s.officialEnabled?"Oficial habilitado":"Oficial cerrado")+" · "+(s.dispatchEnabled?"Envíos disponibles":"Envíos pausados")+
                    " · "+s.activeCustomers+" clientes activos de "+s.eligible+" elegibles · "+s.pilotCustomers+" piloto · "+s.assigned+" asignados · "+s.completed+" completados · "+s.claimed+" canjeados";
+                if(o){const e=o.last7Days||{},sent=["pago_recordatorio","pago_mora","pago_prorroga_disponible","pago_prorroga_vencimiento","servicio_incidencia","servicio_suspension"].reduce((t,k)=>t+Number(e[k]||0),0);status.textContent+=" · Avisos operativos "+(o.enabled?"habilitados":"cerrados")+" · "+sent+" generados / "+Number(e.scan_error||0)+" verificaciones no disponibles (7 días)";}
                 for(const c of s.customers||[]){
                     const row=document.createElement("li");
                     row.textContent=(c.name||"Cliente")+" ("+(c.folio||"—")+") · "+(c.active?"Avisos activos":c.pilot?"Piloto":"Sin avisos oficiales activos")+

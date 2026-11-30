@@ -11,7 +11,7 @@ function sign(role){const payload=Buffer.from(JSON.stringify({role,cliente_id:id
 function fixture(file,overrides={}){
  const opts={eligible:true,legal:{},conflict:false,...overrides},writes=[],g={id:'round',cliente_id:id,misiones_activas:true,descuento:5,tareas:'Catálogo [CATALOGO]\nSoporte [SOPORTE]',misiones_version:8,cupon_ciclo:4,cupon_reclamado_ciclo:4,cupon_reclamado:true,cupon_reclamado_at:'2026-01-01'};
  const rpcCalls=[],result=data=>({data,error:null});
- const sb={rpc:async(name,args)=>{rpcCalls.push({name,args});return result(name==='goxion_push_eligible'?opts.eligible:name==='goxion_push_campaign_claim'?opts.claim:name==='goxion_push_campaign_admin'?opts.status:opts.legal)},from(table){let filters={},updates=null;
+ const sb={rpc:async(name,args)=>{rpcCalls.push({name,args});return result(name==='goxion_push_eligible'?opts.eligible:name==='goxion_push_campaign_claim'?opts.claim:name==='goxion_push_campaign_admin'?opts.status:name==='goxion_push_operational_status'?opts.operational:opts.legal)},from(table){let filters={},updates=null;
  const q={select:()=>q,eq:(k,v)=>{filters[k]=v;return q},is:(k,v)=>{filters[k]=v;return q},update:v=>{updates=v;return q},upsert:async rows=>{writes.push({table,rows});return result(null)},order:async()=>result(opts.progress||[]),maybeSingle:async()=>{
   if(table==='clientes')return result(filters.id===id?{id,clave:'casone',estado:'activo'}:null);
   if(table==='gamificacion'){if(updates){if(opts.conflict||Object.entries(filters).some(([k,v])=>g[k]!==v))return result(null);writes.push({table,updates});Object.assign(g,updates)}return result({...g})}
@@ -104,8 +104,8 @@ test('notification campaign has bell in progress, trophy when ready, check when 
  view.gamificacion.push_campaign.claimed=true;view.gamificacion.cupon_reclamado_ciclo=5;assert.equal(render('mission').emoji,'✅');
 });
 test('admin status requires a signed admin session and never performs writes',async()=>{
- const f=fixture('admin-ajustes',{status:{activeCustomers:2,customers:[]}});
+ const f=fixture('admin-ajustes',{status:{activeCustomers:2,customers:[]},operational:{enabled:false,last7Days:{pago_recordatorio:2,scan_error:0}}});
  assert.equal((await f.call({accion:'push_campaign_status'},sign('goxion_client'))).status,401);
- assert.equal((await f.call({accion:'push_campaign_status'})).body.status.activeCustomers,2);
+ const r=await f.call({accion:'push_campaign_status'});assert.equal(r.body.status.activeCustomers,2);assert.equal(r.body.operational.enabled,false);assert.equal(r.body.operational.last7Days.pago_recordatorio,2);
  assert.equal(f.writes.length,0);
 });

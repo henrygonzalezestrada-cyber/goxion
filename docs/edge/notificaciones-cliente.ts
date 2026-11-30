@@ -34,7 +34,12 @@ function actionFor(tipo:string,source:string,referencia?:string|null,clienteServ
   if(src==="servicio"){
     return {accion:"service",accion_label:"Ver servicio",accion_ref:String(clienteServicioId||referencia||"")};
   }
-  if(t.startsWith("pago_")||t==="beneficio_aplicado"){
+  if(t==="legal_actualizacion")return {accion:"legal",accion_label:"Revisar actualización",accion_ref:"terminos"};
+  if(t==="campana_missions")return {accion:"coupon",accion_label:"Ver recompensas",accion_ref:""};
+  if(t==="campana_pay")return {accion:"account",accion_label:"Ver estado de cuenta",accion_ref:""};
+  if(t==="campana_promo")return {accion:"catalog",accion_label:"Ver catálogo",accion_ref:""};
+  if(t==="campana_general")return {accion:"",accion_label:"",accion_ref:""};
+  if(t.startsWith("pago_")||t==="beneficio_aplicado"||t==="servicio_suspension"){
     return {accion:"account",accion_label:"Ver estado de cuenta",accion_ref:String(referencia||"")};
   }
   if(t.startsWith("referido_")){
@@ -43,7 +48,7 @@ function actionFor(tipo:string,source:string,referencia?:string|null,clienteServ
   if(t.startsWith("mision_")||t.startsWith("cupon_")){
     return {accion:"coupon",accion_label:"Ver recompensas",accion_ref:String(referencia||"")};
   }
-  if(t.startsWith("pedido_")){
+  if(t.startsWith("pedido_")||t==="servicio_incidencia"){
     return {accion:"services",accion_label:"Ver servicios",accion_ref:String(referencia||"")};
   }
   if(t==="cancelacion"){
