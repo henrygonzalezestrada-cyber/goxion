@@ -81,7 +81,7 @@ Deno.serve(async(req)=>{
         return {missionVersion:round.version,missionChanged:changed};
       }catch{console.error("goxion-push: progreso pendiente de sincronizar");return {}}
     };
-    if(action==="elegibilidad")return reply({ok:true,eligible,...await missionState()});
+    if(action==="elegibilidad")return reply({ok:true,eligible,channel,...await missionState()});
     // Owner can revoke even after the pilot or legal gate expires.
     if(action==="desactivar"&&uuid(d.deviceId)){
       check(await devices().delete().eq("id",d.deviceId).eq("cliente_id",cid).eq("channel",channel));return reply({ok:true});

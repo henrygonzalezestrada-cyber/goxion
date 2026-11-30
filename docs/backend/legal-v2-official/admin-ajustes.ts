@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { reanudarPiloto } from "./reanudar-piloto.mjs";
 
 const corsHeaders={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-admin-token, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 function responder(body:Record<string,unknown>,status=200){return new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}})}
@@ -50,6 +51,10 @@ Deno.serve(async(req)=>{
    const {data:g,error:buscarError}=await supabase.from("gamificacion").select("id,misiones_activas,descuento,tareas,misiones_version,cupon_ciclo,cupon_reclamado_ciclo").eq("cliente_id",clienteId).maybeSingle();
    if(buscarError)throw buscarError;
    if(!g)return responder({ok:false,error:"No hay una ronda anterior para preservar."},409);
+   if(datos.reanudar===true){
+    const resultado=await reanudarPiloto(supabase,g,clienteId,tareas,datos);
+    return responder(resultado,resultado.ok?200:409);
+   }
    if(g.tareas===tareas&&g.misiones_activas===true&&Number(g.descuento)===20)return responder({ok:true,ya_activa:true,misiones_version:g.misiones_version,cupon_ciclo:g.cupon_ciclo});
    const refinar=g.tareas===anterior&&g.misiones_activas===true&&Number(g.descuento)===20&&Number(g.cupon_reclamado_ciclo)<Number(g.cupon_ciclo);
    if(!refinar&&Number(g.cupon_reclamado_ciclo)<Number(g.cupon_ciclo))return responder({ok:false,error:"Hay una ronda anterior pendiente. No se reemplazará."},409);

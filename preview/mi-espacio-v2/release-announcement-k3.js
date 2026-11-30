@@ -8,8 +8,8 @@
  // La rama candidata la conserva apagada hasta autorización de lanzamiento.
  const mode=document.documentElement.getAttribute("data-gx-release-launch");
  const PILOT="casone",PILOT_VERSION="nov2026-mi-espacio-lanzamiento-pilot-k3c";
- const GENERAL_VERSION="nov2026-mi-espacio-lanzamiento-k5",LEGACY_VERSION="nov2026-novedades-apiladas-v2-todos";
- let launch=mode==="enabled",pilot=false,VERSION=launch?GENERAL_VERSION:LEGACY_VERSION;
+ const GENERAL_VERSION="nov2026-mi-espacio-lanzamiento-k5",PREVIOUS_VERSION="nov2026-mi-espacio-lanzamiento-v1",LEGACY_VERSION="nov2026-novedades-apiladas-v2-todos";
+ let launch=mode==="enabled",pilot=false,VERSION=launch?PREVIOUS_VERSION:LEGACY_VERSION;
  const PREFIX="gx-release-seen:";
  const core=window.GOXION_CORE,tokenKey=core?.STORAGE?.CLIENT_TOKEN;
  const news=[
@@ -54,7 +54,8 @@
  const completed=new Set();
  const seen=k=>{if(launch&&completed.has(seenKey(k)))return true;try{return (pilot?sessionStorage:localStorage).getItem(seenKey(k))==="1";}catch(_){return false;}};
  // General rollout uses account-level server receipts. Mirror pilot storage remains isolated.
- const serverMode=mode==="enabled"&&typeof core?.endpoint==="function";
+ const officialReady=()=>mode==="enabled"&&window.GOXION_PUSH_K3?.canInvite()===true;
+ const serverMode=()=>VERSION===GENERAL_VERSION&&officialReady()&&typeof core?.endpoint==="function";
  let serverRead=null,serverRetryAt=0;
  const receiptPending=k=>seenKey(k)+":pending";
  async function newsRequest(modo,token){
@@ -66,25 +67,26 @@
  const hasPending=k=>{try{return localStorage.getItem(receiptPending(k))==="1"}catch(_){return false}};
  const clearPending=k=>{try{localStorage.removeItem(receiptPending(k))}catch(_){}};
  function ensureServerRead(k){
-   if(!serverMode||!k)return true;
+   if(!serverMode()||!k)return true;
    const tok=session();
    if(serverRead?.account===k&&serverRead.token===tok&&(serverRead.ready||serverRead.inflight))return serverRead.ready;
    if(Date.now()<serverRetryAt)return false;
    const req={account:k,token:tok,ready:false,inflight:true};serverRead=req;
    (async()=>{
      let vista=await newsRequest("novedades_estado",tok);
-     if(serverRead!==req||key()!==k||session()!==tok)return;
+     if(serverRead!==req||!serverMode()||key()!==k||session()!==tok)return;
      if(!vista&&hasPending(k))vista=await newsRequest("novedades_vista",tok);
-     if(serverRead!==req||key()!==k||session()!==tok)return;
+     if(serverRead!==req||!serverMode()||key()!==k||session()!==tok)return;
      if(vista){completed.add(seenKey(k));clearPending(k)}
      req.ready=true;req.inflight=false;schedule(200);
    })().catch(()=>{if(serverRead===req){req.inflight=false;serverRetryAt=Date.now()+5000;}});
    return false;
  }
  const mark=k=>{
+   if(VERSION===GENERAL_VERSION&&(!serverMode()||!chapters.some(c=>c.id==="push")))return;
    if(launch)completed.add(seenKey(k));
    try{(pilot?sessionStorage:localStorage).setItem(seenKey(k),"1");}catch(_){}
-   if(serverMode){
+   if(serverMode()){
      const tok=session();try{localStorage.setItem(receiptPending(k),"1")}catch(_){}
      void newsRequest("novedades_vista",tok).then(vista=>{if(vista&&key()===k&&session()===tok)clearPending(k)}).catch(()=>{serverRead=null;});
    }
@@ -146,8 +148,9 @@
    if(open&&(activeKey!==k||activeSession!==session()))dismiss(false);
    const nextPilot=mode==="pilot"&&k===PILOT;
    const nextLaunch=mode==="enabled"||nextPilot;
-   const next=nextPilot?PILOT_VERSION:nextLaunch?GENERAL_VERSION:LEGACY_VERSION;
+   const next=nextPilot?PILOT_VERSION:nextLaunch?(officialReady()?GENERAL_VERSION:PREVIOUS_VERSION):LEGACY_VERSION;
    if(next!==VERSION){
+     serverRead=null;serverRetryAt=0;
      if(open)dismiss(false);
      if(overlay){stopAuto(true);overlay.remove();overlay=null;scroll=null;}
      removePeek();
@@ -490,7 +493,7 @@
    if(!$("#view-dashboard")?.classList.contains("active"))window.switchTab?.("inicio");
  }
  function mountLaunch(){
-   chapters=(pilot||serverMode)&&window.GOXION_PUSH_K3?.canInvite()?[...baseChapters.slice(0,-1),pushChapter,baseChapters.at(-1)]:baseChapters;
+   chapters=(pilot||serverMode())&&window.GOXION_PUSH_K3?.canInvite()?[...baseChapters.slice(0,-1),pushChapter,baseChapters.at(-1)]:baseChapters;
    overlay.dataset.edition="launch";
    overlay.innerHTML=[
      '<section class="gx-release-v2-card gx-launch-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gx-release-v2-title">',
@@ -504,7 +507,7 @@
    const next=()=>{
      // The K2 eligibility request may finish after the initial logo handoff.
      // Insert only before Support, only after server confirmation, without restarting the sequence.
-     if((pilot||serverMode)&&chapterIndex<chapters.length-1&&!chapters.some(c=>c.id==="push")&&window.GOXION_PUSH_K3?.canInvite()){
+     if((pilot||serverMode())&&chapterIndex<chapters.length-1&&!chapters.some(c=>c.id==="push")&&window.GOXION_PUSH_K3?.canInvite()){
        chapters=[...baseChapters.slice(0,-1),pushChapter,baseChapters.at(-1)];
        const progress=$(".gx-launch-progress",overlay);
        progress.innerHTML=chapters.map(()=>'<span></span>').join("");
@@ -648,7 +651,7 @@
  function handoffStatus(){
    const k=key();selectEdition(k);
    if(!launch||!k||open||document.hidden)return "skip";
-   if(serverMode&&!ensureServerRead(k))return "waiting";
+   if(serverMode()&&!ensureServerRead(k))return "waiting";
    if(!eligible(k))return "skip";
    const state=queue(),access=window.GOXION_LEGAL_V2?.getAccessState?.(),gate=launchGate(state,access);
    if(gate!=="ready")return gate;
@@ -704,6 +707,7 @@
    syncPeek();
    if(!$("#gx-legal-consent")?.open)schedule(800);
  });
+ window.addEventListener("goxion:push-k3-feedback",()=>{if(mode==="enabled"){selectEdition(key());if(!open)schedule(200);}});
  window.addEventListener("goxion:client-ready",()=>schedule(1300));
  window.addEventListener("goxion:client-logout",()=>logout(true));
  window.addEventListener("goxion:v2-handoff:finished",()=>{selectEdition(key());if(launch&&!open)schedule(200);});

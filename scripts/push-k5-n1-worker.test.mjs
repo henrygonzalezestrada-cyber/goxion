@@ -21,8 +21,9 @@ test('official and pilot retain separate install IDs and scopes; neither interce
  assert.deepEqual([official.id,official.scope,official.start_url],Array(3).fill('./ayuda.html'));
  assert.equal(official.name,'GOXION');assert.equal(official.short_name,'GOXION');
  assert.notEqual(pilot.id,official.id);assert.equal(pilot.name,'GOXION · Piloto');
- assert(!read('ayuda.html').includes('goxion-push.webmanifest'));
- assert(!read('ayuda.html').includes('24-push-piloto.js'));
+ assert(read('ayuda.html').includes('goxion-push.webmanifest'));
+ assert.equal((read('ayuda.html').match(/24-push-piloto\.js/g)||[]).length,1);
+ assert.deepEqual(official.icons.map(x=>x.sizes),['192x192','512x512']);
  for(const name of ['goxion-push-sw.js','goxion-push-pilot-sw.js'])assert(!('fetch' in fixture(name).listeners));
 });
 test('lock screen text and notification click cannot be overridden; exact official or pilot route',async()=>{

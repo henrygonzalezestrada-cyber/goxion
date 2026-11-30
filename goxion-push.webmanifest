@@ -10,8 +10,14 @@
   "theme_color": "#030305",
   "icons": [
     {
-      "src": "./Logo individual.png",
-      "sizes": "491x491",
+      "src": "./assets/icons/goxion-pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/goxion-pwa-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }

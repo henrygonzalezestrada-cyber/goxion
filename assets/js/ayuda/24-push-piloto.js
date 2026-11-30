@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  // One controller, two isolated installation identities. Official HTML does
-  // not mount this controller until the separately authorized K5/N2 release.
+  // One controller, isolated installation identities; the signed server gate
+  // decides availability. Closing the official gate preserves opt-in.
   const page=location.pathname.split("/").pop(),official=page==="ayuda.html";
   if((!official&&page!=="ayuda-espejo-feed-v2.html")||window.GOXION_QA_ISOLATED===true)return;
   const appName=official?"GOXION":"GOXION Piloto";
@@ -77,9 +77,10 @@
     }catch(e){if(g===generation&&current===token()){notice=e.message||"No se guardó la respuesta. Inténtalo otra vez.";const toast=document.getElementById("gxn-toast");if(toast){toast.textContent=notice;toast.hidden=false;setTimeout(()=>{if(toast.textContent===notice)toast.hidden=true},4000)}render()}return false}
     finally{if(g===generation)feedbackBusy=false}
   }
-  function canInvite(){return eligible&&!blocked&&!!token()}
+  function canInvite(){return eligible&&!blocked&&!!token()&&owner===token()}
+  const pausedDevice=()=>official&&!eligible&&!blocked&&owner===token()&&!!token()&&!!saved()?.id&&!!window.GOXION_V2_CLIENT_ID&&saved()?.account===String(window.GOXION_V2_CLIENT_ID);
   function openSettings(){
-    if(!canInvite())return false;
+    if(!canInvite()&&!pausedDevice())return false;
     window.GOXION_CLIENT_NOTIFICATIONS?.open();mount();if(!panel)return false;
     settingsOpen=true;guide=false;guideStep=0;hideInfo();render();return true;
   }
@@ -99,7 +100,7 @@
     if(official||!canInvite()||host.hidden||host.dataset.benefit!=="mission"||host.hasAttribute("data-gxb-push-pilot")){existing?.remove();return}
     if(existing){for(const row of existing.querySelectorAll("[data-mission-preview]")){const isDone=row.dataset.missionPreview==="feedback"?["yes","no"].includes(survey()?.answer):active;row.classList.toggle("done",isDone)}return}
     const m=document.createElement("section");m.className="gx-k3-mission";
-    m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de campaña oficial</p><div class="gx-k3-mission-title"><b>Conéctate a GOXION</b><strong>10% <small>OFF</small></strong></div><p>Un cupón para el próximo periodo elegible, sin acumular. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
+    m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de campaña oficial</p><div class="gx-k3-mission-title"><b>🔔 Conéctate a GOXION</b><strong>10% <small>OFF</small></strong></div><p>Un cupón para el próximo periodo elegible, sin acumular. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
     m.querySelector("button").onclick=()=>openSettings();content.append(m);syncMissionPreview();
   }
   function mount(){
@@ -140,7 +141,7 @@
   }
   function render(){
     if(!panel)return;
-    const allowed=canInvite();if(!allowed){settingsOpen=false;guide=false;guideStep=0;hideInfo()}
+    const paused=pausedDevice(),allowed=canInvite()||paused;if(!allowed){settingsOpen=false;guide=false;guideStep=0;hideInfo()}
     const next=allowed&&settingsOpen;
     const needsInstall=ios&&!installed(),support=capable(),button=panel.querySelector("[data-primary]"),denied=support&&Notification.permission==="denied",showGuide=next&&needsInstall&&guide;
     if(gear){gear.hidden=!allowed||next;gear.setAttribute("aria-expanded",String(next));}
@@ -149,7 +150,7 @@
     if(headerTitle)headerTitle.textContent=next?(showGuide?"Activar en iPhone":"Ajustes"):"Notificaciones";
     sheet?.classList.toggle("gx-k3-settings-open",next);panel.hidden=!next;syncMissionPreview();
     if(!next){lastBellMode="";return;}
-    panel.dataset.mode=showGuide?"guide":active?"active":needsInstall?"install":denied?"denied":support?"inactive":"unsupported";
+    panel.dataset.mode=paused?"paused":showGuide?"guide":active?"active":needsInstall?"install":denied?"denied":support?"inactive":"unsupported";
     const mode=panel.dataset.mode;
     if(mode!==lastBellMode){
       lastBellMode=mode;panel.scrollTop=0;
@@ -169,6 +170,14 @@
       panel.querySelector("[data-step-hint]").textContent=step.hint;
       panel.querySelector("[data-guide-prev]").disabled=guideStep===0;
       panel.querySelector("[data-guide-next]").textContent=guideStep===guideSteps.length-1?"Entendido":"Siguiente";
+      return;
+    }
+    if(paused){
+      panel.querySelector("[data-title]").textContent="Avisos temporalmente en pausa";
+      panel.querySelector("[data-desc]").textContent="Conservamos tu autorización. Puedes desactivarlos cuando quieras.";
+      button.hidden=false;button.disabled=busy;button.textContent="Desactivar avisos";button.classList.add("gx-k3-disable");
+      for(const key of ["options","save","test","feedback"])panel.querySelector("[data-"+key+"]").hidden=true;
+      const status=panel.querySelector("[role=status]");status.textContent=notice;status.hidden=!notice;
       return;
     }
     panel.querySelector("[data-title]").textContent=active?"Avisos activados":needsInstall?"Activa tus avisos":!support?"Avisos no compatibles":denied?"Avisos bloqueados":"Activa tus avisos";
@@ -201,8 +210,11 @@
     try{
       const gate=await api("elegibilidad",{},current);
       if(g!==generation||current!==token())return;
-      eligible=gate.eligible===true;missionVersion=Number(gate.missionVersion)||0;progress(gate);if(eligible)mount();else render();
-      if(!eligible){if(saved()?.id||reg)await detach(current);return;}
+      eligible=gate.eligible===true&&(!official||gate.channel==="official");missionVersion=Number(gate.missionVersion)||0;progress(gate);if(eligible)mount();else render();
+      if(!eligible){
+        if(official){active=false;pub=null;if(pausedDevice())mount();return;}
+        if(saved()?.id||reg)await detach(current);return;
+      }
       if(ios&&!installed()||!capable())return;
       const r=await navigator.serviceWorker.register(new URL(worker,base),{scope:route.pathname});
       const [c]=await Promise.all([api("config",{},current),navigator.serviceWorker.ready]);
@@ -215,12 +227,14 @@
         if(g!==generation||current!==token())return;
         active=status.active===true;progress(status);
         if(active&&!options)categories=[...status.categories];
+        if(official&&active&&window.GOXION_V2_CLIENT_ID)save({id:data.id,account:String(window.GOXION_V2_CLIENT_ID)});
         if(!active){await sub.unsubscribe();save(null);}
       }else{active=false;if(sub)await sub.unsubscribe();if(data?.id){await api("desactivar",{deviceId:data.id},current).catch(()=>{});save(null);}}
-    }catch{if(g===generation){notice="No fue posible preparar los avisos. Vuelve a abrir Notificaciones.";pub=null;}}
+    }catch{if(g===generation){if(official){eligible=false;active=false;if(pausedDevice())mount()}notice="No fue posible preparar los avisos. Vuelve a abrir Notificaciones.";pub=null;}}
     finally{if(g===generation){preparing=false;render();window.dispatchEvent(new Event("goxion:push-k3-feedback"));}}
   }
   async function primary(){
+    if(pausedDevice()&&!busy){busy=true;render();const done=await detach(token());await prepare();notice=done?"Avisos desactivados.":"No pudimos confirmar la desactivación. Revisa los permisos.";render();return}
     if(ios&&!installed()){guide=true;guideStep=0;hideInfo();render();return}
     if(busy||!eligible||blocked||!token())return;
     const current=token();
@@ -233,7 +247,7 @@
       if(g!==generation||current!==token())throw Error("La sesión cambió");
       const r=await api("activar",{subscription:sub.toJSON(),categories:[...categories]},current);id=r.deviceId;
       if(g!==generation||current!==token())throw Error("La sesión cambió");
-      save({id});active=true;progress(r);notice="Activadas. Puedes enviar un aviso de prueba.";
+      save(official?{id,account:String(window.GOXION_V2_CLIENT_ID||"")}:{id});active=true;progress(r);notice="Activadas. Puedes enviar un aviso de prueba.";
     }catch(e){
       if(id)void api("desactivar",{deviceId:id},current,true).catch(()=>{});
       if(sub)await sub.unsubscribe().catch(()=>false);
@@ -241,12 +255,12 @@
     }finally{if(g===generation){busy=false;render()}}
   }
   async function preferences(){
-    const d=saved(),g=generation;if(!d?.id||!active||busy||!categories.length)return;
+    const d=saved(),g=generation;if(!d?.id||!canInvite()||!active||busy||!categories.length)return;
     busy=true;render();try{await api("preferencias",{deviceId:d.id,categories:[...categories]});if(g===generation){notice="Preferencias guardadas.";options=false}}
     catch(e){if(g===generation)notice=e.message}finally{if(g===generation){busy=false;render()}}
   }
   async function test(){
-    const d=saved(),g=generation;if(!d?.id||!active||busy||blocked)return;
+    const d=saved(),g=generation;if(!d?.id||!canInvite()||!active||busy||blocked)return;
     busy=true;render();try{const r=await api("probar",{deviceId:d.id});if(g===generation){progress(r);if(missionVersion&&!r.receipt){setSurvey(null);notice="Aviso enviado; la confirmación no se pudo preparar. Inténtalo más tarde.";}else{notice="Aviso de prueba enviado. Revisa tu teléfono.";setSurvey({deviceId:d.id,at:Date.now(),answer:"pending",receipt:r.receipt,missionVersion:r.missionVersion});}}}
     catch(e){if(g===generation)notice=e.message}finally{if(g===generation){busy=false;render()}}
   }
