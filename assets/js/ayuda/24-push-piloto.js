@@ -90,8 +90,8 @@
     window.dispatchEvent(new Event("goxion:push-k4-open-feedback"));return true;
   }
   function openMission(kind){
-    if(kind==="push_piloto_feedback"&&showFeedback())return true;
-    const opened=openSettings();if(opened&&kind==="push_piloto_feedback"){notice=active?"Envía un aviso de prueba y confirma si te llegó.":"Activa tus avisos en este dispositivo para probarlos.";render()}return opened;
+    if((kind==="push_piloto_feedback"||kind==="push_oficial_feedback")&&showFeedback())return true;
+    const opened=openSettings();if(opened&&(kind==="push_piloto_feedback"||kind==="push_oficial_feedback")){notice=active?"Envía un aviso de prueba y confirma si te llegó.":"Activa tus avisos en este dispositivo para probarlos.";render()}return opened;
   }
   function syncMissionPreview(){
     const host=document.getElementById("gxb-panel"),content=document.getElementById("gxb-content");if(!host||!content)return;
@@ -99,7 +99,7 @@
     if(official||!canInvite()||host.hidden||host.dataset.benefit!=="mission"||host.hasAttribute("data-gxb-push-pilot")){existing?.remove();return}
     if(existing){for(const row of existing.querySelectorAll("[data-mission-preview]")){const isDone=row.dataset.missionPreview==="feedback"?["yes","no"].includes(survey()?.answer):active;row.classList.toggle("done",isDone)}return}
     const m=document.createElement("section");m.className="gx-k3-mission";
-    m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de misión de lanzamiento</p><div class="gx-k3-mission-title"><b>Conéctate a GOXION</b><strong>20% <small>OFF</small></strong></div><p>Propuesta: hasta $35 MXN. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
+    m.innerHTML='<p class="gx-k3-mini-caption">Vista previa de campaña oficial</p><div class="gx-k3-mission-title"><b>Conéctate a GOXION</b><strong>10% <small>OFF</small></strong></div><p>Un cupón para el próximo periodo elegible, sin acumular. Aún no disponible para canje.</p><div class="gx-k3-mission-steps"><span data-mission-preview="configure">Activa tus avisos</span><span data-mission-preview="feedback">Comparte tu experiencia</span></div><button type="button" class="gx-k3-action">Conoce los avisos</button>';
     m.querySelector("button").onclick=()=>openSettings();content.append(m);syncMissionPreview();
   }
   function mount(){

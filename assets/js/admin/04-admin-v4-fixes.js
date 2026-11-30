@@ -26,6 +26,23 @@
             return body;
         }
 
+        window.gxLoadPushCampaignStatus = async function(){
+            const status=document.getElementById("gx-push-global-status"), list=document.getElementById("gx-push-global-customers");
+            if(!status||!list)return;
+            status.textContent="Consultando…";list.replaceChildren();
+            try{
+                const {status:s}=await ajusteAdmin("push_campaign_status");
+                status.textContent=(s.officialEnabled?"Oficial habilitado":"Oficial cerrado")+" · "+(s.dispatchEnabled?"Envíos disponibles":"Envíos pausados")+
+                   " · "+s.activeCustomers+" clientes activos de "+s.eligible+" elegibles · "+s.pilotCustomers+" piloto · "+s.assigned+" asignados · "+s.completed+" completados · "+s.claimed+" canjeados";
+                for(const c of s.customers||[]){
+                    const row=document.createElement("li");
+                    row.textContent=(c.name||"Cliente")+" ("+(c.folio||"—")+") · "+(c.active?"Avisos activos":c.pilot?"Piloto":"Sin avisos oficiales activos")+
+                      (c.claimed?" · Cupón reclamado":c.completed?" · Misiones completadas":c.assigned?" · Misiones pendientes":"");
+                    list.append(row);
+                }
+            }catch(e){status.textContent=e.message||"No fue posible consultar el seguimiento.";}
+        };
+
         window.gxActivatePushMissionPilot = async function() {
             const button=document.getElementById("gx-push-mission-activate"), status=document.getElementById("gx-push-mission-status");
             const cliente=Object.entries(typeof clientesDict==="undefined"?{}:clientesDict).find(([key])=>key.toLowerCase()==="casone")?.[1];

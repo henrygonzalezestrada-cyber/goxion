@@ -19,7 +19,7 @@ test('receipt bound to account, device, exact round and expiry; cannot act as cl
  assert.equal(await policy.signed(receipt,key),null);
 });
 function fixture(){
- const writes=[],rpcCalls=[],opts={eligible:true,officialEligible:false,dispatchEnabled:true,active:false,provider:201,round:true,version:10,testAllowed:true,renewed:true},seen=new Set();
+ const writes=[],rpcCalls=[],opts={eligible:true,officialEligible:false,officialRound:false,dispatchEnabled:true,active:false,provider:201,round:true,version:10,testAllowed:true,renewed:true},seen=new Set();
  const now=()=>new Date(Date.now()+3600000).toISOString(),response=data=>({data,error:null});
  const device=()=>({id:deviceId,cliente_id:cid,expires_at:now(),categories:policy.DEFAULT_CATEGORIES,endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_key:'test'});
  const sb={rpc:async(name,args={})=>{rpcCalls.push({name,args});return response(
@@ -28,6 +28,8 @@ function fixture(){
  name==='goxion_push_key_config'?[{public_key:'fixture',private_key:'fixture'}]:
  name==='goxion_push_register_channel'?(opts.active=true,deviceId):
  name==='goxion_push_renew_official'?opts.renewed:
+ name==='goxion_push_campaign_state'?(opts.officialRound&&args.p_cliente_id===cid?{active:true,version:opts.version,cycle:5,campaignId:'notificaciones-nov2026'}:null):
+ name==='goxion_push_campaign_mark'?(()=>{const k='official:'+args.p_version+':'+args.p_index;if(seen.has(k))return false;seen.add(k);writes.push(args);return true})():
  name==='goxion_push_take_test'?(opts.active&&opts.testAllowed&&args.p_cliente_id===cid&&args.p_device===deviceId?[device()]:[]):
  name==='goxion_push_consume_ticket'?args.p_ticket==='valid-ticket':
  name==='goxion_push_claim'?[]:null)},from(table){
@@ -88,4 +90,22 @@ test('official gate fails closed, does not credit pilot reward, and honors emerg
  f.opts.dispatchEnabled=true;f.opts.testAllowed=false;
  assert.equal((await f.call('probar',{deviceId},sign(),'official')).status,429);
  assert(f.rpcCalls.some(x=>x.name==='goxion_push_take_test'&&x.args.p_channel==='official'));
+});
+
+test('official round uses campaign-scoped receipt and private marks; yes and no both qualify',async()=>{
+ for(const answer of ['yes','no']){
+  const f=fixture();Object.assign(f.opts,{officialEligible:true,officialRound:true,active:true});
+  const e=await f.call('elegibilidad',{},sign(),'official');assert.equal(e.body.missionChanged,true);
+  assert.equal(f.writes[0].p_origin,'push_activacion');assert.equal(f.writes[0].p_campaign,'notificaciones-nov2026');
+  const pilot=await f.call('probar',{deviceId},sign(),'pilot');
+  assert.equal((await f.call('feedback',{deviceId,answer,receipt:pilot.body.receipt},sign(),'official')).status,409);
+  const receipt=(await f.call('probar',{deviceId},sign(),'official')).body.receipt;assert(receipt);
+  assert.equal((await f.call('feedback',{deviceId,answer,receipt},sign(other),'official')).status,409);
+  assert.equal((await f.call('feedback',{deviceId,answer,receipt},sign(),'official')).status,200);
+  assert.equal(f.writes.length,2);assert.equal(f.writes[1].p_device,deviceId);
+  assert.equal(f.writes[1].p_origin,answer==='yes'?'push_feedback_si':'push_feedback_no');
+  assert.equal((await f.call('feedback',{deviceId,answer,receipt},sign(),'official')).body.missionChanged,false);
+  assert.equal(f.writes.length,2);
+  f.opts.officialRound=false;assert.equal((await f.call('feedback',{deviceId,answer,receipt},sign(),'official')).status,409);
+ }
 });

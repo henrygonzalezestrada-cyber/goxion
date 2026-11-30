@@ -13,10 +13,10 @@ const K3_MIRROR_ONLY_LINES = Object.freeze([
   '<link rel="manifest" href="./goxion-push-pilot.webmanifest">',
   '<link rel="apple-touch-icon" href="./Logo individual.png">',
   '<link rel="stylesheet" href="./assets/css/push-pilot.css?v=k4b-20261128">',
-  '<script src="./assets/js/ayuda/24-push-piloto.js?v=k4b-20261128"></script>',
+  '<script src="./assets/js/ayuda/24-push-piloto.js?v=k5-n2-20261129"></script>',
 ]);
 const K3_MIRROR_OWNER_LINES = Object.freeze([
-  ['<script src="./preview/mi-espacio-v2/official-feed-runtime-k3.js?v=k4b-20261128"></script>',
+  ['<script src="./preview/mi-espacio-v2/official-feed-runtime-k3.js?v=k5-n2-20261129"></script>',
    '<script src="./preview/mi-espacio-v2/official-feed-runtime.js?v=performance-20261126"></script>'],
   ['<script defer src="./preview/mi-espacio-v2/pulsoicon-preview-k3.js?v=k3d-20261127"></script>',
    '<script defer src="./preview/mi-espacio-v2/pulsoicon-preview.js?v=hero-states-f2-20261126"></script>'],

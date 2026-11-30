@@ -16,8 +16,17 @@ export async function markPilot(sb,cid,round,index,origin){
  const inserted=check(await sb.from("cliente_misiones_progreso").upsert(row,{onConflict:"cliente_id,misiones_version,mision_index",ignoreDuplicates:true}).select("mision_index"));
  return Array.isArray(inserted)&&inserted.length>0;
 }
+// Official marks only through the private, atomic campaign RPC.
+export async function officialRound(sb,cid){
+ const r=check(await sb.rpc("goxion_push_campaign_state",{p_cliente_id:cid}));
+ return r?.active===true?{version:Number(r.version),cycle:Number(r.cycle),campaignId:r.campaignId}:null;
+}
+export async function markOfficial(sb,cid,round,index,origin,deviceId=null){
+ if(!round?.campaignId)return false;
+ return check(await sb.rpc("goxion_push_campaign_mark",{p_cliente_id:cid,p_campaign:round.campaignId,p_version:round.version,p_cycle:round.cycle,p_index:index,p_origin:origin,p_device:deviceId}))===true;
+}
 export async function signTest(secret,cid,deviceId,round,now=Date.now()){
- const p=encode(encoder.encode(JSON.stringify({role:"goxion_push_test_receipt",cid,deviceId,version:round.version,cycle:round.cycle,exp:Math.floor(now/1000)+7*86400})));
+ const p=encode(encoder.encode(JSON.stringify({role:"goxion_push_test_receipt",cid,deviceId,version:round.version,cycle:round.cycle,...(round.campaignId?{campaignId:round.campaignId}:{}),exp:Math.floor(now/1000)+7*86400})));
  const key=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
  return p+"."+encode(new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode(p))));
 }
@@ -27,6 +36,6 @@ export async function verifyTest(secret,receipt,cid,deviceId,round,now=Date.now(
   const [p,s]=receipt.split("."),key=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
   if(!await crypto.subtle.verify("HMAC",key,decode(s),encoder.encode(p)))return false;
   const j=JSON.parse(new TextDecoder().decode(decode(p)));
-  return j.role==="goxion_push_test_receipt"&&j.cid===cid&&j.deviceId===deviceId&&j.version===round.version&&j.cycle===round.cycle&&Number.isFinite(j.exp)&&j.exp>now/1000;
+  return j.role==="goxion_push_test_receipt"&&j.cid===cid&&j.deviceId===deviceId&&j.version===round.version&&j.cycle===round.cycle&&j.campaignId===round.campaignId&&Number.isFinite(j.exp)&&j.exp>now/1000;
  }catch{return false}
 }

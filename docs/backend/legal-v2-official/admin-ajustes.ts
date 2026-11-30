@@ -26,6 +26,7 @@ Deno.serve(async(req)=>{
   }
 
 
+  if(accion==="push_campaign_status"){const r=await supabase.rpc("goxion_push_campaign_admin");if(r.error)throw r.error;return responder({ok:true,status:r.data})}
   if(accion==="obtener_stock_manual"){const{data,error}=await supabase.from("servicios").select("id,stock_manual").order("nombre");if(error)throw error;return responder({ok:true,stock:data??[]})}
   if(accion==="guardar_stock_manual"){const id=String(datos.id??"").trim();if(!id)return responder({ok:false,error:"Falta el ID del servicio"},400);const stockManual=numeroONull(datos.stock_manual);const{data,error}=await supabase.from("servicios").update({stock_manual:stockManual}).eq("id",id).select("id,stock_manual").single();if(error)throw error;return responder({ok:true,servicio:data})}
   if(accion==="guardar_referido"){

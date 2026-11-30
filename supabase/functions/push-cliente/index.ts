@@ -1,7 +1,7 @@
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.116.0";
 import webpush from "npm:web-push@3.6.7";
 import {projectAllowed,endpointValid,subscriptionValid,categoriesValid,DEFAULT_CATEGORIES,payloadFor,providerOutcome,signed} from "./policy.mjs";
-import {pilotRound,markPilot,signTest,verifyTest} from "./mission.mjs";
+import {pilotRound,markPilot,officialRound,markOfficial,signTest,verifyTest} from "./mission.mjs";
 
 const cors={"Access-Control-Allow-Origin":"https://henrygonzalezestrada-cyber.github.io","Access-Control-Allow-Headers":"content-type,x-client-token,x-gx-dispatch,apikey,authorization","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store"};
 const reply=(data:object,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
@@ -69,13 +69,15 @@ Deno.serve(async(req)=>{
     const cid=session.cliente_id,devices=()=>sb.from("goxion_push_devices");
     const gate=async()=>check(await sb.rpc("goxion_push_channel_eligible",{p_cliente_id:cid,p_channel:channel}))===true;
     const eligible=await gate();
+    const currentRound=()=>channel==="pilot"?pilotRound(sb,cid):officialRound(sb,cid);
+    const mark=(round:any,index:number,origin:string,deviceId:string|null=null)=>channel==="pilot"?markPilot(sb,cid,round,index,origin):markOfficial(sb,cid,round,index,origin,deviceId);
     const missionState=async(knownActive=false)=>{
-      if(!eligible||channel!=="pilot")return {}; // K5 official reward connects in N2, never credit the old 20% pilot.
+      if(!eligible)return {};
       try{
-        const round=await pilotRound(sb,cid);
+        const round=await currentRound();
         if(!round)return {};
         const rows=knownActive?null:check(await devices().select("id").eq("cliente_id",cid).eq("channel",channel).gt("expires_at",new Date().toISOString()).limit(1));
-        const changed=(knownActive||rows?.length>0)?await markPilot(sb,cid,round,0,"push_activacion"):false;
+        const changed=(knownActive||rows?.length>0)?await mark(round,0,"push_activacion"):false;
         return {missionVersion:round.version,missionChanged:changed};
       }catch{console.error("goxion-push: progreso pendiente de sincronizar");return {}}
     };
@@ -113,13 +115,12 @@ Deno.serve(async(req)=>{
       return row?reply({ok:true}):fail(404,"Dispositivo no disponible");
     }
     if(action==="feedback"){
-      if(channel!=="pilot")return fail(409,"La campaña oficial aún no está disponible.");
-      const round=await pilotRound(sb,cid);
+      const round=await currentRound();
       if(!round||!["yes","no"].includes(d.answer)||!await verifyTest(key,d.receipt,cid,d.deviceId,round))return fail(409,"Envía un nuevo aviso de prueba para responder.");
       const row=check(await devices().select("id").eq("id",d.deviceId).eq("cliente_id",cid).eq("channel",channel).gt("expires_at",new Date().toISOString()).maybeSingle());
       if(!row)return fail(409,"Activa tus avisos antes de responder.");
-      const a=await markPilot(sb,cid,round,0,"push_activacion");
-      const f=await markPilot(sb,cid,round,1,d.answer==="yes"?"push_feedback_si":"push_feedback_no");
+      const a=await mark(round,0,"push_activacion");
+      const f=await mark(round,1,d.answer==="yes"?"push_feedback_si":"push_feedback_no",d.deviceId);
       return reply({ok:true,missionVersion:round.version,missionChanged:a||f});
     }
     if(action==="probar"){
@@ -133,7 +134,7 @@ Deno.serve(async(req)=>{
       if(result==="gone")check(await devices().delete().eq("id",row.id).eq("cliente_id",cid).eq("channel",channel));
       if(result!=="accepted")return fail(502,"El proveedor no aceptó el aviso. Revisa permisos y vuelve a activar.");
       try{
-        const round=channel==="pilot"?await pilotRound(sb,cid):null;
+        const round=await currentRound();
         if(round)return reply({ok:true,accepted:true,missionVersion:round.version,receipt:await signTest(key,cid,row.id,round)});
       }catch{console.error("goxion-push: recibo de prueba pendiente");}
       return reply({ok:true,accepted:true});
