@@ -16,6 +16,10 @@ const state={view:null,prices:[],savings:null,notificationItems:[],tab:'space',l
 // El espejo candidato usa los controladores autenticados reales; QA conserva su aislamiento.
 // El backend valida identidad, permisos, importes y estados. No hay mutaciones al montar.
 const ENABLE_WRITES=(window.GOXION_QA_ISOLATED===true&&location.pathname.endsWith('/ayuda-aceptacion-v2.html')&&window.GOXION_CORE?.SUPABASE_ORIGIN==='https://nsvybyvvdpdgbgtvydfb.supabase.co')||(!window.GOXION_QA_ISOLATED&&/\/(ayuda-espejo-feed-v2|ayuda)\.html$/.test(location.pathname)&&window.GOXION_CORE?.SUPABASE_ORIGIN==='https://hmpevcwodcgbkviarfic.supabase.co');
+// M1 visual-only. This opt-in route never assigns missions or calls reward/push APIs.
+const m1Requested=new URLSearchParams(location.search).get('m1');
+const m1Stage=location.pathname.endsWith('/ayuda-espejo-feed-v2.html')&&document.documentElement.hasAttribute('data-gx-m1-visual')&&['bienvenida','avisos'].includes(m1Requested)?m1Requested:'';
+let m1Sample=null;
 const spinner={hidden:true},shell=$('gxi-shell'),loading={hidden:true};
 let iconHandle=null;
 function firstName(){return String(state.view?.cliente?.nombre||'Cliente').trim().split(/\s+/)[0]||'Cliente'}
@@ -95,7 +99,7 @@ function heroState(view){
   if(activeAgreement&&!accountStatus.includes('vencid')&&!accountStatus.includes('incumpl')&&(!serverDay||!account.fecha_pactada||account.fecha_pactada>=serverDay))return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
   if(st.includes('vencid')||accountStatus.includes('vencid')||accountStatus.includes('incumpl'))return ['overdue','Tienes un pago vencido',when,'attention','clock'];
  }
- 
+
  if(continuity?.financialUnavailable(view))return ['sync','Estamos sincronizando tu cuenta','Consulta los datos actualizados en tu estado de cuenta','muted','clock'];
  if((view.servicios||[]).some(x=>['solicitada','aprobada'].includes(clean(x.cancelacion?.estado))))return ['cancellation','Tu cancelación está en proceso','Consulta el seguimiento','review','layers'];
  if((pending&&pending.length===0)||(!b2&&(account.esta_pagado_periodo===true||st==='pagado')))return ['clear','Todo al corriente',dateText(account.fecha_corte)?when:'Fecha de pago principal · día '+(Number(c.dia_pago)||15),'calm','check'];
@@ -186,12 +190,37 @@ function missionInfo(view){
  if(pushOfficial&&!claimedOfficial&&g.push_campaign?.active!==true)tasks=[];
  const version=Number(g.misiones_version||1);
  const doneSet=new Set((view.misiones_progreso||[]).filter(x=>x.misiones_version==null||Number(x.misiones_version)===version).map(x=>Number(x.mision_index)));
+ const matchedM1=g.m1_round?.stage===1&&Number(g.m1_round.version)===version&&Number(g.m1_round.cycle)===Number(g.cupon_ciclo);
+ if(matchedM1&&!g.m1_round.active&&!g.m1_round.claimed)tasks=[];
  const done=tasks.filter((x,i)=>doneSet.has(i)).length;
  const claimed=g.cupon_reclamado_ciclo!=null?Number(g.cupon_reclamado_ciclo)>=Math.max(1,Number(g.cupon_ciclo||1)):g.cupon_reclamado===true;
  const pushPilot=(tasks.length===2||tasks.length===3)&&["PUSH_PILOTO_ACTIVAR","PUSH_PILOTO_FEEDBACK"].every(tag=>tasks.some(task=>task.endsWith("["+tag+"]")));
- return {pushPilot,pushOfficial:pushOfficial&&tasks.length>0,tasks,doneSet,done,total:tasks.length,ready:tasks.length>0&&done>=tasks.length,claimed:pushOfficial?claimedOfficial&&claimed:claimed,discount:Number(g.descuento||0)};
+ const welcome=matchedM1&&tasks.length===3&&['CATALOGO','SOPORTE','ESTADO'].every(tag=>tasks.some(task=>task.endsWith('['+tag+']')));
+ return {welcome,pushPilot,pushOfficial:pushOfficial&&tasks.length>0,tasks,doneSet,done,total:tasks.length,ready:tasks.length>0&&done>=tasks.length,claimed:pushOfficial?claimedOfficial&&claimed:claimed,discount:Number(g.descuento||0)};
+}
+// The signed pilot gate owns access; no sample progress persists or enters state.view.
+function m1Current(){
+ if(!m1Stage||!state.view||!sessionToken||TOKEN()!==sessionToken||window.GOXION_PUSH_K3?.canInvite?.()!==true){m1Sample=null;return null}
+ if(!m1Sample||m1Sample.session!==sessionToken||m1Sample.account!==String(state.view.cliente?.id)){
+  const tasks=m1Stage==='bienvenida'?['Explora el catálogo [CATALOGO]','Conoce las opciones de soporte [SOPORTE]','Consulta tu estado de cuenta [ESTADO]']:['Activa tus avisos [PUSH_OFICIAL_ACTIVAR]','Comparte tu experiencia [PUSH_OFICIAL_FEEDBACK]'];
+  m1Sample={session:sessionToken,account:String(state.view.cliente?.id),tasks,done:new Set(),claimed:false,discount:m1Stage==='bienvenida'?5:10};
+ }
+ return m1Sample;
+}
+function m1Detail(){
+ const sample=m1Current();
+ if(!sample)return {label:'Misiones',num:'—',unit:'vista previa',pct:0,meter:false,emoji:'🎯',title:'Vista previa de misiones',accent:'misiones',
+  copy:'Disponible únicamente para el perfil de prueba autorizado.',note:'No se modificarán tus misiones reales.',progress:'Sin actividades',action:'',tasks:{total:0,done:0,doneSet:new Set(),claimed:false,ready:false,discount:0},phase:'none',preview:true};
+ const {tasks,done:doneSet,claimed,discount}=sample,total=tasks.length,done=doneSet.size,ready=done===total,first=m1Stage==='bienvenida';
+ return {label:'Misiones',num:done+'/'+total,unit:'de muestra',pct:100*done/total,meter:true,emoji:claimed?'✅':ready?'🏆':first?'🚀':'🔔',
+  title:claimed?'Cupón reclamado':ready?'¡Recompensa disponible!':first?'Descubre tu espacio':'Conéctate a GOXION',
+  accent:claimed?'reclamado':ready?'disponible!':first?'espacio':'GOXION',
+  copy:'Vista previa · sin cambios en tus misiones reales.',note:'Ejemplo de recompensa: '+discount+'%. Esta revisión no genera beneficios ni envía avisos.',
+  progress:done+' de '+total+' misiones',action:claimed?'Cerrar vista previa':ready?'Simular canje':'Continuar misión',
+  tasks:{tasks,total,done,doneSet,ready,claimed,discount},phase:claimed?'claimed':ready?'ready':'active',preview:true};
 }
 function benefitState(key){
+ if(key==='mission'&&m1Stage)return m1Detail();
  const v=state.view,c=v.cliente,mi=missionInfo(v),ref=v.referidos?.[0]||null;
  const effective=v.estado_cuenta?.lealtad?.pagos_efectivos;
  const verified=effective!=null&&Number.isFinite(Number(effective));
@@ -218,6 +247,10 @@ function benefitState(key){
    progress:months+' de 3 meses',action:claimed?'Ver historial':ready?'Reclamar mes gratis':'Compartir invitación',
    phase:claimed?'claimed':ready?'ready':ref?'active':'none'};
  }
+ if(mi.welcome&&!mi.claimed&&!mi.ready)return {label:'Misiones',num:mi.done+'/'+mi.total,unit:'completadas',pct:100*mi.done/mi.total,meter:true,
+  emoji:'🚀',title:'Descubre tu espacio',accent:'espacio',copy:'Explora tus servicios y las opciones de ayuda.',
+  note:'Completa tus tres actividades para obtener el descuento de '+mi.discount+'% durante tu ronda.',progress:mi.done+' de '+mi.total+' misiones',
+  action:'Continuar misión',tasks:mi,phase:'active'};
  if(mi.pushPilot)return {label:'Misiones',num:mi.done+'/'+mi.total,unit:'completadas',pct:100*mi.done/mi.total,meter:true,emoji:'🔔',title:'Conéctate a GOXION',accent:'GOXION',copy:mi.ready?'¡Completaste tus actividades!':'Recibe tus avisos donde estés.',note:'La activación y la respuesta se validan en el servidor. Canje del 20% pendiente de aprobación.',progress:mi.done+' de '+mi.total+' misiones',action:mi.ready?'Ver avisos':'Continuar misión',tasks:mi,phase:'active'};
  if(mi.pushOfficial&&!mi.claimed&&!mi.ready)return {label:'Misiones',num:mi.done+'/'+mi.total,unit:'completadas',pct:100*mi.done/mi.total,meter:true,emoji:'🔔',title:'Conéctate a GOXION',accent:'GOXION',copy:'Recibe tus avisos donde estés.',note:'10% para el próximo periodo elegible, sin acumular con otros descuentos. Completa y reclama durante la campaña.',progress:mi.done+' de '+mi.total+' misiones',action:'Continuar misión',tasks:mi,phase:'active'};
  return {label:'Misiones',num:mi.total?mi.done+'/'+mi.total:'—',unit:mi.total?'completadas':'sin tareas',pct:mi.total?100*mi.done/mi.total:0,meter:mi.total>0,
@@ -304,7 +337,7 @@ function setBenefitPanel(detail,key){
  const titleNode=$('gxb-title');const full=detail.title,accent=detail.accent;const at=full.lastIndexOf(accent);
  titleNode.replaceChildren(document.createTextNode(full.slice(0,at>=0?at:full.length)));
  if(at>=0){const span=document.createElement('span');span.className='gxb-title-accent';span.textContent=accent;titleNode.append(span,document.createTextNode(full.slice(at+accent.length)))}
- const panel=$('gxb-panel');panel.dataset.benefit=key;panel.dataset.phase=detail.phase;panel.dataset.detailDigest=JSON.stringify(detail,(_k,v)=>v instanceof Set?[...v]:v);panel.toggleAttribute('data-gxb-push-pilot',key==='mission'&&(detail.tasks?.pushPilot===true||detail.tasks?.pushOfficial===true));
+ const panel=$('gxb-panel');panel.dataset.benefit=key;panel.dataset.phase=detail.phase;panel.dataset.detailDigest=JSON.stringify(detail,(_k,v)=>v instanceof Set?[...v]:v);panel.toggleAttribute('data-gxb-push-pilot',key==='mission'&&(detail.preview===true||detail.tasks?.pushPilot===true||detail.tasks?.pushOfficial===true));
  $('gxb-copy').textContent=detail.copy;
  const content=$('gxb-content');
  const total=key==='loyalty'?(detail.num.split('/')[1]||'4'):key==='referral'?'3':String(detail.tasks.total);
@@ -317,13 +350,14 @@ function setBenefitPanel(detail,key){
    const icon=done?'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
    const row='<span class="gxb-task-main"><span class="gxb-task-check" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'</span></span><small>'+(done?'Completada':'Pendiente')+'</small>';
    const hintId='gxb-task-hint-'+index;
-   const info='<button type="button" class="gx-mission-task-info" data-gxb-mission-info="'+index+'" aria-label="Cómo completar '+esc(label)+'" aria-controls="'+hintId+'" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button><p class="gx-mission-task-hint" id="'+hintId+'" hidden>'+esc(missionInstruction(raw))+'</p>';
+   const info='<button type="button" class="gx-mission-task-info" data-gxb-mission-info="'+index+'" aria-label="Cómo completar '+esc(label)+'" aria-controls="'+hintId+'" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button><p class="gx-mission-task-hint" id="'+hintId+'" hidden>'+esc(detail.preview?'Actividad de muestra: tócala para ver cómo se marca, sin realizar ninguna acción real.':missionInstruction(raw))+'</p>';
    return '<li data-status="'+(done?'done':'pending')+'">'+(done?row:'<button type="button" class="gxb-task-row" data-gxb-mission="'+index+'" aria-label="Realizar '+esc(label)+'">'+row+'</button>'+info)+'</li>';
   }).join('')+'</ul>';
  }
  const level=Number(detail.level||0);
- const summary=key==='mission'&&detail.tasks.pushPilot?'Recompensa prevista: '+detail.tasks.discount+'% · Canje en validación.':key==='loyalty'?(detail.phase==='unknown'?'Avance pendiente de confirmar.':detail.phase==='lost'?'Tu siguiente pago puntual inicia una nueva racha.':level===2?'Nivel 2 alcanzado · 6% de descuento.':level===1?'Nivel 1 alcanzado · 3% de descuento.':'Al completar 4 pagos puntuales podrás alcanzar el Nivel 1.'):key==='referral'?(detail.phase==='claimed'?'Tu beneficio ya fue registrado.':detail.phase==='ready'?'Tu mes gratis está listo para reclamar.':detail.phase==='active'?'Cada mes válido te acerca a la recompensa de un mes gratis.':'Invita a alguien y podrás obtener un mes gratis.'):(detail.tasks.claimed?'Tu cupón ya fue registrado.':detail.tasks.ready?'Cupón disponible: '+detail.tasks.discount+'% de descuento.':detail.tasks.total?'Recompensa al completar tus actividades: '+detail.tasks.discount+'%.':'Las misiones te permiten obtener descuentos al completar actividades.');
- const conditions=key==='loyalty'?'Solo cuentan los pagos puntuales confirmados. Si pierdes la racha, puedes comenzar de nuevo.':key==='mission'&&!detail.tasks.total&&!detail.tasks.claimed?'Las actividades y sus recompensas se habilitan cuando hay una campaña activa.':detail.note;
+ let summary=key==='mission'&&detail.tasks.pushPilot?'Recompensa prevista: '+detail.tasks.discount+'% · Canje en validación.':key==='loyalty'?(detail.phase==='unknown'?'Avance pendiente de confirmar.':detail.phase==='lost'?'Tu siguiente pago puntual inicia una nueva racha.':level===2?'Nivel 2 alcanzado · 6% de descuento.':level===1?'Nivel 1 alcanzado · 3% de descuento.':'Al completar 4 pagos puntuales podrás alcanzar el Nivel 1.'):key==='referral'?(detail.phase==='claimed'?'Tu beneficio ya fue registrado.':detail.phase==='ready'?'Tu mes gratis está listo para reclamar.':detail.phase==='active'?'Cada mes válido te acerca a la recompensa de un mes gratis.':'Invita a alguien y podrás obtener un mes gratis.'):(detail.tasks.claimed?'Tu cupón ya fue registrado.':detail.tasks.ready?'Cupón disponible: '+detail.tasks.discount+'% de descuento.':detail.tasks.total?'Recompensa al completar tus actividades: '+detail.tasks.discount+'%.':'Las misiones te permiten obtener descuentos al completar actividades.');
+ if(detail.preview)summary=detail.tasks.claimed?'Vista previa completada. No se generó un cupón real.':detail.tasks.total?'Recompensa de muestra: '+detail.tasks.discount+'%.':'Las misiones reales permanecen intactas.';
+ const conditions=detail.preview?detail.note:key==='loyalty'?'Solo cuentan los pagos puntuales confirmados. Si pierdes la racha, puedes comenzar de nuevo.':key==='mission'&&!detail.tasks.total&&!detail.tasks.claimed?'Las actividades y sus recompensas se habilitan cuando hay una campaña activa.':detail.note;
  const levels='Nivel 1: 4 pagos puntuales · 3%. Nivel 2: 9 pagos puntuales · 6%.';
  html+='<div class="gxb-note-slot"><p class="gxb-note" data-gxb-note="summary" aria-hidden="false">'+esc(summary)+'</p><p class="gxb-note" id="gxb-inline-conditions" data-gxb-note="conditions" aria-hidden="true">'+esc(conditions)+'</p>'+(key==='loyalty'?'<p class="gxb-note" data-gxb-note="levels" aria-hidden="true">'+esc(levels)+'</p>':'')+'</div>';
  content.innerHTML=html;
@@ -510,6 +544,15 @@ function setupBenefits(){
  }
  async function runMission(index){
   if(missionBusy||!state.view)return;
+  if(m1Stage){
+   const sample=m1Current();
+   if(!sample||sample.claimed||!Number.isInteger(index)||index<0||index>=sample.tasks.length||sample.done.has(index))return;
+   sample.done.add(index);renderBenefits();
+   if(!panel.hidden&&panel.dataset.benefit==='mission')requestAnimationFrame(()=>panel.classList.add('gxb-task-checks-active'));
+   if(!reduced()&&!document.hidden&&typeof window.lanzarConfeti==='function')window.lanzarConfeti();
+   feedback.textContent='Actividad de muestra completada.';
+   return;
+  }
   const mi=missionInfo(state.view),raw=mi.tasks[index];if(!raw||mi.doneSet.has(index))return;
   const tag=(raw.match(/\[([^\]]+)\]/)||[])[1]||'',kind=clean(tag).trim(),token=TOKEN(),version=Number(state.view.gamificacion?.misiones_version||1);
   missionBusy=true;
@@ -517,6 +560,11 @@ function setupBenefits(){
    if(mi.pushOfficial&&kind.startsWith('push_oficial_')){await collapse();if(TOKEN()===token)window.GOXION_PUSH_K3?.openMission(kind);return}
    if(mi.pushPilot&&kind.startsWith('push_piloto_')){await collapse();if(TOKEN()===token)window.GOXION_PUSH_K3?.openMission(kind);return}
    if(!ENABLE_WRITES)return;
+   if(kind==='estado'&&mi.welcome){
+    if(typeof window.irAlTicket!=='function'||!window.GOXION_M1_ACCOUNT_VIEW?.begin(state.view.cliente,state.view.gamificacion)){feedback.textContent='No fue posible preparar tu estado de cuenta. Inténtalo nuevamente.';return}
+    if(TOKEN()===token&&Number(state.view?.gamificacion?.misiones_version||1)===version)window.irAlTicket();
+    return;
+   }
    if(kind==='pago'){if(typeof window.irAlTicket==='function')window.irAlTicket();return}
    if(kind==='catalogo'||kind==='soporte'){await collapse();if(TOKEN()===token)navigate(kind==='catalogo'?'catalog':'support');return}
    if(kind==='feedback'){window.openFeedbackModal?.(index,state.view.cliente.folio);return}
@@ -568,6 +616,12 @@ function setupBenefits(){
    return;
   }
   if(current==='mission'){
+   if(m1Stage){
+    const sample=m1Current();if(!sample)return;
+    if(sample.claimed){await collapse();return}
+    if(sample.done.size===sample.tasks.length){sample.claimed=true;renderBenefits();if(!reduced()&&!document.hidden&&typeof window.lanzarConfeti==='function')window.lanzarConfeti();feedback.textContent='Simulación terminada. No se generó un cupón.';return}
+    const pending=sample.tasks.findIndex((_,i)=>!sample.done.has(i));if(pending>=0)await runMission(pending);return;
+   }
    const mi=missionInfo(state.view);
    if(mi.pushPilot){const index=mi.tasks.findIndex((_,i)=>!mi.doneSet.has(i));if(index>=0){await runMission(index);return}const token=TOKEN();await collapse();if(TOKEN()===token)window.GOXION_PUSH_K3?.openSettings();return}
    if(mi.claimed){$('gxm-history').scrollIntoView({behavior:reduced()?'auto':'smooth'});return}
@@ -1282,7 +1336,14 @@ function mountGoxy(){
  const s=document.createElement('script');s.async=true;s.src='./preview/goxion-ai/goxy-heads.bundle.js';s.onload=mount;document.head.append(s);
 }
 function syncNotice(){const card=$('focus');let notice=$('gx-feed-stale');const stale=snapshotError||Boolean(state.view?.staleReads?.length);if(!notice){notice=document.createElement('p');notice.id='gx-feed-stale';notice.className='gx-feed-stale';notice.setAttribute('role','status');card.insertAdjacentElement('afterend',notice)}const message=snapshotError?'No pudimos actualizar tu información. Último estado disponible.':stale?'Algunos datos están pendientes de sincronización.':'';if(notice.textContent!==message)notice.textContent=message;notice.hidden=!stale;}
-function renderClient(){renderHero();renderBenefits();renderServices();drawHistory();renderSavings();syncNotice()}
+async function finishM1AccountView(){
+ if(m1Stage||!document.documentElement.hasAttribute('data-gx-m1-evolution')||!state.view||!sessionToken||TOKEN()!==sessionToken||!window.goxionMissionAPI)return;
+ const version=window.GOXION_M1_ACCOUNT_VIEW?.take(state.view.cliente,state.view.gamificacion);
+ if(!version)return;
+ try{await window.goxionMissionAPI.completeType('estado',version)}catch(error){console.warn('M1: vuelve a consultar tu estado de cuenta para completar la misión.')}
+}
+function renderClient(){renderHero();renderBenefits();renderServices();drawHistory();renderSavings();syncNotice();void finishM1AccountView()}
+window.addEventListener('pageshow',()=>void finishM1AccountView());
 function refreshClient(){
  const token=TOKEN();
  if(!state.view||!token||sessionToken!==token||document.hidden||navigator.onLine===false)return Promise.resolve();
@@ -1312,13 +1373,17 @@ $('focus-icon').dataset.motionPaused=String(document.hidden);
  $('gxv-savings').dataset.motionPaused=String(document.hidden);
  setupBenefits();bindOfficialMissionReceipts();mountGoxy();
 document.addEventListener('goxion:prorroga-activada',()=>void refreshClient());
+if(m1Stage){
+ window.addEventListener('goxion:push-k3-feedback',()=>{if(state.view&&sessionToken===TOKEN())renderBenefits()});
+ window.addEventListener('goxion:client-logout',()=>{m1Sample=null});
+}
 window.addEventListener('goxion:push-mission',()=>{const token=TOKEN();if(state.view)void refreshClient();else if(loadFlight?.token===token)void loadFlight.promise?.then(()=>{if(TOKEN()===token)void refreshClient()});});
 let realtimeTimer=0;
 if(reader)reader.subscribe(()=>void refreshClient());
 else window.addEventListener('goxion:realtime',event=>{if(!['account_state','rewards','referrals','client_state','client_access','cancellations','resync'].includes(event.detail?.scope||''))return;clearTimeout(realtimeTimer);realtimeTimer=setTimeout(()=>void refreshClient(),220)});
 window.GOXION_V2_RETRY_FEED=()=>load();
 window.addEventListener('goxion:client-ready',()=>{void load()});
-window.addEventListener('goxion:client-logout',()=>{loadFlight=null;refreshFlight=null;sessionToken='';clearTimeout(realtimeTimer);tabScroll?.reset();historyDigest='';snapshotError=false;scrollGeneration++;heroStates?.reset();wipeServiceSecrets();serviceOperation=null;clearInterval(greetingTimer);greetingTimer=0;stopSavingsMotion();state.view=null;state.serviceDigest='';$('gxs-list').replaceChildren();$('gxm-list').replaceChildren();shell.hidden=true;window.GOXION_V2_CLIENT_ID=''});
+window.addEventListener('goxion:client-logout',()=>{window.GOXION_M1_ACCOUNT_VIEW?.clear();loadFlight=null;refreshFlight=null;sessionToken='';clearTimeout(realtimeTimer);tabScroll?.reset();historyDigest='';snapshotError=false;scrollGeneration++;heroStates?.reset();wipeServiceSecrets();serviceOperation=null;clearInterval(greetingTimer);greetingTimer=0;stopSavingsMotion();state.view=null;state.serviceDigest='';$('gxs-list').replaceChildren();$('gxm-list').replaceChildren();shell.hidden=true;window.GOXION_V2_CLIENT_ID=''});
 if(typeof getCurrentClientKey==='function'&&getCurrentClientKey())void load();
 // Se conserva Morphicons del laboratorio aprobado; icono SVG nativo si no hay red.
 if(!reduced())import('https://esm.sh/morphicons@2.0.2/dom?bundle').then(mod=>{

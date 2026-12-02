@@ -463,6 +463,13 @@
         </div>
       `;
 
+      // M1: only a successful authenticated statement in the actual Index.
+      // In B2 the bridge has verified the real quote; demo/blocked paths never count.
+      const m1b2=window.GOXION_B2_PREVIEW;
+      const accountConfirmed=m1b2?m1b2.f3===true&&m1b2.demo===false&&!m1b2.blocked&&m1b2.quote?.ok===true&&m1b2.quote?.cobrable===true:
+        window.__GOXION_INDEX_FINANCE_AUDIT?.source==='hybrid-official'&&window.__GOXION_INDEX_FINANCE_AUDIT?.financial_valid===true&&gxEstadoCuenta?.ok===true;
+      window.GOXION_M1_ACCOUNT_VIEW?.record(cliente,cliente.gamificacion,accountConfirmed===true);
+
     } catch (e) {
       app.innerHTML = `<div class="error-msg">⚠️ Error al cargar la base de datos.<br><span style="font-size:13px; color:var(--text-muted); font-weight: 400;">Revisa tu conexión a internet o contacta a soporte.</span></div>`;
     }

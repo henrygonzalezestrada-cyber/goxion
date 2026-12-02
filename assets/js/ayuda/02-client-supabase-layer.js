@@ -26,7 +26,7 @@ const LOGIN_URL = GXCORE.endpoint("login-goxion");
 
         window.goxionMissionAPI = {
             completeIndex: (index) => missionRequest({modo:"completar_mision",mision_index:Number(index)}),
-            completeType: (tipo) => missionRequest({modo:"completar_mision_tipo",tipo:String(tipo||"").toUpperCase()}),
+            completeType: (tipo, version) => missionRequest({modo:"completar_mision_tipo",tipo:String(tipo||"").toUpperCase(),...(version!=null?{misiones_version:Number(version)}:{})}),
             importLegacy: (indices, version) => missionRequest({modo:"importar_progreso_misiones",indices,misiones_version:Number(version||1)})
         };
 

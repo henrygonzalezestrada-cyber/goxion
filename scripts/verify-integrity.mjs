@@ -128,7 +128,6 @@ for (const page of PAGES) {
     expected = expected
       .replace('data-gx-release-launch="pilot"','data-gx-release-launch="enabled"')
       .replace(' data-gx-m1-visual','')
-      .replace('official-feed-runtime-m1-visual.js?v=m1-visual-20261130','official-feed-runtime-k3.js?v=k5-n2-20261129')
       .replace('<title>ESPEJO · GOXION','<title>GOXION')
       .replace('<meta name="robots" content="noindex,nofollow">\n','')
       .replace('goxion-push-pilot.webmanifest','goxion-push.webmanifest')
