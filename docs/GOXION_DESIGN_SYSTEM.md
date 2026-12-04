@@ -1,15 +1,17 @@
 # GOXION · Sistema de diseño y movimiento
-**Manual operativo v1.0 · 23/nov/2026 · Estándar de trabajo vigente**
+**Manual operativo v1.1 · 04/dic/2026 · Estándar de trabajo vigente**
 
 Este manual consolida las decisiones aprobadas del laboratorio de Mi Espacio y su espejo real. Es lectura obligatoria antes de diseñar, cambiar o revisar una tarjeta, módulo, botón, icono, estado o animación. No autoriza rediseños ni publicación oficial.
+
+> **ACTUALIZACIÓN OBLIGATORIA — 04/DIC/2026.** [Contrato vivo Ayuda + Index 3.0](GOXION_INDEX3_CONTINUIDAD_2026-12-04.md) registra R13/R14, dueños de estilos/controladores, comportamientos, historial, pruebas y gates. Ayuda oficial está activa; Index 3.0 es candidato privado, todavía no productivo. El cristal neutro, cierre X, reloj semántico y criterios de interacción son **estándares compartidos Ayuda/Index 3.0**. No homogenizar estructura, fondos o propósito; Admin conserva su identidad. Esta actualización prevalece sobre notas de laboratorio/variantes antiguas que se contradigan. No autoriza promoción.
 
 ## 1. Fuentes canónicas y alcance
 
 - Referencia visual de laboratorio: [morph-v2.html](../preview/experiencia-mi-espacio-inteligente/morph-v2.html); conservar los contratos de cada componente.
-- Candidato único conectado: [ayuda-espejo-feed-v2.html](../ayuda-espejo-feed-v2.html); CSS [official-feed.css](../preview/mi-espacio-v2/official-feed.css), runtime [official-feed-runtime.js](../preview/mi-espacio-v2/official-feed-runtime.js), host e intro del mismo directorio. No reconstruir desde capturas.
+- **Ayuda oficial activa:** [ayuda.html](../ayuda.html); CSS [official-feed.css](../preview/mi-espacio-v2/official-feed.css), runtime realmente cargado [official-feed-runtime-k3.js](../preview/mi-espacio-v2/official-feed-runtime-k3.js), host, estados e intro del mismo directorio. El espejo Ayuda histórico conserva valor de referencia; confirmar imports del HTML oficial y la cascada efectiva. No reconstruir desde capturas.
 - [Commit inmutable de promoción aprobada](https://github.com/henrygonzalezestrada-cyber/goxion/commit/c7f96a9bc1d6d9db8b2042ce1c608bb3de724124). Usuario: «A eso me refería, que bien se ve ✨». Aprobación visual de esa composición; no equivale a aprobación de toda la integración ni a QA completo.
 - [Hero aprobado](GOXION_MI_ESPACIO_HERO_APROBADA_2026-11-22.md), [contrato por componente](GOXION_FEED_CONTRATO_VISUAL_POR_COMPONENTE_2026-11-22.md), [interacciones oficiales](GOXION_MI_ESPACIO_CONTRATO_INTERACCIONES_OFICIALES_2026-11-22.md), [aceptación del candidato](GOXION_MI_ESPACIO_V2_ACEPTACION_AISLADA_2026-11-23.md), [contrato transversal](GOXION_VISUAL_CONTRACT.md).
-- Los valores exactos siguientes son de **Mi Espacio**. Admin e Index comparten los principios de calidad, semántica y movimiento, pero conservan su identidad, tipografía, geometría y funciones aprobadas; no copiar CSS entre experiencias.
+- **Valores de referencia compartidos por Ayuda e Index 3.0 candidato:** cristal neutro, sombra y borde, X 35/16/44 y reloj continuo de una sola manecilla. Los demás tamaños, composición y controladores se conservan según cada experiencia. El Index oficial anterior y los diálogos legados pueden tener otras reglas; no sustituirlos directamente. Admin mantiene identidad propia. No importar hojas globales ajenas; reutilizar estándares, no copiar plantillas.
 - Si un documento histórico contradice una aprobación posterior, prevalece la decisión más reciente confirmada y su código. Los contratos financieros/seguridad prevalecen sobre cualquier preferencia estética.
 
 ## 2. Principios no negociables
@@ -25,7 +27,7 @@ Este manual consolida las decisiones aprobadas del laboratorio de Mi Espacio y s
 9. Diseñar y probar sobre la base existente antes de proponer otra interfaz. No rediseñar lo aprobado ni abrir prototipos paralelos innecesarios.
 10. Integrar funciones reutilizando controles existentes: no duplicar acciones, títulos (pequeño/grande), información, subtítulos ni explicaciones. Un CTA puede reunir mecanismos equivalentes (compartir/copiar vía menú nativo y alternativa de portapapeles). Las filas de misión conservan su estado visual y pueden activar su acción sin añadir un botón por fila. Si se necesita un control o estado nuevo, justificarlo y mantener el sistema aprobado.
 
-## 3. Tokens y componentes base de Mi Espacio
+## 3. Tokens y componentes base de Mi Espacio (ADN compartido con Index 3.0 según §1)
 
 Valores leídos del CSS del candidato aprobado y contrastados con el laboratorio. Reusar clases/tokens existentes; esta tabla es referencia, no un nuevo stylesheet global.
 
@@ -49,7 +51,7 @@ Valores leídos del CSS del candidato aprobado y contrastados con el laboratorio
 | Logo header | 132px ancho / 36px alto, 118px <=355px, 108px <=320px; misma escala antes y después del login |
 | Cápsula nav | una sola instancia pública/privada; Inicio/Mi Espacio según sesión; compacta 160×56px (158px <=320px); círculos 44px, activo expandido 14.5px/700, borde cian .42/.25 según estado |
 
-**X:** compartir el contrato visual, no obligar a mover la ubicación ya aprobada de cada módulo. La flecha de expansión se transforma en X en su misma posición. No usar X como filtro ni crear cierres duplicados. No confundir área táctil con disco visible. Las cápsulas visuales de 38px pueden crecer con texto y deberán tener objetivos táctiles suficientemente separados (preferir zona de interacción de 44px si no cambia el aspecto).
+**X:** en el feed oficial el disco es #79e6fc, al presionar #5bd4ed; path SVG `M6 6l12 12M18 6L6 18`. Index 3.0 usa la variante radial de notificaciones (17.5px, stops 97/100%) para los tres cierres. No tomar el archivo histórico de modales (34px #00f2fe) como canon de este componente. Compartir el contrato visual, no obligar a mover la ubicación ya aprobada de cada módulo. La flecha de expansión se transforma en X en su misma posición. No usar X como filtro ni crear cierres duplicados. No confundir área táctil con disco visible. Las cápsulas visuales de 38px pueden crecer con texto y deberán tener objetivos táctiles suficientemente separados (preferir zona de interacción de 44px si no cambia el aspecto).
 
 **Jerarquía de acciones:** un CTA dominante por etapa; secundario más silencioso. Si ambas decisiones son relevantes, ambas visibles y legibles, sin obstáculos ni falsa urgencia. En cancelación no heredar rojo de la interfaz antigua; rojo reservado para errores/alertas críticas reales. No añadir bordes, sombras o píldoras a cada elemento. El borde cian de selección en navegación es una excepción explícita y funcional. No usar reglas genéricas que afecten al morph de operación.
 
@@ -84,6 +86,8 @@ Los rangos son pautas para nuevos componentes, no instrucciones para retocar ani
 **Morphicons — referencia prioritaria de iconografía dinámica:** [sitio](https://www.morphicons.com/), [documentación](https://www.morphicons.com/docs), [repositorio](https://github.com/guillermolg00/morphicons). Estudiar interpolación SVG, continuidad de forma, alineación, resorte y manejo de interrupciones. Aplicar a pares semánticos como flecha↔X, play↔pause, campana al recibir novedades, estado→check, estrella→corazón roto si la racha se rompe. Mantener caja óptica, stroke, color, accesibilidad y tamaño común; no animar logos de marcas ni todos los iconos en bucle. El reloj es la excepción habitual de icono continuamente animado. Evaluar SVG nativo/WAAPI primero; si una librería aporta valor medible, revisar licencia, peso, compatibilidad Safari, teardown, rendimiento y versión fijada antes de introducirla. **Referencia de aprendizaje, no dependencia instalada ni autorización de alterar iconos aprobados.**
 
 **Implementación:** estados explícitos; una animación por evento confirmado; cancelar/revertir al interrumpir; reusar nodo/estado cuando llegan datos; detener loops cuando el componente no está visible y limpiar al cerrar sesión; no reiniciar por cada refresh. No usar timers artificiales para hacer parecer que se procesó una operación. Fallback estático si WAAPI o CSS avanzado no está disponible. Respetar prefers-reduced-motion tanto en CSS como JS; controles de pausa para movimiento ambiental persistente y lectura equivalente sin animación. Mantener acciones accesibles durante la apertura, excepto las bloqueadas por operación real. No mostrar éxito sin servidor.
+
+**Estándar reloj:** círculo y manecilla fija `M12 7v5`; manecilla independiente `M12 12l3 2` rota 360° cada 6s, origen `12px 12px`, `transform-box:view-box`. Fuente real `ayuda.html` + `official-feed.css` (`.gx-focus-clock-hand`, `.gxs-clock-hand`). No usar spin del reloj Pulso completo. Los demás iconos se animan por evento/cambio real. En Index medir el rectángulo fraccional del título antes de copiar, conservar línea única si cabe; no redondear a la baja ni envolver por la copia. Ver [contrato vivo](GOXION_INDEX3_CONTINUIDAD_2026-12-04.md).
 
 ## 6. Patrón aprobado: promoción de retención
 
