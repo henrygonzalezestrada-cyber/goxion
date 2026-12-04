@@ -2,7 +2,7 @@
 
 **Versión documental:** 11/oct/2026. **Estado:** criterios de continuidad; no sustituye código, capturas aprobadas ni pruebas visuales. Este documento describe las interfaces existentes, no autoriza un rediseño.
 
-> **Complemento vigente 23/nov/2026:** [Sistema de diseño y movimiento GOXION](GOXION_DESIGN_SYSTEM.md) de lectura obligatoria antes de cualquier cambio visual. Los tokens exactos de Mi Espacio y su espejo no se extrapolan a Admin/Index; la identidad de las tres experiencias sigue vigente.
+> **Complemento vigente 04/dic/2026:** [Sistema de diseño y movimiento](GOXION_DESIGN_SYSTEM.md) y [contrato vivo Ayuda + Index 3.0](GOXION_INDEX3_CONTINUIDAD_2026-12-04.md), lectura obligatoria. El cristal neutro, borde/reflejo, X y reloj canónicos de Ayuda se comparten con Index 3.0 candidato; Admin conserva identidad propia y no se importan CSS globales ajenos. Las tablas históricas abajo describen el Index oficial anterior y no autorizan promoción.
 
 ## 1. Identidad matriz
 
@@ -16,7 +16,7 @@
 | Lenguaje visual | Herramienta densa y precisa; pocos efectos | Premium, cercano, descubrimiento; vidrio y animaciones discretas | Claro y confiable; fondo de lámpara de lava sutil, vidrio, controles de pago destacados |
 | Prohibido | Asistentes de 1/2/3 pasos y otro encabezado GOXION dentro de la ficha | Copiar la cuadrícula/pestañas de Admin o abrir paneles técnicos | Copiar controles administrativos o crear un segundo estado de cuenta paralelo |
 
-**Ojo:** las paletas comparten ADN de marca, pero **las proporciones, estados, tipografías y componentes no son intercambiables**. La base de código comparte `assets/js/core/financial-engine.js`, NO debe compartir las hojas de estilos de cada superficie.
+**Ojo:** las experiencias comparten lenguaje de marca, no plantilla. El nuevo Index candidato reutiliza los estándares exactos material/X/reloj de Ayuda; los demás componentes preservan sus proporciones y funciones. La base comparte `assets/js/core/financial-engine.js`; no importar las hojas completas de otra superficie.
 
 ## 2. Admin — identidad operativa aprobada
 
@@ -37,6 +37,8 @@
 - Una sola fecha: dejar tarjeta y flujo actual sin ruido añadido. No mostrar dos «Acceso 1/2» salvo que el usuario entre al detalle.
 
 ## 4. Index — identidad del estado de cuenta
+
+> Los selectores de esta sección describen el oficial anterior. Para el candidato Index 3.0 R14 consultar el [contrato vivo](GOXION_INDEX3_CONTINUIDAD_2026-12-04.md): conserva función financiera, cifra y lava, adopta material/X/reloj de Ayuda y nuevo controlador visual. No restaurar el legado en el candidato ni promover sin autorización.
 
 - **No crear otros Index independientes por plataforma**. Se mantiene el mismo `index.html` y su navegación existente.
 - Conservar `.sticky-area`, `.balance-hero`, `.total-amount`, `.scrollable-content` y tarjetas `.glass-card`; preservar la lámpara de lava discreta y borde inferior difuminado del bloque fijo.

@@ -56,3 +56,33 @@ assert(clientAction>=0&&adminGuard>clientAction&&simulation>adminGuard,
  "El calendario simulado debe seguir protegido por token Admin");
 
 console.log("GOXION visual contract: identidades aisladas, motor compartido y calendario Admin protegido PASS");
+
+
+// ADN canónico de Ayuda: regresión de código fuente (no screenshot).
+// No confundir con el antiguo estándar modal de 34px ni con spin de todo el reloj de PulsoIcon.
+const feed=read("preview/mi-espacio-v2/official-feed.css");
+const rule=selector=>{
+ const from=feed.indexOf(selector+"{");
+ assert(from>=0,"ADN: falta regla "+selector);
+ return feed.slice(from+selector.length+1,feed.indexOf("}",from)).replace(/\s+/g,"");
+};
+const glass=rule(".gxc-surface");
+for(const declaration of [
+ "background:rgba(8,8,12,.371)",
+ "backdrop-filter:blur(11.75px)saturate(1)",
+ "-webkit-backdrop-filter:blur(11.75px)saturate(1)",
+ "border:1pxsolidrgba(255,255,255,.035)",
+ "box-shadow:015px36pxrgba(0,0,0,.23),inset01pxrgba(255,255,255,.05)"
+]) assert(glass.includes(declaration),"ADN: material canónico cambió: "+declaration);
+assert(feed.includes("--gx-close-disc:35px")&&feed.includes("--gx-close-x:16px"),"ADN: geometría cierre");
+const dismiss=rule(".gxb-dismiss");
+assert(dismiss.includes("width:44px")&&dismiss.includes("height:44px")&&dismiss.includes("color:#071c29"),"ADN: hit/tinta cierre");
+assert(rule(".gxb-dismiss::before").includes("background:#79e6fc"),"ADN: disco cian");
+assert(rule(".gxb-dismiss svg").includes("stroke-width:2.5"),"ADN: trazo X");
+assert(ayuda.includes('d="M6 6l12 12M18 6L6 18"'),"ADN: SVG canónico X");
+const hand=rule('.focus-icon[data-icon="clock"] .gx-focus-clock-hand');
+assert(hand.includes("transform-box:view-box")&&hand.includes("transform-origin:12px12px")&&hand.includes("animation:gx-focus-clock6slinearinfinite"),"ADN: manecilla separada de 6s");
+assert(ayuda.includes('class="gx-focus-detail gx-focus-clock-fixed" d="M12 7v5"')&&ayuda.includes('class="gx-focus-detail gx-focus-clock-hand" d="M12 12l3 2"'),"ADN: paths independientes del reloj");
+assert(ayuda.includes("preview/mi-espacio-v2/official-feed.css")&&ayuda.includes("preview/mi-espacio-v2/official-feed-runtime-k3.js")&&ayuda.includes("pulsoicon-preview-k3.js"),"ADN: verificar propietarios cargados");
+assert(read("docs/GOXION_INDEX3_CONTINUIDAD_2026-12-04.md").includes("R14"),"ADN: falta continuidad del candidato");
+console.log("GOXION ADN Ayuda: material, X, reloj y propietarios canónicos PASS");
