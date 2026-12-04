@@ -1,5 +1,7 @@
 # GOXION · Guía para cualquier asistente que trabaje en el repositorio
 
+> **ADN VIGENTE Y CONTINUIDAD · 04/DIC/2026 — LEER PRIMERO:** [Sistema de diseño y movimiento v1.1](docs/GOXION_DESIGN_SYSTEM.md) + [Contrato vivo Ayuda oficial / Index 3.0 R14](docs/GOXION_INDEX3_CONTINUIDAD_2026-12-04.md). Henry aprobó la dirección visual del espejo y exigió estandarizar material neutro (.371/11.75/.035/reflejo), X 35/16/44 y reloj con manecilla independiente 6s; R14 corrige título corto que se partía al compactar y aviso sin icono redundante. El contrato enlaza fuentes reales, piezas, geometría, transiciones, QA y backlog. **Index 3.0 es candidato privado, NO oficial**; Ayuda oficial es referencia. No reconstruir laboratorio, no clonar controladores ni CSS general; no retocar motor/backend, datos ni HTML productivo por esta actualización documental. Antes de tocar cualquier componente, leer fuente efectiva, comprobar cascada y comparar estándar; ejecutar guardas visuales. Cualquier cambio de estándar requiere decisión explícita, actualizar manual, tests y consumidores. Las notas históricas contradictorias quedan subordinadas a este contrato para diseño; no altera contratos de seguridad/finanzas.
+
 > **N3 · CERTIFICADO EN QA, K5 NO PUBLICADO (29/NOV/2026):** [Registro N3](docs/GOXION_BLOQUE_N3_AVISOS_OPERATIVOS_2026-11-29.md). Fecha única/B2 desde dueños financieros, sin duplicar cálculo: vencimiento 10–12h, oferta de prórroga 17–19h si cotizador permite, +2/5/8/10, fecha pactada, pago/revisión detiene, suspensión sólo transición real, incidencias sólo afectados 09–20h. Horas propuestas CDMX por confirmar N4. Una cola/cron/ticket N1, dedupe cuenta/franja y revalidación preenvío, privacidad, gate operativo cerrado. 11 Node + integridad + PostgreSQL local + **N3 QA PASS**; rollback confirmado cero fixtures/esquema. Fuente campana v8 productiva preservada. No nuevos envíos, cambios productivos ni HTML oficial. Siguiente N4 (QA real, montaje único, confirmación horarios y publicación autorizada). M1/A1 después. No repetir pruebas históricas sin cambio.
 
 > **N2 · CERTIFICADO EN QA, CANDIDATO K5 NO PUBLICADO (29/NOV/2026):** [Registro N2](docs/GOXION_BLOQUE_N2_CAMPANA_AVISOS_2026-11-29.md). 10% único, 30 días desde apertura oficial, tags y recibos separados del piloto, canje transaccional vía trigger canónico, no acumulación (difiere el cupón a próximo periodo elegible), Admin cuentas únicas y estados sin claves, 🔔/🏆/✅. K5 conserva Novedades por cuenta/versión. 15 Node PASS, integridad, SQL local y **N2 QA PASS** con ROLLBACK verificado 0 campañas/rondas/dispositivos/beneficios prueba; sin cambios ni envíos productivos. 18 elegibles/0 rondas pendientes a la lectura, no fijar cantidad. Siguiente N3; guardar gate cerrado, no publicar ni activar hasta N4. Montaje/renombre único y revisión real espejo/iPhone/Android en N4, no repetir visual aprobado. Motor propietario único; reconciliar versión antes de migrar. A1 Work independiente.
@@ -90,7 +92,7 @@
 
 **Antes de proponer, editar o integrar cambios, leer en este orden:**
 
-1. `docs/GOXION_VISUAL_CONTRACT.md` — identidad de Admin, Ayuda/Mi Espacio e Index, retículas y QA responsive.
+1. `docs/GOXION_DESIGN_SYSTEM.md` y `docs/GOXION_INDEX3_CONTINUIDAD_2026-12-04.md` — ADN canónico, piezas/dueños, estado y movimiento; luego `docs/GOXION_VISUAL_CONTRACT.md` — identidad de Admin, Ayuda/Mi Espacio e Index, retículas y QA responsive.
 2. `docs/ADMIN_FUNCTION_REGISTRY.md` — funciones existentes, propietarios, flujos y prohibiciones de duplicación.
 3. `docs/CALENDARIO_FINANCIERO.md` y `docs/GOXION_MULTI_DATE_ROADMAP.md` cuando el trabajo se refiera a fechas, obligaciones o pagos.
    - Para modificar el estado de cuenta, consultar también `docs/INDEX_CALENDARIO_VISUAL_BASELINE.md` y los módulos reales de Index.
@@ -99,7 +101,7 @@
 
 ## Invariantes de trabajo
 
-- **Tres experiencias, no una plantilla compartida.** Admin: operaciones; Ayuda: cliente/descubrimiento/Mi Espacio; Index: estado de cuenta/pagos. No copiar estructuras, CSS ni tipografías entre ellas. El motor de negocio sí es compartido.
+- **Tres experiencias, no una plantilla compartida.** Admin: operaciones; Ayuda: cliente/descubrimiento/Mi Espacio; Index: estado de cuenta/pagos. No copiar estructuras u hojas CSS completas entre ellas. Ayuda e Index 3.0 comparten los estándares canónicos de material, X, reloj y movimiento descritos arriba; Admin conserva identidad. El motor de negocio sí es compartido.
 - Conservar la arquitectura actual y los flujos aprobados. No reorganizar Admin por cuarta vez ni crear formularios repetidos para operaciones ya existentes.
 - Reusar el motor financiero oficial, seguridad y persistencia del backend. **Distinguir régimen global de B2 opt-in**: Admin guarda calendarios por perfil, pero solo la activación individual confirmada en el servidor habilita obligaciones reales B2. Las pantallas demo/sombra siguen siendo informativas; el comprobante real requiere autenticación y aprobación Admin. Véase el reporte de continuidad del 14/oct/2026.
 - **Compactación inteligente:** campos cortos relacionados juntos si caben; componentes largos a ancho completo. Ocultar información secundaria detrás de un control explícito. Los cambios de estado nunca deben desorientar ni sacar al usuario de donde estaba.
@@ -109,7 +111,7 @@
 
 ## Continuidad entre chats
 
-Este archivo y los documentos enlazados constituyen la referencia **persistente** del proyecto. En una conversación nueva, indicar: «Abre el repo GOXION, lee `docs/GOXION_ESTADO_Y_LECCIONES_2026-10-14.md`, `AGENTS.md` y el contrato visual antes de trabajar». El asistente debe volver a leerlos; los nuevos chats no cargan automáticamente archivos externos.
+Este archivo y los documentos enlazados constituyen la referencia **persistente** del proyecto. En una conversación nueva, indicar: «Abre el repo GOXION, lee `AGENTS.md`, el sistema de diseño, el contrato vivo actualizado y el registro de funciones antes de trabajar; verifica fuentes efectivas». Para finanzas, lee también el reporte de continuidad B2 y los contratos financieros. El asistente debe volver a leerlos; los nuevos chats no cargan automáticamente archivos externos.
 
 
 - **Pagos parciales B2:** el cliente todavía NO puede pedir ni acreditar un abono desde Index. Admin sí marca comprobantes incompletos por saldo restante y dispone de acuerdo de fecha. Las nuevas tablas `goxion_obligaciones_sombra`, `goxion_abonos_sombra`, `goxion_imputaciones_sombra` y `goxion_b2_auditoria` son solo de preparación, sin cargos. Una solicitud no evita mora automáticamente; leer `docs/GOXION_MULTI_DATE_ROADMAP.md` antes de cualquier integración.
