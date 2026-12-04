@@ -1,4 +1,5 @@
 import {chromium,webkit} from 'playwright';
+import {mockPanelReads,openPanelEditor} from './admin-panel-browser.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 
@@ -146,22 +147,23 @@ try{
       assert.equal(await page.locator('.gx-rb-emblem.gx-rb-morph-done').count(),0);
       await page.close();
 
-      const admin=await browser.newPage({viewport:{width:390,height:844}});
-      admin.on('dialog',d=>d.dismiss().catch(()=>{}));
-      await admin.route('**/functions/v1/**',handler);
-      await admin.goto(origin+'/admin.html',{waitUntil:'domcontentloaded',timeout:30000});
-      await until(admin,()=>!!window.GOXION_REVIEWS&&typeof window.gxOpenOpinionsAdmin==='function');
-      assert.equal(await admin.locator('button[onclick="gxOpenOpinionsAdmin()" ]').count(),1,'Acceso a Opiniones dentro de Gestión');
-      await admin.evaluate(()=>localStorage.setItem(window.GOXION_CORE.STORAGE.ADMIN_TOKEN,'test-admin-token'));
-      await admin.evaluate(()=>window.gxOpenOpinionsAdmin());
-      await until(admin,()=>document.querySelector('#gx-rb-stat-pending')?.textContent==='1');
-      assert.equal(await admin.locator('.gx-rb-admin-overlay').evaluate(e=>e.hidden),false);
-      await admin.locator('.gx-rb-admin-card [data-action="publish"]').evaluate(b=>b.click());
-      await until(admin,()=>document.querySelector('#gx-rb-stat-public')?.textContent==='3');
+      const adminPage=await browser.newPage({viewport:{width:390,height:844}});
+      adminPage.on('dialog',d=>d.dismiss().catch(()=>{}));
+      await adminPage.route('**/functions/v1/**',handler);
+      await mockPanelReads(adminPage,'test-admin-token',['opiniones-goxion']);
+      const admin=await openPanelEditor(adminPage,origin,'opinions');
+      const publish=admin.getByRole('button',{name:'Aprobar publicación'});
+      await publish.waitFor();
+      assert.equal(await publish.count(),1);
+      await publish.click();
+      await admin.getByText('No hay opiniones en esta categoría.').waitFor();
       assert.equal(adminActions,1);
-      await admin.locator('#gx-rb-admin-close').evaluate(b=>b.click());
-      assert.equal(await admin.locator('.gx-rb-admin-overlay').evaluate(e=>e.hidden),true);
-      await admin.close();
+      await admin.getByRole('button',{name:'Publicadas',exact:true}).click();
+      await admin.getByText('La ayuda fue amable y respondió mis dudas.',{exact:true}).waitFor();
+      assert.equal(await admin.getByRole('button',{name:'Responder'}).count(),3);
+      await admin.getByRole('button',{name:'Cerrar',exact:true}).click();
+      await admin.waitFor({state:'hidden'});
+      await adminPage.close();
       console.log(name+': carrusel, misión FEEDBACK verificada tras guardar, estrella→check y moderación Admin OK');
     }finally{await browser.close()}
   }

@@ -5,6 +5,10 @@ import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd();
 const failures = [];
+const editorRoot = join(ROOT, 'panel-admin', 'official');
+const pageAssets = page => page === 'admin'
+  ? {css:'panel-admin/styles.css', core:'./panel-admin/official/assets/js/core/', entry:'./panel-admin/app.js'}
+  : {css:'assets/css/'+page+'.css', core:'./assets/js/core/', entry:'./assets/js/'+page+'/'};
 const PAGES = ['index', 'ayuda', 'admin'];
 // Comunicaciones es una superficie oficial de Gestión enlazada desde Admin.
 // La verificación de su comportamiento permanece en test:comunicaciones.
@@ -99,14 +103,14 @@ for (const name of [CANDIDATE, ...QA_PAGES]) {
 
 for (const page of PAGES) {
   const htmlPath = join(ROOT, page + '.html');
-  const cssPath = join(ROOT, 'assets', 'css', page + '.css');
+  const cssPath = join(ROOT, pageAssets(page).css);
 
   if (!existsSync(htmlPath)) {
     fail('Falta ' + page + '.html');
     continue;
   }
   if (!existsSync(cssPath)) {
-    fail('Falta assets/css/' + page + '.css');
+    fail('Falta ' + pageAssets(page).css);
   }
 
   const html = readFileSync(htmlPath, 'utf8');
@@ -138,9 +142,9 @@ for (const page of PAGES) {
     fail(page + ': flag de feed fuera de Mi Espacio.');
   }
 
-  const runtime = './assets/js/core/runtime.js';
+  const runtime = pageAssets(page).core + 'runtime.js';
   const runtimeAt = html.indexOf(runtime);
-  const areaScriptAt = html.indexOf('./assets/js/' + page + '/');
+  const areaScriptAt = html.indexOf(pageAssets(page).entry);
   if (runtimeAt < 0 || areaScriptAt < 0 || runtimeAt > areaScriptAt) {
     fail(page + ': runtime core no está cargado antes de los scripts de página.');
   }
@@ -265,9 +269,9 @@ for (const absolute of walk(jsRoot)) {
 
   for (const page of PAGES) {
     const html = readFileSync(join(ROOT, page + '.html'), 'utf8');
-    const runtimeAt = html.indexOf('./assets/js/core/runtime.js');
-    const financialAt = html.indexOf('./assets/js/core/financial-engine.js');
-    const areaAt = html.indexOf('./assets/js/' + page + '/');
+    const runtimeAt = html.indexOf(pageAssets(page).core + 'runtime.js');
+    const financialAt = html.indexOf(pageAssets(page).core + 'financial-engine.js');
+    const areaAt = html.indexOf(pageAssets(page).entry);
     if (runtimeAt < 0 || financialAt < 0 || areaAt < 0 || !(runtimeAt < financialAt && financialAt < areaAt)) {
       fail(page + ': motor financiero no carga entre runtime y scripts de página.');
     }
@@ -303,7 +307,7 @@ for (const absolute of walk(jsRoot)) {
 // through the shared compatibility selector, keeping the legacy fallback.
 {
   const ayudaLayerPath = join(ROOT, 'assets', 'js', 'ayuda', '02-client-supabase-layer.js');
-  const adminLayerPath = join(ROOT, 'assets', 'js', 'admin', '02-admin-supabase-layer.js');
+  const adminLayerPath = join(editorRoot, 'assets', 'js', 'admin', '02-admin-supabase-layer.js');
   const financialPath = join(ROOT, 'assets', 'js', 'core', 'financial-engine.js');
   const ayuda = existsSync(ayudaLayerPath) ? readFileSync(ayudaLayerPath, 'utf8') : '';
   const admin = existsSync(adminLayerPath) ? readFileSync(adminLayerPath, 'utf8') : '';
@@ -340,9 +344,9 @@ for (const absolute of walk(jsRoot)) {
   const runtimePath = join(ROOT, 'assets', 'js', 'core', 'runtime.js');
   const actionsPath = join(ROOT, 'assets', 'js', 'core', 'financial-actions.js');
   const actionsTypesPath = join(ROOT, 'assets', 'js', 'core', 'financial-actions.d.ts');
-  const adminHtmlPath = join(ROOT, 'admin.html');
-  const writePath = join(ROOT, 'assets', 'js', 'admin', '03-supabase-v3-writes.js');
-  const opsPath = join(ROOT, 'assets', 'js', 'admin', '07-admin-ops-v2.js');
+  const adminHtmlPath = join(editorRoot, 'admin.html');
+  const writePath = join(editorRoot, 'assets', 'js', 'admin', '03-supabase-v3-writes.js');
+  const opsPath = join(editorRoot, 'assets', 'js', 'admin', '07-admin-ops-v2.js');
 
   const runtime = existsSync(runtimePath) ? readFileSync(runtimePath, 'utf8') : '';
   const actions = existsSync(actionsPath) ? readFileSync(actionsPath, 'utf8') : '';
@@ -384,9 +388,9 @@ for (const absolute of walk(jsRoot)) {
 // Phase 3B: Fair Deal writes must use the unified financial action gateway.
 {
   const actionsPath = join(ROOT, 'assets', 'js', 'core', 'financial-actions.js');
-  const writePath = join(ROOT, 'assets', 'js', 'admin', '03-supabase-v3-writes.js');
-  const individualPath = join(ROOT, 'assets', 'js', 'admin', '12-admin-v10-trato-justo-controller.js');
-  const bulkPath = join(ROOT, 'assets', 'js', 'admin', '19-admin-trato-justo-masivo-controller.js');
+  const writePath = join(editorRoot, 'assets', 'js', 'admin', '03-supabase-v3-writes.js');
+  const individualPath = join(editorRoot, 'assets', 'js', 'admin', '12-admin-v10-trato-justo-controller.js');
+  const bulkPath = join(editorRoot, 'assets', 'js', 'admin', '19-admin-trato-justo-masivo-controller.js');
 
   const actions = existsSync(actionsPath) ? readFileSync(actionsPath, 'utf8') : '';
   const writes = existsSync(writePath) ? readFileSync(writePath, 'utf8') : '';
@@ -432,7 +436,7 @@ for (const absolute of walk(jsRoot)) {
 // Phase 3C: Programmed benefits must use the unified financial action gateway.
 {
   const actionsPath = join(ROOT, 'assets', 'js', 'core', 'financial-actions.js');
-  const benefitPath = join(ROOT, 'assets', 'js', 'admin', '28-admin-beta-20-benefits.js');
+  const benefitPath = join(editorRoot, 'assets', 'js', 'admin', '28-admin-beta-20-benefits.js');
   const actions = existsSync(actionsPath) ? readFileSync(actionsPath, 'utf8') : '';
   const benefits = existsSync(benefitPath) ? readFileSync(benefitPath, 'utf8') : '';
 
@@ -655,7 +659,7 @@ for (const absolute of walk(jsRoot)) {
 
 // Promotions Studio multi-periodo: precio fijo/combo representan total de campaña.
 {
-  const studioPackage = readFileSync(join(ROOT, 'assets', 'js', 'admin', '29-promotions-studio-v2.js'), 'utf8');
+  const studioPackage = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '29-promotions-studio-v2.js'), 'utf8');
   if (!studioPackage.includes("Precio total de la promoción") ||
       !studioPackage.includes("normalPeriod*periods") ||
       !studioPackage.includes("inputPrice/periods")) {
@@ -665,8 +669,8 @@ for (const absolute of walk(jsRoot)) {
 
 // Promotions Studio duración hasta campaña: separar paquetes de precio recurrente.
 {
-  const adminHtmlDuration = readFileSync(join(ROOT, 'admin.html'), 'utf8');
-  const studioDuration = readFileSync(join(ROOT, 'assets', 'js', 'admin', '29-promotions-studio-v2.js'), 'utf8');
+  const adminHtmlDuration = readFileSync(join(editorRoot, 'admin.html'), 'utf8');
+  const studioDuration = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '29-promotions-studio-v2.js'), 'utf8');
   if (!adminHtmlDuration.includes('value="campaign_end"') ||
       !studioDuration.includes("'hasta_fin_campana'") ||
       !studioDuration.includes('duracion_tipo')) {
@@ -676,9 +680,9 @@ for (const absolute of walk(jsRoot)) {
 
 // Promotions: Admin aplica campañas vigentes desde la lista de servicios.
 {
-  const adminAdapterPromo = readFileSync(join(ROOT, 'assets', 'js', 'admin', '02-admin-supabase-layer.js'), 'utf8');
-  const adminInlinePromo = readFileSync(join(ROOT, 'assets', 'js', 'admin', '01-01-inline.js'), 'utf8');
-  const adminWritesPromo = readFileSync(join(ROOT, 'assets', 'js', 'admin', '03-supabase-v3-writes.js'), 'utf8');
+  const adminAdapterPromo = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '02-admin-supabase-layer.js'), 'utf8');
+  const adminInlinePromo = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '01-01-inline.js'), 'utf8');
+  const adminWritesPromo = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '03-supabase-v3-writes.js'), 'utf8');
   if (!adminAdapterPromo.includes('promocionesActivas') ||
       !adminInlinePromo.includes('Promociones vigentes') ||
       !adminWritesPromo.includes('acquirePromotion') ||
@@ -689,8 +693,8 @@ for (const absolute of walk(jsRoot)) {
 
 // Promotions Studio v2: universal campaign builder exposes publication and protected acquisition.
 {
-  const adminHtmlPath = join(ROOT, 'admin.html');
-  const studioPath = join(ROOT, 'assets', 'js', 'admin', '29-promotions-studio-v2.js');
+  const adminHtmlPath = join(editorRoot, 'admin.html');
+  const studioPath = join(editorRoot, 'assets', 'js', 'admin', '29-promotions-studio-v2.js');
   const adminHtml = existsSync(adminHtmlPath) ? readFileSync(adminHtmlPath, 'utf8') : '';
   const studio = existsSync(studioPath) ? readFileSync(studioPath, 'utf8') : '';
 
@@ -738,9 +742,9 @@ for (const absolute of walk(jsRoot)) {
 // Phase 3D/3E: Promotions and special collection actions must use the financial gateway.
 {
   const actionsPath = join(ROOT, 'assets', 'js', 'core', 'financial-actions.js');
-  const promoPath = join(ROOT, 'assets', 'js', 'admin', '25-admin-beta-19-controller.js');
-  const opsPath = join(ROOT, 'assets', 'js', 'admin', '07-admin-ops-v2.js');
-  const guardsPath = join(ROOT, 'assets', 'js', 'admin', '08-admin-payment-referral-guards.js');
+  const promoPath = join(editorRoot, 'assets', 'js', 'admin', '25-admin-beta-19-controller.js');
+  const opsPath = join(editorRoot, 'assets', 'js', 'admin', '07-admin-ops-v2.js');
+  const guardsPath = join(editorRoot, 'assets', 'js', 'admin', '08-admin-payment-referral-guards.js');
 
   const actions = existsSync(actionsPath) ? readFileSync(actionsPath, 'utf8') : '';
   const promo = existsSync(promoPath) ? readFileSync(promoPath, 'utf8') : '';
@@ -782,10 +786,10 @@ for (const absolute of walk(jsRoot)) {
 
 // Catalog categories: Admin must persist a real category instead of relying on name heuristics.
 {
-  const adminHtml = readFileSync(join(ROOT, 'admin.html'), 'utf8');
-  const inlineAdmin = readFileSync(join(ROOT, 'assets', 'js', 'admin', '01-01-inline.js'), 'utf8');
-  const mobileCatalog = readFileSync(join(ROOT, 'assets', 'js', 'admin', '15-admin-catalog-controller.js'), 'utf8');
-  const adminWrites = readFileSync(join(ROOT, 'assets', 'js', 'admin', '03-supabase-v3-writes.js'), 'utf8');
+  const adminHtml = readFileSync(join(editorRoot, 'admin.html'), 'utf8');
+  const inlineAdmin = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '01-01-inline.js'), 'utf8');
+  const mobileCatalog = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '15-admin-catalog-controller.js'), 'utf8');
+  const adminWrites = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '03-supabase-v3-writes.js'), 'utf8');
 
   if (!adminHtml.includes('<th>Categoría</th>')) fail('Catálogo categorizado: falta columna Categoría.');
   if (!inlineAdmin.includes("'categoria_catalogo'")) fail('Catálogo categorizado: escritorio no edita categoria_catalogo.');
@@ -815,7 +819,6 @@ for (const absolute of walk(jsRoot)) {
   // structures and load only the adapter that belongs to that surface.
   for (const [label, html, adapter] of [
     ['Ayuda',officialAyuda,'assets/js/ayuda/03-realtime.js'],
-    ['Admin',officialAdmin,'assets/js/admin/31-admin-realtime.js'],
     ['Index',officialIndex,'assets/js/index/04-realtime.js']
   ]) {
     const core='assets/js/core/realtime.js';
@@ -832,6 +835,15 @@ for (const absolute of walk(jsRoot)) {
     for (const needle of [core,adapter]) {
       if (html.split(needle).length!==2) fail('Realtime producción: '+label+' carga duplicado '+needle+'.');
     }
+  }
+  const panelSource = readFileSync(join(ROOT, 'panel-admin/app.js'), 'utf8');
+  const embeddedAdmin = readFileSync(join(editorRoot, 'admin.html'), 'utf8');
+  if (!officialAdmin.includes('data-panel-bundle src="./panel-admin/app.js') ||
+      !['official/supabase.js','official/assets/js/core/realtime.js','goxion:realtime','goxion:realtime:status']
+        .every(value => panelSource.includes(value)) ||
+      !existsSync(join(editorRoot, 'supabase.js')) || !existsSync(join(editorRoot, 'assets/js/core/realtime.js')) ||
+      embeddedAdmin.includes('31-admin-realtime.js') || /demo-enter|data-private-guide/.test(officialAdmin)) {
+    fail('Admin: comprobar la entrada oficial, el canal compartido y la carga única de su adaptador.');
   }
   if (!officialAyuda.includes('assets/css/realtime-client-notifications.css') ||
       !officialAyuda.includes('assets/js/ayuda/04-client-notifications-realtime-k3.js') ||

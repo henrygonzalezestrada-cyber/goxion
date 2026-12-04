@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import {readFileSync} from "node:fs";
 
-const src=readFileSync("assets/js/admin/23-admin-beta-13-access-controller.js","utf8");
-const css=readFileSync("assets/css/admin.css","utf8");
-const html=readFileSync("admin.html","utf8");
+const src=readFileSync("panel-admin/official/assets/js/admin/23-admin-beta-13-access-controller.js","utf8");
+const css=readFileSync("panel-admin/official/assets/css/admin.css","utf8");
+const html=readFileSync("panel-admin/official/admin.html","utf8");
 new vm.Script(src);
 const start=src.indexOf("window.gxOpenTechnicalPassword=function(serviceId,accountId,event){");
 const end=src.indexOf("    // ---------- Constructor de productos / combos ----------",start);

@@ -2,8 +2,8 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 
-const page=readFileSync("comunicaciones.html","utf8");
-const admin=readFileSync("admin.html","utf8");
+const page=readFileSync("panel-admin/official/comunicaciones.html","utf8");
+const admin=readFileSync("panel-admin/official/admin.html","utf8");
 const edge=readFileSync("docs/edge/comunicaciones-admin-preview.ts","utf8");
 const js=page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert(js,"Falta el controlador oficial");
@@ -42,7 +42,7 @@ function create({token="simulated-token",confirm=true}={}){
  const context={
   document:{getElementById(id){assert(nodes[id], "Elemento faltante "+id);return nodes[id]},
   querySelectorAll(selector){return selector==="[data-kind]"?choices:[]}},
-  localStorage:{getItem(k){return k==="GOXION_ADMIN_TOKEN"?token:null}},
+  sessionStorage:{getItem(k){return k==="GOXION_ADMIN_TOKEN"?token:null}},
   fetch:api,crypto:{randomUUID:()=> "99999999-9999-4999-8999-999999999999"},
   window:{confirm:()=>{confirms++;return confirm;}}
  };

@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 const sql=read("supabase/migrations/202611140004_cancelacion_efectiva_atomica_admin_v1.sql","utf8");
 const test=read("supabase/tests/20261114_cancelacion_efectiva_atomica_reversible.sql","utf8");
 const edge=read("docs/edge/cancelaciones-admin/index.ts","utf8");
-const ui=read("assets/js/admin/20-admin-security-controller.js","utf8");
-const html=read("admin.html","utf8");
-const model=read("assets/js/admin/02-admin-supabase-layer.js","utf8");
+const ui=read("panel-admin/official/assets/js/admin/20-admin-security-controller.js","utf8");
+const html=read("panel-admin/official/admin.html","utf8");
+const model=read("panel-admin/official/assets/js/admin/02-admin-supabase-layer.js","utf8");
 const writer=edge.slice(edge.indexOf('if(accion==="hacer_efectiva")'),
     edge.indexOf('return res({ok:false,error:`Acción no reconocida:',edge.indexOf('if(accion==="hacer_efectiva")')));
 

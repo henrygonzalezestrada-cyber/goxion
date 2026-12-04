@@ -1,0 +1,27 @@
+.panel-embedded{color-scheme:dark}
+.panel-embedded .gx-mobile-nav,.panel-embedded .bottom-nav,.panel-embedded .gx-mobile-tabbar{display:none!important}
+.panel-embedded .panel-target{outline:2px solid #68d8b8;outline-offset:3px}
+.panel-embedded .wrap{padding-bottom:20px}
+.panel-embedded .wrap>header a,.panel-embedded .top-right .back{display:none}
+
+
+.panel-embedded{color-scheme:light;--bg-color:#f6f7f9;--card-bg:#fff;--neon-green:#257657;--neon-purple:#425c9b;--neon-red:#a63f3f;--neon-blue:#315ddb;--neon-yellow:#816528;--text-main:#202c40;--text-muted:#64738a;--line:#e0e5ec;--quiet:#64738a}
+.panel-embedded body{background:#f6f7f9!important;color:#202c40!important;padding:12px;font-family:Inter,Arial,sans-serif}
+.panel-embedded :is(p,span,small,strong,b,label,summary,legend,h1,h2,h3,h4,td,th){color:#35445b!important;text-shadow:none!important;font-family:Inter,Arial,sans-serif!important}
+.panel-embedded :is(.panel,.glass,.gx-client-focus,.gx-focus-panel,.gx-focus-body,.gx-modal-panel,.gx-modal-card,.gx-payment-panel,.gx-payment-dialog,.gx-settings-card,.gx-card,.gx-admin-shell,.gx-main,.gx-reg-row,.gx-promo-card,.gx-rb-admin-panel){background:#fff!important;color:#35445b!important;border-color:#e0e5ec!important;box-shadow:none!important}
+.panel-embedded :is(input,select,textarea){background:#fff!important;color:#233249!important;border:1px solid #cfd7e3!important;border-radius:8px;min-height:38px;font-family:Inter,Arial,sans-serif!important}
+.panel-embedded input:is([type=checkbox],[type=radio]){min-height:0;accent-color:#315ddb}
+.panel-embedded button{font-family:Inter,Arial,sans-serif!important;text-shadow:none!important;border-color:#dce2eb!important;background:#edf1f7!important;color:#294565!important;min-height:38px;border-radius:9px}
+.panel-embedded button :is(span,b,strong,small){color:inherit!important}
+.panel-embedded :is(.gx-primary-action,.gx-payment-action.approve,.btn-save,#gx-b2-submit){background:#315ddb!important;color:#fff!important}
+.panel-embedded :is(button.danger,.gx-payment-action.reject){color:#9d3b3b!important;background:#faeded!important}
+.panel-embedded :is(.gx-topbar,.gx-desktop-nav,.bottom-bar){display:none!important}
+.panel-embedded .gx-main{padding-top:0!important}.panel-embedded #panel-new-client{display:block;margin:12px 0}
+.panel-embedded :is(.gx-b2-activation,.option,.more,.service,.date-picker-shell,.gx-benefit-list,.gx-service-compact){background:#f7f9fc!important;color:#35445b!important;border-color:#dce2eb!important}
+@media(max-width:650px){.panel-embedded :is(input,select,textarea){font-size:16px!important}.panel-embedded body{padding:8px}.panel-embedded .wrap{padding:0}}
+
+/* Neutral surfaces keep inherited editors legible inside the approved shell. */
+.panel-embedded :is(div,section,article,aside,main,header,footer,details,form,fieldset,td,th){background:transparent!important;box-shadow:none!important;border-color:#dde3ec!important;color:#35445b!important}
+.panel-embedded :is(.gx-focus-sheet,.gx-payment-sheet,.gx-payment-card,.gx-product-builder-sheet,.gx-registration-sheet,.gx-modal-sheet,.gx-modal-card,.gx-benefit-sheet,.gx-pin-modal,.gx-rb-admin-panel,.gx-rb-admin-sheet,[role=dialog],dialog){background:#fff!important;color:#35445b!important}
+.panel-embedded :is(.gx-client-focus.show,.gx-payment-modal.show,.gx-product-builder.show,.gx-registration-control.show,#gx-rb-admin-host:not([hidden])){background:#f7f8fb!important}
+.panel-embedded :is(button.active,button[aria-selected=true],.option[aria-pressed=true]){background:#e3ebfb!important;color:#244d99!important}

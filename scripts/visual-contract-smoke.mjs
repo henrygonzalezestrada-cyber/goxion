@@ -11,14 +11,18 @@ for(const path of [
   "docs/ADMIN_FUNCTION_REGISTRY.md"
 ]) assert(read(path).length>400,"Falta documento de continuidad: "+path);
 
+const shell=read("admin.html");
+assert(shell.includes("./panel-admin/styles.css") && shell.includes("data-panel-bundle") &&
+       shell.includes('aria-label="Principal"') && shell.includes('id="main"') &&
+       shell.includes("assets/js/core/financial-engine.js"), "Entrada, navegación y motor del panel oficial");
 const areas=[
-  {name:"Admin",html:"admin.html",css:"admin.css",font:"Rajdhani",selector:"gx-client-focus"},
+  {name:"Admin",html:"panel-admin/official/admin.html",css:"admin.css",font:"Rajdhani",selector:"gx-client-focus"},
   {name:"Ayuda",html:"ayuda.html",css:"ayuda.css",font:"Poppins",selector:"view-dashboard"},
   {name:"Index",html:"index.html",css:"index.css",font:"Poppins",selector:"app"}
 ];
 for(const area of areas){
  const html=read(area.html);
- const css=read("assets/css/"+area.css);
+ const css=read((area.name==="Admin"?"panel-admin/official/":"")+"assets/css/"+area.css);
  assert(html.includes("assets/css/"+area.css),area.name+": falta CSS propio");
  assert(html.includes("assets/js/core/financial-engine.js"),area.name+": falta motor financiero compartido");
  assert(html.includes('id="'+area.selector+'"'),area.name+": cambió identificador esencial");

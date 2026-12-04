@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 const sql=read("supabase/migrations/202611140003_cancelar_servicio_b2_sin_borrar_historial.sql","utf8");
 const tests=read("supabase/tests/20261113_b2_cancelacion_segura_reversible.sql","utf8");
 const edge=read("docs/edge/admin-acciones/index.ts","utf8");
-const ui=read("assets/js/admin/03-supabase-v3-writes.js","utf8");
-const html=read("admin.html","utf8");
-const layer=read("assets/js/admin/02-admin-supabase-layer.js","utf8");
+const ui=read("panel-admin/official/assets/js/admin/03-supabase-v3-writes.js","utf8");
+const html=read("panel-admin/official/admin.html","utf8");
+const layer=read("panel-admin/official/assets/js/admin/02-admin-supabase-layer.js","utf8");
 
 assert.match(sql,/create or replace function public\.goxion_cancelar_servicio_admin_v1/);
 assert.match(sql,/revoke all on function public\.goxion_cancelar_servicio_admin_v1[\s\S]*from public,anon,authenticated/i);

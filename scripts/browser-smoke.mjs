@@ -1,4 +1,5 @@
 import { chromium, webkit } from 'playwright';
+import { mockPanelReads, openPanelEditor } from './admin-panel-browser.mjs';
 import { spawn } from 'node:child_process';
 
 const PORT = 4173;
@@ -1148,15 +1149,17 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   const experienceRequests = [];
   await page.route('**/functions/v1/experiencia-servicio-admin', async route => {
     const request=route.request();
+    if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST,OPTIONS','access-control-allow-headers':'content-type,x-admin-token'}});
     const body=request.postDataJSON();
     const action=body?.accion;
     experienceRequests.push({action,token:request.headers()['x-admin-token']||''});
     const response=action==='reportes' ? {ok:true,reportes:[],limitado:false} :
       action==='calificaciones' ? {ok:true,calificaciones:[],limitado:false} :
       {ok:false,error:'Acción no simulada'};
-    await route.fulfill({status:response.ok?200:400,contentType:'application/json',body:JSON.stringify(response)});
+    await route.fulfill({status:response.ok?200:400,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify(response)});
   });
 
+  await mockPanelReads(page, 'smoke.admin.token',['experiencia-servicio-admin']);
   const financialActionRequests = [];
   await page.route('**/functions/v1/acciones-financieras', async route => {
     const request = route.request();
@@ -1274,8 +1277,12 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
     });
   });
 
-  await page.goto(origin + '/admin.html', { waitUntil: 'load' });
-  await page.waitForTimeout(900);
+  await openPanelEditor(page, origin, 'promotion-state');
+  // Las comprobaciones de contrato ejecutan los manejadores del controlador.
+  // El operador trabaja con los campos de Gestión en el documento principal.
+  const engine=page.locator('iframe.task-engine');
+  if(await engine.isVisible())errors.push(label+': el documento del controlador quedó visible.');
+  const editor=await (await engine.elementHandle()).contentFrame();
 
   const financeReady = await page.evaluate(() =>
     typeof window.GOXION_FINANCIAL === 'object' &&
@@ -1305,7 +1312,6 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
 
   if (actionsReady) {
     const actionResult = await page.evaluate(async () => {
-      localStorage.setItem('GOXION_ADMIN_TOKEN', 'smoke.admin.token');
       return window.GOXION_FINANCIAL_ACTIONS.approvePayment({
         clienteId:'client-smoke',
         monto:100,
@@ -1329,17 +1335,6 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
       ) {
         errors.push(`${label}: contrato HTTP de aprobación financiera incorrecto.`);
       }
-    }
-
-    const experience=await page.evaluate(async()=>{
-      const api=window.GOXION_ADMIN_EXPERIENCE;
-      if(!api)return null;
-      const [reports,ratings]=await Promise.all([api.request('reportes'),api.request('calificaciones')]);
-      return {reports:reports.ok&&Array.isArray(reports.reportes),ratings:ratings.ok&&Array.isArray(ratings.calificaciones)};
-    }).catch(()=>null);
-    if(!experience?.reports||!experience?.ratings||
-       !['reportes','calificaciones'].every(action=>experienceRequests.some(x=>x.action===action&&x.token==='smoke.admin.token'))){
-      errors.push(`${label}: expediente/calificaciones Admin no quedaron aislados y operativos.`);
     }
 
     const fairDealResults = await page.evaluate(async () => ({
@@ -1484,7 +1479,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   // Cualquier función invocada desde HTML debe seguir expuesta globalmente
   // después de externalizar los scripts. Esto detecta roturas de alcance
   // aunque el control todavía se vea correctamente.
-  const missingHandlers = await page.evaluate(() => {
+  const missingHandlers = await editor.evaluate(() => {
     const names = new Set();
     const events = ['onclick','onchange','oninput','onsubmit'];
     const ignored = new Set([
@@ -1522,13 +1517,13 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
     'gxToggleClientFilters',
     'gxClearClientFilters',
   ]) {
-    await assertFunction(page, fn, errors, label);
+    await assertFunction(editor, fn, errors, label);
   }
 
   // Navegación principal: la estructura aprobada debe poder recorrer todas
   // las vistas sin excepciones tanto en escritorio como en WebKit móvil.
   for (const id of ['tab-resumen','tab-clientes','tab-catalogo','tab-ajustes','tab-operaciones','tab-gestion']) {
-    const ok = await page.evaluate(tabId => {
+    const ok = await editor.evaluate(tabId => {
       if (typeof window.goAdminTab !== 'function') return false;
       window.goAdminTab(tabId);
       return document.getElementById(tabId)?.classList.contains('active') === true;
@@ -1539,7 +1534,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
 
   // Catálogo: sólo alternar modos visuales, sin guardar ni crear.
   for (const mode of ['services','promotions']) {
-    const ok = await page.evaluate(value => {
+    const ok = await editor.evaluate(value => {
       try {
         window.goAdminTab?.('tab-catalogo');
         window.gxOpenCatalogMode?.(value);
@@ -1553,7 +1548,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   }
 
   // Promotions Studio: validar las cuatro mecánicas sin guardar nada.
-  const promoStudio = await page.evaluate(async () => {
+  const promoStudio = await editor.evaluate(async () => {
     try {
       await window.gxPromoLoad?.();
       window.gxPromoOpenEditor?.();
@@ -1613,7 +1608,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   }
 
   // Promotions Studio: comprobar contrato real del formulario sin persistir.
-  const promoSaveUi = await page.evaluate(async () => {
+  const promoSaveUi = await editor.evaluate(async () => {
     try {
       window.gxPromoOpenEditor?.();
       document.getElementById('gx-promo-name').value = 'Smoke Promotions Studio';
@@ -1661,7 +1656,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
 
   // Ajustes: recorrer las siete superficies, sin ejecutar acciones persistentes.
   for (const view of ['missions','loyalty','fairdeal','accounts','credentials','app','alerts']) {
-    const ok = await page.evaluate(value => {
+    const ok = await editor.evaluate(value => {
       try {
         window.goAdminTab?.('tab-ajustes');
         window.gxSettingsView?.(value);
@@ -1675,7 +1670,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   }
 
   // Filtros de clientes: abrir/cerrar debe ser reversible.
-  const filtersOk = await page.evaluate(() => {
+  const filtersOk = await editor.evaluate(() => {
     try {
       window.goAdminTab?.('tab-clientes');
       window.gxToggleClientFilters?.();
@@ -1688,7 +1683,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   if (!filtersOk) errors.push(`${label}: filtros de clientes fallaron.`);
 
   // Registros: abrir, recorrer pestañas y cerrar, sin aprobar/rechazar.
-  const registrationOk = await page.evaluate(async () => {
+  const registrationOk = await editor.evaluate(async () => {
     try {
       window.gxOpenRegistrationControl?.();
       const tabs = ['new','pending','review','activated','history','legacy'];
@@ -1702,7 +1697,7 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   if (!registrationOk) errors.push(`${label}: control de registros falló.`);
 
   // Notificaciones: sólo abrir/cerrar el drawer.
-  const notifOk = await page.evaluate(() => {
+  const notifOk = await editor.evaluate(() => {
     try {
       window.gxToggleNotifications?.(true);
       window.gxToggleNotifications?.(false);
@@ -1713,6 +1708,12 @@ async function runAdminViewport(browser, browserName, errors, viewport, suffix) 
   });
   if (!notifOk) errors.push(`${label}: panel de notificaciones falló.`);
 
+  await page.goto(origin+'/admin.html#gestion/experiencia');
+  await page.locator('[data-experience="calificaciones"] > summary').click();
+  await page.getByText('Sin calificaciones registradas.',{exact:true}).waitFor();
+  if(!['reportes','calificaciones'].every(action=>experienceRequests.some(x=>x.action===action&&x.token==='smoke.admin.token'))){
+    errors.push(label+': los reportes y las calificaciones deben consultarse con la sesión de Admin.');
+  }
   await page.close();
 }
 

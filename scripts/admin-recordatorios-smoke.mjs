@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 
 // Simula Admin autenticado sin conectarse con clientes ni servidor real.
-const source=readFileSync(new URL("../assets/js/admin/34-admin-recordatorios-inteligentes.js",import.meta.url),"utf8");
+const source=readFileSync(new URL("../panel-admin/official/assets/js/admin/34-admin-recordatorios-inteligentes.js",import.meta.url),"utf8");
 const ID="123e4567-e89b-42d3-a456-426614174000";
 const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const offset=n=>new Date(Date.parse(today+"T12:00:00Z")+n*86400000).toISOString().slice(0,10);
@@ -40,7 +40,7 @@ function app({records=[],client=base,mode="global",quote=null,fail=false,hour=nu
     static now(){return Date.parse(today+"T"+String(hour).padStart(2,"0")+":00:00-06:00");}
   };
   const sandbox={window:win,document:doc,clientesDict:clients,fetch:fetchMock,
-    localStorage:{getItem:()=> "test-admin-token"},Intl,Date:clockDate,console,URL};
+    sessionStorage:{getItem:()=> "test-admin-token"},Intl,Date:clockDate,console,URL};
   runInNewContext(source,sandbox,{timeout:3000});
   return {api:win.GOXION_ADMIN_REMINDERS,client:clients.test,calls};
 }
@@ -118,7 +118,8 @@ h=await checked({client:{...todayClient,pago_en_revision:true},hour:12});
 assert.equal(h.api.status(h.client),"normal","Comprobante en revisión no debe recibir aviso");
 h=await checked({client:{...todayClient,estado_cuenta:{...todayClient.estado_cuenta,estado:"pagado"}},hour:12});
 assert.equal(h.api.status(h.client),"normal","Pago confirmado elimina aviso");
-h=await checked({client:{...todayClient,estado_cuenta:{...todayClient.estado_cuenta,estado:"por_vencer",dia_pago:Number(today.slice(8))+1},dia_pago:Number(today.slice(8))+1},hour:12});
+const tomorrow=offset(1),nextPeriod=tomorrow.slice(0,7)+"-01",nextDay=Number(tomorrow.slice(8));
+h=await checked({client:{...todayClient,periodo_pendiente:nextPeriod,estado_cuenta:{...todayClient.estado_cuenta,periodo:nextPeriod,estado:"por_vencer",dia_pago:nextDay},dia_pago:nextDay},hour:12});
 assert.equal(h.api.status(h.client),"normal","Próximo vencimiento no se trata como hoy");
 const dueCharge=charge(today,{cargo_id:"due",total_centavos:4600});
 const futureProrrogated=charge(today,{cargo_id:"prorroga",prorroga_estado:"aprobada",fecha_pactada:offset(2),total_centavos:4600});

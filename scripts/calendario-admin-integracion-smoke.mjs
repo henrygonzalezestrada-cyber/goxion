@@ -2,10 +2,10 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 
-const admin=readFileSync("admin.html","utf8");
-const css=readFileSync("assets/css/admin.css","utf8");
-const module=readFileSync("assets/js/admin/32-admin-calendario-beta.js","utf8");
-const page=readFileSync("preview/calendario-financiero/index.html","utf8");
+const admin=readFileSync("panel-admin/official/admin.html","utf8");
+const css=readFileSync("panel-admin/official/assets/css/admin.css","utf8");
+const module=readFileSync("panel-admin/official/assets/js/admin/32-admin-calendario-beta.js","utf8");
+const page=readFileSync("panel-admin/official/preview/calendario-financiero/index.html","utf8");
 assert(admin.includes("32-admin-calendario-beta.js"),"El acceso contextual no está conectado a Admin");
 assert(css.includes(".gx-calendar-entry")&&css.includes(".gx-calendar-dialog"),"La interfaz debe utilizar las superficies de Admin");
 assert(!page.includes("1. Selecciona")&&!page.includes("2. Fechas")&&!page.includes("3. ¿Qué"),"No mostrar un formulario por pasos");
@@ -74,8 +74,8 @@ assert.equal(modal.open,false);
 assert.equal(iframe.src,undefined,"Quitar fuente del iframe al cerrar");
 
 // Regresión visual: detalle técnico de X2 oculto hasta abrir la plataforma.
-const accessController=readFileSync("assets/js/admin/23-admin-beta-13-access-controller.js","utf8");
-const serviceTemplate=readFileSync("assets/js/admin/01-01-inline.js","utf8");
+const accessController=readFileSync("panel-admin/official/assets/js/admin/23-admin-beta-13-access-controller.js","utf8");
+const serviceTemplate=readFileSync("panel-admin/official/assets/js/admin/01-01-inline.js","utf8");
 assert(serviceTemplate.includes('class="gx-service-title-toggle"'),"El título del servicio debe abrir el detalle");
 assert(serviceTemplate.includes('<details class="gx-service-access-details">'),"Conservar desplegable técnico nativo");
 assert(serviceTemplate.indexOf('gx-smart-access-box')>serviceTemplate.indexOf('gx-service-access-details'),"Editor dentro de details");

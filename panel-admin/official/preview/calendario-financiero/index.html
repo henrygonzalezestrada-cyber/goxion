@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fechas de pago · Admin</title>
+
+<style>
+:root{color-scheme:dark;--ink:#edf0f9;--quiet:#97a5ba;--line:rgba(255,255,255,.105);--purple:#bd79f7;--cyan:#76e9f3}
+*{box-sizing:border-box}body{margin:0;background:#030305;color:var(--ink);font:500 15px/1.3 Rajdhani,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}input,select{min-width:0}p{margin:5px 0}
+.wrap{max-width:740px;margin:auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin:3px 0 21px}
+header a{border:1px solid var(--line);text-decoration:none;color:#c5d2e9;border-radius:10px;padding:9px 12px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0}
+.intro,.note,.sub{color:var(--quiet);font-size:13px}.intro{margin-bottom:18px}.sub{font-size:12px}
+.muted{color:var(--quiet)}.hidden{display:none!important}
+.panel{border:1px solid var(--line);background:rgba(14,14,22,.94);border-radius:17px;padding:15px;margin-bottom:11px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.section-title small{font-size:11px;color:#b1bdcd}
+.state{border:1px solid rgba(120,220,235,.27);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:700;color:#a6eaf2;white-space:nowrap}
+.service{border-top:1px solid var(--line);padding:12px 0 10px}
+.service:first-child{border-top:0;padding-top:3px}
+.service-top{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.service-main{min-width:0;flex:1}
+.service-name{font-size:16px;line-height:1.05;font-weight:700}
+.service-meta{font-size:12px;color:var(--quiet);margin-top:4px}
+.service-right{text-align:right;white-space:nowrap}
+.service-price{font-size:17px;font-weight:700}
+.action-link{color:#acdeec;font-weight:700;border:0;background:none;padding:4px 0;font-size:12px}
+.editor{margin:11px 0 2px;padding:12px;border:1px solid rgba(165,125,239,.23);border-radius:13px;background:rgba(131,90,187,.06)}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-weight:700}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+label.field{display:block;font-size:12px;color:#c2cade;font-weight:700}
+.field input,.field select,.selector{margin-top:5px;width:100%;height:40px;border-radius:10px;border:1px solid rgba(194,193,219,.19);background:#0b0b12;padding:8px 9px;outline:0}
+.field input:focus,.field select:focus,.selector:focus{border-color:#af80e2}
+.tick{display:flex;align-items:center;gap:7px;color:var(--quiet);font-size:12px;margin-top:10px}
+.tick input{width:15px;height:15px;accent-color:#a177e4}
+.edit-caption{font-size:11px;color:#909fb7;margin-top:8px;line-height:1.35}
+.small-btn{padding:7px 11px;border:1px solid rgba(166,191,217,.20);border-radius:9px;background:rgba(26,30,42,.75);font-size:12px;font-weight:700}
+.pay-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.option{min-height:44px;border:1px solid var(--line);background:#10111a;color:#bac5d8;border-radius:12px;font-weight:700;padding:8px}
+.option[aria-pressed="true"]{background:rgba(188,19,254,.16);border-color:rgba(188,19,254,.56);color:#fff}
+.summary{display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--line);padding:13px 2px 5px}
+.summary b{font-size:28px;font-weight:700;color:#b5f6ff}
+.due{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.due:last-child{border-bottom:0}.due-date{font-size:13px;font-weight:700}.due-detail{font-size:12px;color:var(--quiet)}
+.due-amount{white-space:nowrap;font-size:15px;font-weight:700}
+.due:not(.chosen){opacity:.62}.due-label{font-size:10px;letter-spacing:.1px;color:#9fb9c8;margin-top:3px}.due.chosen .due-label{color:#8ce5cd}
+details.more{border-top:1px solid var(--line);margin-top:11px;padding-top:11px}
+details.more>summary{cursor:pointer;color:#b7c3d9;font-size:13px;font-weight:700;list-style:none}
+details.more>summary::after{content:"＋";float:right;color:#a18cc4}details.more[open]>summary::after{content:"−"}
+.more-body{padding:10px 0 4px}
+.selected-profiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.warn-items{color:#b7aa89;font-size:12px;line-height:1.45}
+.warn-items p{margin:6px 0}
+.adjust-item{display:flex;justify-content:space-between;gap:10px;color:#c2c9d9;font-size:12px;padding:7px 0}
+.adjust-item b{white-space:nowrap}
+.alloc-item{display:flex;justify-content:space-between;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px}
+.alloc-item:last-child{border-bottom:0}
+.error{background:rgba(120,35,49,.28);border:1px solid rgba(250,132,155,.4);border-radius:11px;color:#ffb8c4;padding:12px;margin-bottom:10px;font-size:13px}
+.alert{font-size:12px;border:1px solid var(--line);padding:10px;border-radius:10px;margin:6px 0}
+.primary{background:linear-gradient(110deg,#73469d,#32768f);border:0;color:white;border-radius:11px;padding:9px 13px;font-weight:700}
+.footer{font-size:11px;color:#7d90ac;margin:12px 0;text-align:center}
+html.embedded body{background:transparent}
+html.embedded .wrap{max-width:none;padding:0 0 10px}
+html.embedded header,html.embedded h1,html.embedded .intro,html.embedded #clientPanel,html.embedded .footer{display:none}
+@media(max-width:520px){.wrap{padding:12px}.panel{padding:12px}.editor-grid{grid-template-columns:1fr 1fr}.selected-profiles{grid-template-columns:1fr}.service-name{font-size:15px}.service-price{font-size:16px}}
+
+/* Calendario financiero: una fila por contrato, detalle puntual, sin paneles por acceso. */
+.contract-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);min-width:0}
+.contract-row:first-child{padding-top:4px}.contract-row:last-child{border-bottom:0}
+.contract-info{flex:1;min-width:0}.contract-side{display:flex;align-items:flex-end;flex-direction:column;flex:none;gap:3px}
+.contract-side>strong{font-size:17px;line-height:1.1}.contract-side .action-link{padding:5px 0;min-height:27px}
+.service-meta{line-height:1.35;overflow-wrap:anywhere}
+.detail-heading{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.back-link{display:inline-flex;background:none;border:0;color:var(--cyan);font-size:13px;font-weight:700;padding:2px 0 13px}
+.detail-name{font-size:18px;font-weight:700}.detail-sub{font-size:12px;color:var(--quiet);margin-top:3px}
+.access-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.access-row:last-of-type{border:0}.access-heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px;font-size:15px}
+.access-heading>span{color:var(--quiet);font-size:14px}
+.access-date-row{display:block;min-width:0;width:100%;max-width:100%}
+.access-date-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:12px;font-weight:700;color:#c2cade;min-width:0}
+.access-date-heading .reset-access{flex:none;background:transparent;border:0;color:#9cdef0;padding:2px 0;font-size:12px;font-weight:700;white-space:nowrap}
+/* El input nativo de iOS queda como área táctil, fuera del flujo visual.
+   La tarjeta visible no depende de la altura ni ancho intrínsecos de WebKit. */
+.date-picker-shell{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-width:0;max-width:100%;height:46px;min-height:46px;max-height:46px;
+  margin:0;border:1px solid rgba(194,193,219,.19);border-radius:11px;
+  background:#0b0b12;padding:0 13px;overflow:hidden;cursor:pointer}
+.date-picker-shell:focus-within{border-color:#af80e2}
+.date-picker-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;pointer-events:none}
+.date-picker-glyph{flex:none;color:#9cdef0;font-size:19px;line-height:1;pointer-events:none}
+.date-picker-hit{position:absolute!important;inset:0!important;z-index:2!important;
+  display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  max-width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;opacity:0!important;cursor:pointer;font-size:16px!important;
+  -webkit-appearance:none;appearance:none;color-scheme:dark}
+
+.access-row .tick{margin-top:7px;font-size:12px}.access-row .tick input{margin:0}
+.edit-caption{padding:11px 0 0;margin:0;line-height:1.35}
+.services-actions{display:flex;justify-content:flex-end;padding-top:5px}
+#unify[type=date]{color-scheme:dark}
+@media(max-width:520px){.contract-row{gap:8px}.contract-side{min-width:74px}.access-date-heading{align-items:center}.date-picker-shell{width:100%;min-width:0}}
+
+.save-calendar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+ border-top:1px solid var(--line);padding:14px 0 2px;margin-top:10px}
+.save-calendar-row span{color:var(--quiet);font-size:12px;min-width:0;line-height:1.35}
+.save-calendar-row button{flex:none;height:42px;font-size:13px}
+@media(max-width:365px){.save-calendar-row{align-items:stretch;flex-direction:column}.save-calendar-row button{width:100%}}
+
+/* Guardado del calendario (Admin): aviso inequívoco sin empujar el contenido. */
+.calendar-notice{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);
+ left:12px;right:12px;z-index:1000;max-width:720px;margin:0 auto;
+ border:1px solid rgba(117,231,201,.52);background:#122a29;
+ color:#d9fff4;box-shadow:0 14px 34px rgba(0,0,0,.55);
+ border-radius:13px;padding:13px 14px;font-size:14px;font-weight:700;line-height:1.35;
+ pointer-events:none;}
+.calendar-notice[data-kind="error"]{border-color:rgba(250,132,155,.52);background:#39202a;color:#ffe1e5}
+.state[data-saved="true"]{color:#b7f6e6;border-color:rgba(104,216,166,.42)}
+.state-quiet{border-color:rgba(160,169,189,.18);color:#95a5b8}
+@media(max-width:360px){.section-title{gap:6px}.state{font-size:10px;padding:3px 7px}.calendar-notice{left:8px;right:8px}}
+</style><link rel="stylesheet" href="../../panel.css"><script src="../../panel-bridge.js"></script></head>
+<body><main class="wrap">
+<header><span class="state">FECHAS ADMIN · PAGOS SIMULADOS</span><a href="../../admin.html">← Admin</a></header>
+<h1>Fechas de renovación</h1><p class="intro">Las fechas se guardan en Admin. Los importes de pago todavía son estimaciones y no generan cobros.</p>
+<div class="error hidden" id="error" role="alert"></div>
+<div class="calendar-notice hidden" id="calendarNotice" role="status" aria-live="polite" aria-atomic="true"></div>
+<section class="panel hidden" id="auth"><h2>Abre tu sesión de Admin</h2><p class="sub">Los calendarios se consultan únicamente con acceso administrativo.</p><a href="../../admin.html">Volver a Admin</a></section>
+<div id="workspace" class="hidden">
+<section class="panel" id="clientPanel"><div class="section-title"><h2>Cliente</h2><span class="state" id="status">Fechas de Admin</span></div>
+<select id="client" class="selector" aria-label="Cliente"></select><p class="sub" id="clientNote">Selecciona un cliente para revisar sus renovaciones.</p></section>
+<section class="panel" id="servicesPanel">
+<div class="section-title"><h2>Servicios</h2><span class="state" id="calendarStatus">Fechas de Admin</span></div>
+<div id="services"><p class="muted">Selecciona un cliente.</p></div>
+<div id="servicesActions" class="services-actions"><button type="button" id="reset" class="action-link">↺ Restablecer simulación</button></div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>Simulación de pagos</h2><span class="state state-quiet">Sin cobros</span></div>
+<div class="pay-choices" role="group" aria-label="Pago a simular">
+<button class="option" data-pay="proximo" aria-pressed="true" type="button">Lo que vence primero</button>
+<button class="option" data-pay="todos" aria-pressed="false" type="button">Pagar todo junto</button>
+</div>
+<div id="groups"></div>
+<div class="summary"><span>Importe seleccionado <small style="color:var(--quiet)">(estimado)</small></span><b id="total">—</b></div>
+<details class="more" id="extraOptions"><summary>Otras opciones de pago</summary><div class="more-body">
+<button class="option" data-pay="elegidos" aria-pressed="false" type="button">Elegir perfiles</button>
+<div id="selected" class="selected-profiles hidden"></div>
+<label class="field" style="margin-top:10px">Simular otro importe<input type="number" id="amount" min="0" step="0.01" placeholder="Importe exacto si es un abono"></label>
+</div></details>
+<details class="more" id="allocationsDetails"><summary>Cómo se repartiría el pago</summary><div id="allocations" class="more-body"></div></details>
+</section>
+<section class="panel">
+<details class="more" id="unifyPanel" style="margin-top:0;padding-top:0;border:0"><summary>¿Unificar las fechas?</summary>
+<div class="more-body"><div class="field">Elegir fecha en calendario</div><label class="date-picker-shell" for="unify"><span class="date-picker-label" id="unifyDateValue">Elegir fecha</span><span class="date-picker-glyph" aria-hidden="true">▦</span><input type="date" id="unify" class="date-picker-hit" aria-label="Fecha para unificar los días de renovación"></label><p class="sub">Usaremos el día elegido para las próximas renovaciones, sin recortar días ya pagados.</p>
+<div id="adjustments"></div><p class="sub">La diferencia por días se calcula automáticamente. Aquí solo la estamos simulando.</p>
+</div></details>
+</section>
+<details class="more" id="warningsDetails" style="margin:0 5px 14px"><summary>Información sobre el cálculo</summary><div id="warnings" class="warn-items more-body"></div></details>
+<button type="button" id="simulate" class="primary hidden">Recalcular pago estimado</button>
+</div><p class="footer">Fechas guardadas en Admin · Pagos oficiales aún sin cambios</p>
+</main>
+<script>
+(function(){
+"use strict";
+const API="https://hmpevcwodcgbkviarfic.supabase.co/functions/v1/estado-financiero";
+const $=id=>document.getElementById(id);
+const param=typeof window!=="undefined"?new URLSearchParams(window.location.search):null;
+const embedded=param?.get("embedded")==="1",initialClient=param?.get("cliente")||"";
+if(embedded)document.documentElement.classList.add("embedded");
+const esc=x=>String(x??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const money=c=>(Number(c||0)/100).toLocaleString("es-MX",{style:"currency",currency:"MXN"});
+const niceDate=x=>{
+ if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x))return "Sin fecha";
+ const [y,m,d]=x.split("-").map(Number);
+ return new Intl.DateTimeFormat("es-MX",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,d)));
+};
+const choices=()=>document.querySelectorAll("[data-pay]");
+let clients=[],current=null,result=null,serial=0,plan={servicios:{},pago:{modo:"proximo"}},editingContract=null,saveMessage="",noticeTimer=null;
+function showNotice(message,kind="success"){
+ const node=$("calendarNotice");if(!node)return;
+ if(noticeTimer)clearTimeout(noticeTimer);
+ node.textContent=message;node.dataset.kind=kind;
+ node.classList.toggle("hidden",!message);
+ if(message)noticeTimer=setTimeout(()=>node.classList.add("hidden"),6500);
+}
+function syncStatus(){
+ const stored=result?.persistencia?.configuracion||{};
+ const entries=Object.values(stored);
+ const changes=Object.values(plan.servicios||{}).some(v=>v&&typeof v==="object");
+ const count=entries.length;
+ const verified=entries.filter(v=>v.cobertura_confirmada===true).length;
+ const label=changes?"Cambios sin guardar":count>0?count+" fecha"+(count===1?"":"s")+" guardada"+(count===1?"":"s"):"Sin fechas guardadas";
+ $("calendarStatus").textContent=label;
+ $("calendarStatus").dataset.saved=count>0?"true":"false";
+ $("status").textContent=count>0?count+" registrada"+(count===1?"":"s"):"Fechas de Admin";
+ $("status").title=count>0?verified+" verificada"+(verified===1?"":"s")+"; los cobros siguen sin cambios":"";
+}
+function errorText(x){$("error").textContent=x||"";$("error").classList.toggle("hidden",!x)}
+function clearScreen(){
+ ["services","groups","allocations","adjustments","warnings","selected"].forEach(id=>$(id).innerHTML="");
+ $("total").textContent="—";
+}
+async function request(accion,datos){
+ const token=sessionStorage.getItem("GOXION_ADMIN_TOKEN")||"";
+ if(!token)throw Error("Debes iniciar sesión en Admin.");
+ const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Token":token},
+ body:JSON.stringify({accion,datos}),cache:"no-store"});
+ const data=await response.json();
+ if(response.status===401||response.status===403){
+   $("auth").classList.remove("hidden");$("workspace").classList.add("hidden");
+   result=null;current=null;clearScreen();
+ }
+ if(!response.ok||data.ok!==true)throw Error(data.error||"No fue posible consultar el calendario.");
+ return data;
+}
+function reset(){
+ serial++;result=null;editingContract=null;saveMessage="";showNotice("");
+ $("calendarStatus").textContent="Sin fechas guardadas";
+ plan={servicios:{},pago:{modo:"proximo"}};
+ $("amount").value="";$("unify").value="";$("unifyDateValue").textContent="Elegir fecha";
+ $("extraOptions").open=false;$("unifyPanel").open=false;$("allocationsDetails").open=false;
+ choices().forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pay==="proximo")));
+ errorText("");clearScreen();
+ if(current)simulate();
+}
+function markPay(mode){
+ plan.pago.modo=mode;delete plan.pago.servicios;delete plan.pago.importe;
+ $("amount").value="";
+ choices().forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pay===mode)));
+ $("selected").classList.toggle("hidden",mode!=="elegidos");
+ if(mode==="elegidos"){
+   const options=result?.calendario?.servicios||[];
+   $("selected").innerHTML=options.map((s,i)=>'<label class="tick"><input type="checkbox" data-select="'+esc(s.id)+'" '+(i===0?'checked':'')+'>'+esc(s.nombre)+'</label>').join("");
+ }
+ simulate();
+}
+
+function contractGroups(items){
+ const groups=new Map();
+ for(const item of items){
+   const key=item.cliente_servicio_id||item.id;
+   if(!groups.has(key))groups.set(key,{id:key,items:[],price:0});
+   const g=groups.get(key);
+   g.items.push(item);g.price+=item.monto_base_centavos;
+ }
+ return Array.from(groups.values()).map(g=>{
+   g.items.sort((a,b)=>a.unidad-b.unidad);
+   const raw=g.items[0].nombre||"Servicio";
+   g.name=raw.replace(/\s*[·•]\s*Perfil\s+\d+\s*$/i,"").trim();
+   if(g.items.length>1)g.name+=" (x"+g.items.length+")";
+   return g;
+ });
+}
+function contractSummary(g){
+ const dates=[...new Set(g.items.map(x=>x.fecha_vencimiento))].sort();
+ if(dates.length===1)return "Renueva el "+niceDate(dates[0]);
+ if(dates.length===2)return "Fechas: "+dates.map(niceDate).join(" · ");
+ return dates.length+" fechas · Próxima: "+niceDate(dates[0]);
+}
+function drawServices(){
+ const items=result?.calendario?.servicios||[];
+ const groups=contractGroups(items);
+ const chosen=groups.find(g=>g.id===editingContract);
+ const actions=$("servicesActions");
+ if(actions)actions.classList.toggle("hidden",Boolean(chosen));
+ if(chosen){
+   $("services").innerHTML='<div class="detail-heading"><button type="button" class="back-link" data-back="1" aria-label="Volver a servicios">‹ Servicios</button>'+
+     '<div class="detail-name">'+esc(chosen.name)+'</div><div class="detail-sub">'+money(chosen.price)+' por renovación · '+chosen.items.length+' '+(chosen.items.length===1?'acceso':'accesos')+'</div></div>'+
+     chosen.items.map((item,i)=>{
+       const cfg=plan.servicios[item.id]||{};
+       const date=cfg.cobertura_hasta||item.fecha_vencimiento;
+       const label=chosen.items.length>1?"Acceso "+item.unidad:"Próxima renovación";
+       return '<div class="access-row" data-id="'+esc(item.id)+'">'+
+         '<div class="access-heading"><strong>'+esc(label)+'</strong><span>'+money(item.monto_base_centavos)+'</span></div>'+
+         '<div class="access-date-row"><div class="access-date-heading"><span>Fecha de vencimiento</span>'+
+         '<button type="button" class="reset-access" data-use-default="'+esc(item.id)+'">Usar fecha general</button></div>'+
+         '<label class="date-picker-shell"><span class="date-picker-label">'+esc(niceDate(date))+'</span><span class="date-picker-glyph" aria-hidden="true">▦</span>'+
+         '<input type="date" class="date-picker-hit" data-field="cobertura_hasta" value="'+esc(date)+'" aria-label="Fecha de vencimiento de '+esc(label)+'"></label></div>'+
+         '<label class="tick"><input type="checkbox" data-field="cobertura_confirmada" '+(item.cobertura_confirmada?'checked':'')+'> Fecha verificada</label>'+
+         '</div>';
+     }).join("")+
+     '<p class="edit-caption">Elige y verifica cada fecha. Guardar no genera cobros ni modifica el estado de cuenta.</p>'+
+     (chosen.items.every(x=>result?.persistencia?.accesos?.[x.id])?
+       '<div class="save-calendar-row"><span>'+esc(saveMessage||(chosen.items.every(x=>result?.persistencia?.configuracion?.[x.id])?"Fechas registradas en Admin":"Registra estas fechas para conservarlas"))+'</span>'+
+       '<button class="primary" type="button" data-save="'+esc(chosen.id)+'">Guardar fechas</button></div>':
+       '<p class="edit-caption">Este contrato necesita revisión de accesos técnicos antes de guardar fechas.</p>');
+   return;
+ }
+ $("services").innerHTML=groups.map(g=>'<div class="contract-row" data-contract="'+esc(g.id)+'">'+
+   '<div class="contract-info"><div class="service-name">'+esc(g.name)+'</div>'+
+   '<div class="service-meta">'+esc(contractSummary(g))+'</div></div>'+
+   '<div class="contract-side"><strong>'+money(g.price)+'</strong>'+
+   '<button type="button" class="action-link" data-manage="'+esc(g.id)+'" aria-label="Gestionar fechas de '+esc(g.name)+'">Fechas ›</button></div></div>').join("");
+}
+function draw(){
+ if(!result)return;
+ const cal=result.calendario;
+ drawServices();
+ const included=new Set(cal.pago.asignaciones.map(a=>a.servicio_id));
+ $("groups").innerHTML=cal.grupos.map(g=>{
+   const count=g.servicios.filter(s=>included.has(s.id)).length;
+   const label=!count?"Más adelante":count<g.servicios.length?"Incluido en parte":"Incluido en este pago";
+   return '<div class="due '+(count?'chosen':'')+'"><div><div class="due-date">'+esc(niceDate(g.fecha))+'</div>'+
+     '<div class="due-detail">'+esc(g.servicios.map(s=>s.nombre).join(" · "))+'</div>'+
+     '<div class="due-label">'+label+'</div></div><span class="due-amount">'+money(g.total_centavos)+'</span></div>';
+ }).join("");
+ $("total").textContent=money(cal.pago.importe_centavos);
+ $("allocations").innerHTML=cal.pago.asignaciones.map(a=>
+   '<div class="alloc-item"><div>'+esc(a.nombre)+'<div class="sub">'+esc(niceDate(a.periodo_desde))+' → '+esc(niceDate(a.periodo_hasta))+'</div></div>'+
+   '<div style="text-align:right">'+money(a.pago_asignado_centavos)+(a.saldo_centavos?'<div class="sub">Faltan '+money(a.saldo_centavos)+'</div>':'')+'</div></div>').join("")||'<p class="sub">No se seleccionaron perfiles.</p>';
+ $("warnings").innerHTML=cal.advertencias.length?cal.advertencias.map(s=>'<p>'+esc(s)+'</p>').join(""):'<p>Sin observaciones adicionales.</p>';
+ const changed=cal.servicios.filter(x=>x.nuevo_dia!=null);
+ $("adjustments").innerHTML=changed.length?changed.map(s=>'<div class="adjust-item"><span>'+esc(s.nombre)+' · hasta '+esc(niceDate(s.nueva_fecha))+'</span><b>+'+money(s.ajuste.centavos)+'</b></div>').join("")+
+  '<div class="summary"><span>Ajuste único estimado</span><b>'+money(cal.ajuste_total_centavos)+'</b></div>':"";
+}
+async function guardarContrato(id){
+ if(!result||!current)return;
+ const group=contractGroups(result.calendario.servicios).find(g=>g.id===id);
+ if(!group||!group.items.length)return;
+ const accesoMap=result.persistencia?.accesos||{};
+ const unidades=group.items.map(s=>({
+   acceso_id:accesoMap[s.id],
+   cobertura_hasta:s.fecha_vencimiento,
+   dia_corte:s.dia_original,
+   precio_centavos:s.monto_base_centavos,
+   confirmado:s.cobertura_confirmada===true
+ }));
+ if(unidades.some(x=>!x.acceso_id)){
+  const msg="No se pudo vincular este contrato con sus accesos reales.";
+  errorText(msg);showNotice(msg,"error");return;
+ }
+ const button=$("services").querySelector?.("[data-save]");
+ if(button)button.disabled=true;
+ errorText("");
+ try{
+   const r=await request("guardar_calendario_beta",{contrato_id:id,unidades});
+   if(!r.ok)throw Error("No se guardó la configuración");
+   saveMessage="Fechas guardadas correctamente · No se generó ningún cobro";
+   group.items.forEach(x=>delete plan.servicios[x.id]);
+   await simulate();
+   showNotice("✓ Fechas guardadas correctamente en GOXION. Pagos sin cambios.");
+   syncStatus();
+ }catch(e){
+   const message=e?.message||"No fue posible guardar fechas.";
+   errorText(message);showNotice("No se guardaron las fechas: "+message,"error");
+ }finally{if(button)button.disabled=false;}
+}
+
+async function simulate(){
+ if(!current)return;
+ const generation=++serial;
+ $("simulate").disabled=true;errorText("");
+ try{
+   if(plan.pago.modo==="elegidos"){
+     plan.pago.servicios=Array.from($("selected").querySelectorAll("input:checked")).map(x=>x.dataset.select);
+   }
+   const amount=$("amount").value.trim();
+   if(amount)plan.pago.importe=Number(amount);
+   else delete plan.pago.importe;
+   const unify=$("unify").value;
+   if(unify)plan.unificar_dia=Number(unify.slice(-2));else delete plan.unificar_dia;
+   const data=await request("simular_calendario_beta",{cliente_id:current,propuesta:plan});
+   if(generation!==serial)return;
+   result=data;draw();syncStatus();
+ }catch(e){if(generation===serial)errorText(e?.message||"No fue posible simular.")}
+ finally{if(generation===serial)$("simulate").disabled=false}
+}
+async function load(){
+ if(!sessionStorage.getItem("GOXION_ADMIN_TOKEN")){$("auth").classList.remove("hidden");return}
+ try{
+   const d=await request("listar_calendarios_beta",{});
+   clients=d.clientes||[];
+   $("auth").classList.add("hidden");$("workspace").classList.remove("hidden");
+   $("client").innerHTML='<option value="">Selecciona un cliente</option>'+clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nombre)+' · '+c.numero_servicios+' servicios</option>').join("");
+   $("unify").value="";$("unifyDateValue").textContent="Elegir fecha";
+   $("status").textContent="Fechas de Admin";
+   if(embedded&&initialClient){
+      if(clients.some(c=>c.id===initialClient)){$("client").value=initialClient;current=initialClient;reset();}
+      else errorText("No se encontró este cliente en la consulta autorizada.");
+   }
+ }catch(e){errorText(e?.message||"No se pudo cargar");$("auth").classList.remove("hidden")}
+}
+$("client").addEventListener("change",function(){current=this.value||null;reset()});
+
+$("services").addEventListener("click",function(ev){
+ const save=ev.target.closest?.("[data-save]");
+ if(save){guardarContrato(save.getAttribute("data-save"));return;}
+ const manage=ev.target.closest?.("[data-manage]");
+ if(manage){
+   editingContract=manage.getAttribute("data-manage");
+   drawServices();return;
+ }
+ const back=ev.target.closest?.("[data-back]");
+ if(back){editingContract=null;drawServices();return;}
+ const general=ev.target.closest?.("[data-use-default]");
+ if(general){
+   const id=general.getAttribute("data-use-default");
+   plan.servicios[id]={usar_general:true};saveMessage="";
+   simulate();
+ }
+});
+$("services").addEventListener("change",function(ev){
+ const field=ev.target.dataset.field,container=ev.target.closest?.("[data-id]");
+ if(!field||!container)return;
+ const id=container.dataset.id;
+ const svc=result?.calendario?.servicios?.find(x=>x.id===id);
+ if(!svc)return;
+ const cfg=plan.servicios[id]||(plan.servicios[id]={});
+ if(field==="cobertura_hasta"){
+   if(!ev.target.value)return;
+   cfg.cobertura_hasta=ev.target.value;
+   cfg.dia_original=Number(ev.target.value.slice(-2));
+   cfg.cobertura_confirmada=false;
+ }else if(field==="cobertura_confirmada"){
+   if(ev.target.checked&&!cfg.cobertura_hasta){
+     cfg.cobertura_hasta=svc.fecha_vencimiento;
+     cfg.dia_original=svc.dia_original;
+   }
+   cfg.cobertura_confirmada=ev.target.checked;
+ }
+ simulate();
+});
+$("unify").addEventListener("change",function(){
+ $("unifyDateValue").textContent=this.value?niceDate(this.value):"Elegir fecha";
+ simulate();
+});
+choices().forEach(b=>b.addEventListener("click",()=>markPay(b.dataset.pay)));
+$("selected").addEventListener("change",simulate);
+$("amount").addEventListener("change",simulate);
+$("reset").addEventListener("click",reset);
+$("simulate").addEventListener("click",simulate);
+load();
+})();
+</script><script src="./b2-activacion.js?v=20261112-errors"></script></body></html>
