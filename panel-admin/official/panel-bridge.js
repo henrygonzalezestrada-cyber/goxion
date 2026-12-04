@@ -56,7 +56,7 @@
     charge=requiredB2?String(reference||''):'';
     if(!connected()||!sessionStorage.getItem('GOXION_ADMIN_TOKEN'))throw new Error('Vuelve a iniciar sesión en el panel.');
     await ready;
-    await window.goxionReloadAdminModel();
+    if(route[0]!=='reminder')await window.goxionReloadAdminModel(); // A fresh reminder frame already loaded this model.
     if(!document.getElementById('gx-rb-admin-host')?.hidden)document.getElementById('gx-rb-admin-close')?.click();
     window.gxCloseClientFocus?.();
     document.querySelectorAll('dialog[open]').forEach(el=>el.close());
@@ -66,6 +66,10 @@
     clientKey=key;
     if(client&&!key)throw new Error('El cliente ya no está disponible en el Admin.');
     const [destination,section,anchor]=route;
+    if(destination==='reminder'){
+      if(!key||!window.GOXION_ADMIN_REMINDERS?.prepareClient)throw new Error('No se pudo abrir el recordatorio.');
+      return window.GOXION_ADMIN_REMINDERS.prepareClient(key);
+    }
     if(destination==='register'){
       await window.gxOpenRegistrationControl();
       document.querySelector('[data-gx-reg-tab="'+section+'"]')?.click();
@@ -85,11 +89,6 @@
     else{
       if(!key)throw new Error('Selecciona un cliente.');
       window.goAdminTab?.('tab-clientes');currentStatusFilter='all';const search=document.getElementById('search-input');if(search)search.value='';window.filtrarClientes?.();
-      if(destination==='reminder'){
-        const trigger=await until(()=>[...document.querySelectorAll('.gx-reminder-action')].find(b=>b.closest('[data-client-key]')?.dataset.clientKey===key||b.dataset.gxReminderKey===key),4500);
-        if(!trigger)throw new Error('Este cliente todavía no tiene un recordatorio habilitado.');
-        trigger.scrollIntoView({block:'center'});trigger.focus();return;
-      }
       if(destination==='b2'){
         const modal=document.getElementById('gx-payment-modal');
         if(!modal||!window.gxOpenPaymentModal)throw new Error('La revisión por vencimiento no está disponible.');

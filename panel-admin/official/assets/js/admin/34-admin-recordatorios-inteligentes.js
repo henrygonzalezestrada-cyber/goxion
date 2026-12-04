@@ -9,6 +9,9 @@
   var SPACE_URL="https://henrygonzalezestrada-cyber.github.io/goxion/ayuda.html";
   var agreements=[], verified=false, loadedAt=0, pending=null, noPhoneDialog=null;
   var b2Modes=new Map(),b2Requested=new Set(),b2Busy=0,b2QueueTimer=0;
+  var singleReminder=new URLSearchParams(location.search).get("panel-task")==="reminder";
+  var eligibleReminder=["overdue","missed","due","last_call"];
+  function adminToken(){return CORE?.STORAGE?.ADMIN_TOKEN?sessionStorage.getItem(CORE.STORAGE.ADMIN_TOKEN)||"":"";}
   var DAY=/^\d{4}-\d{2}-\d{2}$/;
   function today(){
     return new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -38,15 +41,11 @@
   async function updateAgreements(force){
     if(pending)return pending;
     if(!force&&verified&&Date.now()-loadedAt<60000)return agreements;
-    var token=CORE&&CORE.STORAGE?sessionStorage.getItem(CORE.STORAGE.ADMIN_TOKEN):"";
-    if(!token||!AGREEMENTS_URL){verified=false;return null;}
+    if(!adminToken()||!AGREEMENTS_URL){verified=false;return null;}
     pending=(async function(){
       try{
-        var resp=await fetch(AGREEMENTS_URL,{method:"POST",cache:"no-store",
-          headers:{"Content-Type":"application/json","X-Admin-Token":token},
-          body:JSON.stringify({accion:"b2_listar_prorrogas",datos:{}})});
-        var data=await resp.json().catch(function(){return {};});
-        if(!resp.ok||data.ok!==true||!Array.isArray(data.solicitudes))throw new Error("No se pudo consultar acuerdos");
+        var data=await adminAction("b2_listar_prorrogas",{});
+        if(!Array.isArray(data.solicitudes))throw new Error("No se pudo consultar acuerdos");
         agreements=data.solicitudes;
         verified=true;loadedAt=Date.now();
         applyCards();
@@ -61,31 +60,59 @@
     return pending;
   }
   async function adminAction(action,data){
-    var token=CORE&&CORE.STORAGE?sessionStorage.getItem(CORE.STORAGE.ADMIN_TOKEN):"";
-    if(!token)throw new Error("Sesión administrativa no disponible.");
-    var response=await fetch(AGREEMENTS_URL,{method:"POST",cache:"no-store",
-      headers:{"Content-Type":"application/json","X-Admin-Token":token},
-      body:JSON.stringify({accion:action,datos:data||{}})});
-    var result=await response.json().catch(function(){return {};});
-    if(!response.ok||result.ok!==true)throw new Error(result.error||"No se pudo confirmar la cotización B2.");
-    return result;
+    var token=adminToken();
+    if(!token||!AGREEMENTS_URL)throw new Error("Vuelve a iniciar sesión para preparar el recordatorio.");
+    var controller=new AbortController(),timer;
+    try{
+      return await Promise.race([(async function(){
+        var response=await fetch(AGREEMENTS_URL,{method:"POST",cache:"no-store",signal:controller.signal,
+          headers:{"Content-Type":"application/json","X-Admin-Token":token},
+          body:JSON.stringify({accion:action,datos:data||{}})});
+        var result=await response.json().catch(function(){return {};});
+        if(token!==adminToken()||response.status===401)throw new Error("Vuelve a iniciar sesión para preparar el recordatorio.");
+        if(!response.ok||result.ok!==true)throw new Error("No se pudieron verificar los datos del cobro. Vuelve a consultar.");
+        return result;
+      })(),new Promise(function(_,reject){
+        timer=setTimeout(function(){reject(new Error("La consulta del cobro tardó demasiado. Vuelve a intentarlo."));controller.abort();},6500);
+      })]);
+    }finally{clearTimeout(timer);}
+  }
+  async function prepareClient(key){
+    var client=getClient(key),id=clientId(client),period=currentPeriod(client);
+    if(!client||!client.estado_cuenta||client.finanzas_requieren_revision||client.estado_cuenta.requiere_revision===true||client.estado_cuenta.publicable===false||
+       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))
+      throw new Error("No se pudo verificar el cobro de este cliente. Revisa su estado de cuenta.");
+    var startToken=adminToken();
+    var list=await adminAction("b2_listar_prorrogas",{cliente_id:id});
+    if(!Array.isArray(list.solicitudes))throw new Error("No se pudieron verificar las prórrogas de este cliente.");
+    agreements=list.solicitudes;verified=true;
+    await inspectB2(client,true);
+    if(!startToken||startToken!==adminToken())throw new Error("Vuelve a iniciar sesión para preparar el recordatorio.");
+    var active=effectiveStatus(client);
+    if(active==="unverified")throw new Error("No se pudo confirmar el saldo de este cliente. Vuelve a consultar.");
+    if(!eligibleReminder.includes(active))throw new Error("Este cliente no tiene un cobro que requiera recordatorio ahora.");
+    var ctx=b2Context(client,active);
+    return {message:messageFor(ctx,active),phone:phoneFor(ctx)};
   }
   async function inspectB2(c,force){
     var id=clientId(c),period=currentPeriod(c);
     if(!/^[0-9a-f-]{36}$/i.test(id)||!period)return;
     if(!force&&b2Requested.has(id))return;
+    if(force)b2Modes.delete(id);
     b2Requested.add(id);
     try{
       var status=await adminAction("b2_listar_comprobantes",{cliente_id:id});
-      if(status.modo!=="b2_multifecha"){
+      if(status.modo==="global"){
         b2Modes.set(id,{mode:"global"});
         applyCards();return;
       }
+      if(status.modo!=="b2_multifecha")throw new Error("No se confirmó el esquema de cobro.");
       b2Modes.set(id,{mode:"unverified"});
       var quote=await adminAction("b2_cotizar_ciclo",{cliente_id:id,periodo:period+"-01"});
       if(!quote.resultado||quote.resultado.ok!==true||!Array.isArray(quote.resultado.cargos))
         throw new Error("Cotización B2 incompleta.");
-      b2Modes.set(id,{mode:"b2",quote:quote.resultado,period:period});
+      var hasReview=Array.isArray(status.comprobantes)&&status.comprobantes.some(function(row){return row.estado==="reportado";});
+      b2Modes.set(id,{mode:"b2",quote:Object.assign({},quote.resultado,{comprobante_en_revision:hasReview||quote.resultado.comprobante_en_revision===true}),period:period});
     }catch(error){
       if(b2Modes.get(id)?.mode!=="global")b2Modes.set(id,{mode:"unverified"});
       console.warn("GOXION · cotización B2 no verificada",String(error?.message||error));
@@ -243,7 +270,7 @@
       card.querySelector(".gx-client-brief .gx-client-preview-meta")?.setAttribute("data-gx-agreed","true");
       return;
     }
-    if(!["overdue","missed","due","last_call"].includes(status))return;
+    if(!eligibleReminder.includes(status))return;
     var overdue=status==="overdue"||status==="missed";
     var cls=status==="missed"?"gx-reminder-missed":
       status==="overdue"?"gx-reminder-overdue":
@@ -270,7 +297,7 @@
       event.preventDefault();event.stopPropagation();
       var actual=getClient(key);
       var active=actual&&effectiveStatus(actual);
-      if(!["overdue","missed","due","last_call"].includes(active)){
+      if(!eligibleReminder.includes(active)){
         applyCards();
         alert("Este cobro ya no requiere recordatorio. Actualiza Admin si cambió el estado.");
         return;
@@ -390,6 +417,7 @@
     if(!dialog.open)dialog.showModal();
   }
   function setup(){
+    if(singleReminder)return; // Only read the selected client for the redesigned task.
     var base=window.renderizarClientes;
     if(typeof base==="function"){
       window.renderizarClientes=function(dic){var result=base.apply(this,arguments);applyCards();queueB2();return result;};
@@ -411,6 +439,7 @@
     document.addEventListener("visibilitychange",function(){if(!document.hidden)updateAgreements(true);});
   }
   window.GOXION_ADMIN_REMINDERS={
+    prepareClient:prepareClient,
     refresh:function(){return updateAgreements(true);},
     verifyClient:function(key){return inspectB2(getClient(key),true);},
     status:effectiveStatus,

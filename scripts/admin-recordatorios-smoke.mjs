@@ -40,7 +40,7 @@ function app({records=[],client=base,mode="global",quote=null,fail=false,hour=nu
     static now(){return Date.parse(today+"T"+String(hour).padStart(2,"0")+":00:00-06:00");}
   };
   const sandbox={window:win,document:doc,clientesDict:clients,fetch:fetchMock,
-    sessionStorage:{getItem:()=> "test-admin-token"},Intl,Date:clockDate,console,URL};
+    sessionStorage:{getItem:()=> "test-admin-token"},Intl,Date:clockDate,console,URL,URLSearchParams,location:{search:""},AbortController,setTimeout,clearTimeout};
   runInNewContext(source,sandbox,{timeout:3000});
   return {api:win.GOXION_ADMIN_REMINDERS,client:clients.test,calls};
 }
