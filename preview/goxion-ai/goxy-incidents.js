@@ -41,5 +41,27 @@ function photoOffer(text,platform){
  /\b(foto(?:grafia)?|captura(?: de pantalla)?|imagen)\b/.test(n)&&
  /\b(mando|envio|enviar|mandar|comparto|compartir|muestro|mostrar|quieres|sirve|puedo|necesitas|gustaria|subir|adjuntar|te paso)\b/.test(n);
 }
-window.GOXY_INCIDENTS=Object.freeze({request,reply,photoOffer});
+// Official reads exactly the public view already used by Mi Espacio. No
+// session credential, user text, image, or request to the pilot/AI gateways.
+function isOfficial(){
+ return (location.pathname==='/ayuda.html'||location.pathname==='/goxion/ayuda.html')&&
+   !window.GOXION_QA_ISOLATED&&document.documentElement.hasAttribute('data-gx-goxy-incidents');
+}
+async function readOfficial(signal){
+ const unavailable={ok:false,code:'INCIDENT_UNAVAILABLE'};
+ if(!isOfficial()||signal?.aborted)return unavailable;
+ const core=window.GOXION_CORE,url=core?.endpoint?.('mi-espacio');
+ if(!core?.SUPABASE_ORIGIN||url!==core.SUPABASE_ORIGIN+'/functions/v1/mi-espacio')return unavailable;
+ try{
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({modo:'publico'}),credentials:'omit',cache:'no-store',signal});
+  const data=res.ok?await res.json():null;
+  if(signal?.aborted||data?.ok!==true||data.cliente!=null)return unavailable;
+  const row=data.alertas;
+  if(row===null||row?.activa===false)return {ok:true,active:false};
+  if(row?.activa!==true||typeof row.plataforma!=='string'||!row.plataforma.trim()||row.plataforma.length>100)return unavailable;
+  return {ok:true,active:true,platform:row.plataforma,intermittent:/intermiten/i.test(String(row.falla||''))};
+ }catch{return unavailable;}
+}
+window.GOXY_INCIDENTS=Object.freeze({request,reply,photoOffer,isOfficial,readOfficial});
 })();

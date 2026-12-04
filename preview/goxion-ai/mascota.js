@@ -1132,20 +1132,25 @@
     rateResponse(answer,res.ok===true?'ai':'local',decision.topic);showChoices(decision.choices||[]);
     later(flow,300,()=>chatTransition('listening'));
   }
+  if(incidents?.isOfficial?.())window.addEventListener('goxion:client-logout',()=>closeChat());
+  const canReadIncident=()=>Boolean(incidents&&(incidents.isOfficial?.()||(vision?.isMirrorPilot?.()&&!pilotDenied)));
   async function readIncident(query,req,fallback=null){
+    const official=incidents.isOfficial?.()===true;
     cancelFlow();const flow=++activeFlow;
     const current=requestId,identity=String(window.getCurrentClientKey?.()||''),token=localStorage.getItem(window.GOXION_CORE?.STORAGE?.CLIENT_TOKEN||'')||'';
     setBusy(true);chatTransition('thinking');
     const controller=new AbortController();aiController=controller;
     const timer=setTimeout(()=>controller.abort(),6500);
-    let state;try{state=await vision.incident(controller.signal);}catch{state={ok:false};}finally{clearTimeout(timer);}
-    if(!active||flow!==activeFlow||current!==requestId||!authenticated())return;
-    if(identity!==String(window.getCurrentClientKey?.()||'')||token!==(localStorage.getItem(window.GOXION_CORE?.STORAGE?.CLIENT_TOKEN||'')||'')){closeChat();return;}
+    let state;try{state=await (official?incidents.readOfficial(controller.signal):vision.incident(controller.signal));}catch{state={ok:false};}finally{clearTimeout(timer);}
+    if(!active||flow!==activeFlow||current!==requestId)return;
+    if(!authenticated()||identity!==String(window.getCurrentClientKey?.()||'')||token!==(localStorage.getItem(window.GOXION_CORE?.STORAGE?.CLIENT_TOKEN||'')||'')){closeChat();return;}
     aiController=null;setBusy(false);chatTransition('listening');
     const resume=()=>fallback?fallback():handleText(query,true);
-    if(state?.code==='PILOT_REQUIRED'){pilotDenied=true;resume();return;}
-    if(state?.ok)pilotSupport=true;
-    if(!pilotSupport){resume();return;}
+    if(!official){
+      if(state?.code==='PILOT_REQUIRED'){pilotDenied=true;resume();return;}
+      if(state?.ok)pilotSupport=true;
+      if(!pilotSupport){resume();return;}
+    } else if(!state?.ok){incidentLast=null;}
     const decision=incidents.reply(state,req,query);
     if(!decision){resume();return;}
     if(decision.platform&&decision.platform!==chosenPlatform)clearSupportContext(decision.platform);
@@ -1161,7 +1166,7 @@
     const route=contextualRoute(query);
     // First consult the official incident source only for a new support case or explicit status question.
     const mirrorPilot=Boolean(vision?.isMirrorPilot?.()&&!pilotDenied&&incidents);
-    if(mirrorPilot&&!skipIncident){
+    if(canReadIncident()&&!skipIncident){
       const req=incidents.request(query,chosenPlatform,route?.kind);
       if(req&&(req.explicit||incidentLast!==req.platform)){
         incidentLast=req.platform;void readIncident(query,req);return;
@@ -1536,7 +1541,7 @@
       aiMode = false;
       const openIssues=()=>runDemo({prompt:platform,step:'searching',
         response:'Estas son las situaciones de soporte registradas para '+platform+':',finish:'happy'},null,()=>showIssues(platform));
-      if(vision?.isMirrorPilot?.()&&!pilotDenied&&incidents&&incidentLast!==platform){
+      if(canReadIncident()&&incidentLast!==platform){
         incidentLast=platform;void readIncident(platform,{platform,explicit:false},openIssues);return;
       }
       openIssues();
@@ -1726,7 +1731,7 @@
       // Consultas gratuitas y cambio de plataforma siguen disponibles sin esperar IA.
       const local=knowledge.normalize(text);
       const route=contextualRoute(text);
-      if((vision?.isMirrorPilot?.()&&!pilotDenied&&incidents&&(incidents.request(text,chosenPlatform,route?.kind)?.explicit||incidents.photoOffer(text,route?.brand||chosenPlatform)))||(route&&['thanks','resolved','farewell','ack','human','multiple','brand','device'].includes(route.kind))||(refined&&window.GOXY_POLICY_V2?.reply(text))||accountTopic(text) ||
+      if((canReadIncident()&&incidents.request(text,chosenPlatform,route?.kind)?.explicit)||(vision?.isMirrorPilot?.()&&!pilotDenied&&incidents&&incidents.photoOffer(text,route?.brand||chosenPlatform))||(route&&['thanks','resolved','farewell','ack','human','multiple','brand','device'].includes(route.kind))||(refined&&window.GOXY_POLICY_V2?.reply(text))||accountTopic(text) ||
         /\b(contrasena|password|clave de acceso|clave de inicio)\b/.test(local) ||
         (/\b(contrato|contratar|cotizar|cuanto cuesta|cuanto pagaria|precio|costo|mensual)\b/.test(local)&&knowledge.resolvePlatform(text)) ||
         /^(hola(?: goxy)?|que puedes hacer|que puedo hacer|que haces|buenos dias|buenas tardes|buenas noches)$/.test(local) ||

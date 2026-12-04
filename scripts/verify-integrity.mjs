@@ -132,11 +132,15 @@ for (const page of PAGES) {
     expected = expected
       .replace('data-gx-release-launch="pilot"','data-gx-release-launch="enabled"')
       .replace(' data-gx-m1-visual','')
+      // H2a is a text-only read in official; the mirror keeps H2's pilot routing.
+      .replace('data-gx-m1-evolution>','data-gx-m1-evolution data-gx-goxy-incidents>')
+      .replace('goxy-incidents.js?v=support-h2-pilot-20261126','goxy-incidents.js?v=official-incidents-20261204')
+      .replace('mascota.js?v=support-h2-pilot-20261126','mascota.js?v=official-incidents-20261204')
       .replace('<title>ESPEJO · GOXION','<title>GOXION')
       .replace('<meta name="robots" content="noindex,nofollow">\n','')
       .replace('goxion-push-pilot.webmanifest','goxion-push.webmanifest')
       .replace('<link rel="apple-touch-icon" href="./Logo individual.png">','<link rel="apple-touch-icon" href="./assets/icons/goxion-pwa-180.png">');
-    if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo y robots.');
+    if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo, robots y activación H2a de sólo lectura.');
     if ((html.match(/24-push-piloto\.js/g)||[]).length !== 1) fail('Ayuda: debe existir un único dueño push.');
   } else if (html.includes('data-gx-feed-performance')) {
     fail(page + ': flag de feed fuera de Mi Espacio.');

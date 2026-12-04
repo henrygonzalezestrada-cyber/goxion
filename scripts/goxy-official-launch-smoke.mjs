@@ -25,11 +25,11 @@ for(const name of sources){
 }
 assert.ok(html.includes("mascota.css?v=learning-v2-20261125"));
 assert.ok(html.includes("preview/mi-espacio-v2/release-announcement.css?v=pilot-v5-light-20261126"));
-assert.ok(html.includes("preview/mi-espacio-v2/release-announcement.js?v=pilot-sequence-v5-20261126"));
+assert.ok(html.includes("preview/mi-espacio-v2/release-announcement-k3.js?v=k5-n4-20261129"));
 assert.ok(html.includes("21-legal-v2-documents.js?v=pilot-sequence-v5-20261126"));
 assert.ok(html.includes('data-gx-release-launch="enabled"'));
 assert.ok(!html.includes("20-release-announcement.js"));
-assert.equal((html.match(/release-announcement\.js\?/g)||[]).length,1);
+assert.equal((html.match(/release-announcement(?:-k3)?\.js\?/g)||[]).length,1);
 // Keep regression of the old announcement source for a possible rollback;
 // new chapter/consent/flight behavior is tested in launch-announcement-{policy,smoke}.
 assert.ok(!html.includes("avisos-apilados-beta"));
