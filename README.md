@@ -12,6 +12,8 @@ Sitio oficial: https://henrygonzalezestrada-cyber.github.io/goxion/
 
 ## Estado actual y punto de partida de cualquier chat
 
+**Diseño y evolución (04/dic/2026):** [Manual canónico](docs/GOXION_DESIGN_SYSTEM.md) y [contrato vivo Ayuda oficial / Index 3.0 R14](docs/GOXION_INDEX3_CONTINUIDAD_2026-12-04.md). Leerlos con AGENTS.md antes de modificar cualquier componente. Ayuda oficial está activa; el rediseño de Index se mantiene en un espejo privado sin pagos reales. El registro identifica dueños CSS/JS, material, cierre, iconos, transiciones, pruebas y condiciones de promoción.
+
 **GOXION B2 fue integrado con activación individual, calendario por perfil, próximo pago destacado y notificaciones.** El cierre F0–F5 y las lecciones aprendidas se documentan en:
 
 **[Estado oficial, lecciones y continuidad (14/oct/2026)](docs/GOXION_ESTADO_Y_LECCIONES_2026-10-14.md)**.
