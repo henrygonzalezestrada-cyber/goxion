@@ -1,0 +1,26 @@
+name: GOXION Index 3 · publicación verificada
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'preview/integracion-b2/index.html'
+      - 'assets/js/index/index3-*.js'
+      - 'assets/css/index3.css'
+      - 'admin.html'
+      - 'panel-admin/documents-verifier.js'
+      - 'panel-admin/app.js'
+      - '.github/workflows/index3-publication.yml'
+      - 'scripts/index3-publication.mjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/index3-publication.mjs
