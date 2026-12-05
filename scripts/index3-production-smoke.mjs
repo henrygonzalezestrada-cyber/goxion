@@ -52,6 +52,8 @@ async function run(mode){
   assert.match(await page.locator('#gx3-proof-amount').innerText(),b2?/208\.00/:/129\.00/);
   await page.locator('#payment-modal .close-modal').click();
   await page.locator('#gx3-history summary').click();await page.locator('#gx3-history-period').waitFor();
+  // The history is revealed by the approved WAAPI accordion transition.
+  await page.waitForFunction(()=>document.querySelector('#gx3-history')?.innerText.includes('Acreditado'),null,{timeout:3000});
   assert.match(await page.locator('#gx3-history').innerText(),/Acreditado/);
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log(mode+' PASS');await page.close();
