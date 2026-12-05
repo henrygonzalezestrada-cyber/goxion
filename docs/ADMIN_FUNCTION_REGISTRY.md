@@ -1,5 +1,7 @@
 # GOXION · Mapa canónico de funciones, propietarios y dependencias
 
+**5/dic/2026 · Documentos de cuenta (candidato Index 3.0):** Finanzas de Admin → Verificar documento. Único verificador `panel-admin/documents-verifier.js`, sesión oficial y Edge `documentos-cuenta`. No acredita ni modifica pagos; verifica los bytes exactos y firma de servidor. [Contrato, propietarios y privacidad](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md).
+
 ## Actualización 26/11/2026 — piloto explícitamente autorizado (v5)
 
 Sólo `ayuda-espejo-feed-v2.html` usa modo pilot, clave exacta casone, sesión/perfil cargados. Aceptación aislada off, ayuda.html intacta. El controlador y CSS de Novedades pertenecen a preview/mi-espacio-v2/release-announcement.{js,css}; no se cargan junto al controlador histórico. La versión y marca de sesión del piloto son independientes; logout permite repetir. V5: acople inicial para estado aceptado o pendiente no bloqueado; sin X/pausa, progreso centrado, CTA final único que consume la versión. Hook opt-in de oferta automática en el propietario legal 21, no duplicar legal ni alterar restricciones 22. Si hay oferta legal pendiente y no diferida, tras aterrizar Goxy esperar 1.8s, liberar fondo y verificar de nuevo estado antes de abrir. Rechazo/restricción/lectura abierta conservan prioridad. Renderer espejo derivado del canónico robot-heads, un único runtime, material vivo sólo en retrato F. Ver [contrato F y evidencia](GOXION_BLOQUE_F_PRESENTACION_2026-11-26.md). No hay cambios de backend ni operaciones; no autoriza lanzamiento general ni cierre de E.

@@ -81,3 +81,6 @@ Backlog **propuestas, no implementaciones ni aprobación**: (P1) referencia del 
 6. Promoción de Index: requiere autorización específica de Henry, revisar delta respecto de main actual, no reemplazar `index.html` por la demo. Integrar sólo UI y motion en propietarios reales, conservar autenticación, gates y contratos, retirar controladores sustituidos, no portar fixtures. Validar en QA aislado, PR con CI y rollback, comprobar versión publicada. No modificar Ayuda/ Admin por arrastre.
 
 **Criterio de cierre:** se debe poder mantener y evolucionar Goxion por su repositorio, sin memorizar conversaciones: un contrato legible, archivos dueños identificados, guardas reproducibles y aprobación humana cuando cambia la identidad. El diseño nunca es una razón para simular datos ni debilitar seguridad.
+
+## R19 · promoción con documentos oficiales (5/dic/2026)
+Henry eligió completar emisión del servidor, captura de cierres y validación Admin antes de publicar. El dueño oficial del selector es `index3-documents.js`; el renderer PDF y firma de espejo no se trasladan al navegador. Ver [contrato documental](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md). Auditoría visual R19 se mantiene; historial no verificable se etiqueta sin inventar importes.
