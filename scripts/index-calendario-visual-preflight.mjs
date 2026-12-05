@@ -11,7 +11,7 @@ const contract=read("docs/INDEX_CALENDARIO_VISUAL_BASELINE.md");
 let checks=0;
 const check=(condition,msg)=>{assert(condition,msg);checks++};
 
-check(html.includes('family=Poppins'),"Index conserva Poppins");
+check(html.includes('assets/css/index3.css')&&read("assets/css/index3.css").includes("@font-face{font-family:Poppins"),"Index conserva Poppins local");
 check(!html.includes("assets/css/admin.css")&&!html.includes("assets/css/ayuda.css"),
  "Index no importa la estética de Admin o Ayuda");
 check(css.includes(".sticky-area::after")&&css.includes("filter:blur(8px)"),
@@ -42,4 +42,4 @@ check(!page.includes("mi_calendario")&&!layer.includes("mi_calendario"),
 check(!html.includes('assets/css/admin.css')&&!html.includes('assets/css/ayuda.css'),
  "No se mezclaron las interfaces");
 check(contract.includes("No activar esta hipótesis"),"La beta no se publicó como UI real");
-console.log("GOXION Index visual preflight: "+checks+" guardas PASS · original sin modificar");
+console.log("GOXION Index visual preflight: "+checks+" guardas PASS · contrato histórico conservado + Index 3.0");

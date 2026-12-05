@@ -50,10 +50,13 @@
     const app = document.getElementById('app');
 
     if (!clienteKey) {
+      if(window.GOXION_INDEX3)return window.GOXION_INDEX3.failRead('unverified');
       app.innerHTML = `<div class="error-msg">⚠️ ENLACE INCOMPLETO.<br><span style="font-size:12px; color:var(--text-muted); font-weight: 400;">Falta el identificador del cliente en la URL.</span></div>`;
       return;
     }
 
+    const mirror=document.documentElement.hasAttribute('data-index3')&&window.GOXION_INDEX3;
+    if(mirror)mirror.beginRead();
     try {
       const version = new Date().getTime();
       const response = await fetch(`clientes.json?v=${version}`, {
@@ -67,6 +70,7 @@
       const cliente = data[clienteKey];
 
       if (!cliente) {
+        if(mirror)return mirror.failRead(navigator.onLine===false?'offline':'failed');
         app.innerHTML = `<div class="error-msg">❌ CLIENTE NO ENCONTRADO.<br><span style="font-size:12px; color:var(--text-muted); font-weight: 400;">El registro "${clienteKey}" no existe en el sistema.</span></div>`;
         return;
       }
@@ -84,6 +88,19 @@
       const periodoMonth = matchPeriodo ? Math.max(0, Math.min(11, Number(matchPeriodo[2]) - 1)) : hoy.getMonth();
       const mesPeriodo = meses[periodoMonth];
       const periodoStr = `${mesPeriodo} ${periodoYear}`;
+      // R9 mirror: do not construct and discard the entire legacy DOM before
+      // reconciliation. Keep original payment controllers and verified state.
+      if (mirror) {
+        const cents=Number(gxEstadoCuenta?.total_pendiente_centavos);
+        pagoActualInfo=gxEstadoCuenta?.ok && gxEstadoCuenta?.publicable===true && Number.isSafeInteger(cents) && cents>0
+          ? {clienteKey,periodo:periodoStr,monto:(cents/100).toFixed(2),folio:cliente.folio,nombre:cliente.nombre}:null;
+        const confirmed=window.GOXION_INDEX3.mount({cliente,clienteKey,periodoStr,estado:gxEstadoCuenta,blocked:gxSaldoBloqueado});
+        const b2=window.GOXION_B2_PREVIEW;
+        const accountConfirmed=confirmed&&window.__GOXION_INDEX_FINANCE_AUDIT?.source==='hybrid-official'&&window.__GOXION_INDEX_FINANCE_AUDIT?.financial_valid===true&&(!b2?.quote||b2.f3===true&&b2.quote?.cobrable===true&&!b2.blocked);
+        window.GOXION_M1_ACCOUNT_VIEW?.record(cliente,cliente.gamificacion,accountConfirmed===true);
+        return confirmed;
+      }
+
 
       const diaPago = cliente.dia_pago || 15;
       const ultimoDiaPeriodo = new Date(periodoYear, periodoMonth + 1, 0).getDate();
@@ -463,6 +480,7 @@
         </div>
       `;
 
+      window.GOXION_INDEX3?.mount({cliente,clienteKey,periodoStr,estado:gxEstadoCuenta,blocked:gxSaldoBloqueado});
       // M1: only a successful authenticated statement in the actual Index.
       // In B2 the bridge has verified the real quote; demo/blocked paths never count.
       const m1b2=window.GOXION_B2_PREVIEW;
@@ -471,6 +489,7 @@
       window.GOXION_M1_ACCOUNT_VIEW?.record(cliente,cliente.gamificacion,accountConfirmed===true);
 
     } catch (e) {
+      if(mirror){pagoActualInfo=null;return mirror.failRead(navigator.onLine===false?'offline':'failed')}
       app.innerHTML = `<div class="error-msg">⚠️ Error al cargar la base de datos.<br><span style="font-size:13px; color:var(--text-muted); font-weight: 400;">Revisa tu conexión a internet o contacta a soporte.</span></div>`;
     }
   }
@@ -707,7 +726,7 @@
               </div>
             </section>
 
-            <section class="gx-wallet-face gx-wallet-back">
+            <section class="gx-wallet-face gx-wallet-back" inert aria-hidden="true">
               <div class="gx-wallet-back-head">
                 <div>
                   <span>Datos de transferencia</span>
@@ -742,7 +761,7 @@
     }).join("");
 
     if(dots) {
-      dots.innerHTML = CUENTAS_PAGO.map((_,i)=>`<span class="${i===0 ? "is-active" : ""}"></span>`).join("");
+      dots.innerHTML = CUENTAS_PAGO.map((bank,i)=>`<button type="button" data-wallet-index="${i}" aria-label="Ver tarjeta de ${gxEsc(bank.LABEL)}" aria-pressed="${i===0}"><i aria-hidden="true"></i></button>`).join("");
     }
 
     const cards = [...list.querySelectorAll(".gx-wallet-card")];
@@ -766,7 +785,7 @@
           card.classList.toggle("is-before", i<activeIndex);
           card.classList.toggle("is-after", i>activeIndex);
         });
-        dots?.querySelectorAll("span").forEach((dot,i)=>dot.classList.toggle("is-active", i===activeIndex));
+        dots?.querySelectorAll("button").forEach((dot,i)=>dot.setAttribute("aria-pressed",String(i===activeIndex)));
       });
     };
 
@@ -788,13 +807,16 @@
       const toggle = (event) => {
         if(event?.target?.closest(".gx-clabe-copy")) return;
         if(moved) return;
-        card.classList.toggle("is-flipped");
-        card.setAttribute("aria-pressed", card.classList.contains("is-flipped") ? "true" : "false");
+        const flipped=card.classList.toggle("is-flipped");
+        card.setAttribute("aria-pressed", String(flipped));
+        const front=card.querySelector(".gx-wallet-front"),back=card.querySelector(".gx-wallet-back");
+        front.inert=flipped;front.setAttribute("aria-hidden",String(flipped));
+        back.inert=!flipped;back.setAttribute("aria-hidden",String(!flipped));
       };
 
       card.addEventListener("click", toggle);
       card.addEventListener("keydown", e => {
-        if(e.key==="Enter" || e.key===" ") {
+        if(e.target===card&&(e.key==="Enter" || e.key===" ")) {
           e.preventDefault();
           toggle(e);
         }
@@ -807,6 +829,13 @@
       });
     });
 
+    if(list._gxWalletScroll)list.removeEventListener("scroll",list._gxWalletScroll);
+    list._gxWalletScroll=setActive;
+    dots?.querySelectorAll("[data-wallet-index]").forEach(b=>b.onclick=()=>{
+      const card=cards[Number(b.dataset.walletIndex)];if(!card)return;
+      const l=list.getBoundingClientRect(),r=card.getBoundingClientRect();
+      list.scrollTo({left:list.scrollLeft+r.left-l.left-(l.width-r.width)/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    });
     list.addEventListener("scroll", setActive, {passive:true});
     requestAnimationFrame(setActive);
   }
@@ -880,6 +909,7 @@
 
   // --- FLUJO DE SUBIDA DE COMPROBANTES --- //
   let pagoActualInfo = {};
+  if(window.GX3_LIVE)window.GX3_LIVE.setPayment=([clienteKey,periodo,monto,folio,nombre])=>{pagoActualInfo={clienteKey,periodo,monto,folio,nombre}};
   let gxPaymentCloseTimer = 0;
 
   function gxSetPaymentSubmitState(state = "idle") {
@@ -910,6 +940,27 @@
       if(subtitle) subtitle.textContent = sub;
 
       btn.disabled = state === "loading" || state === "success";
+      if(document.documentElement.hasAttribute("data-index3")){
+          // Visual state reflects the existing controller's actual result.
+          // The live status stays readable when the capsule becomes a circle.
+          btn.setAttribute("aria-label", main);
+          btn.setAttribute("aria-busy", String(state === "loading"));
+          const status = document.getElementById("gx3-submit-status");
+          if(status) status.textContent = state === "loading" ? main : state === "error" ? "No se envió el comprobante. Puedes reintentar." : "";
+          const change = modal?.querySelector(".btn-change-img");
+          if(change) change.disabled = btn.disabled;
+          const otherTab = modal?.querySelector('[data-gx3-sheet="bank"]');
+          if(otherTab) otherTab.disabled = btn.disabled;
+          const close = modal?.querySelector(".close-modal");
+          if(close) close.disabled = state === "loading";
+          if(state === "idle"){
+              const zoom = document.getElementById("gx3-preview-zoom");
+              zoom?.setAttribute("aria-expanded","false");
+              zoom?.setAttribute("aria-label","Ampliar imagen del comprobante");
+              const path = zoom?.querySelector("svg path");
+              path?.setAttribute("d","M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4");
+          }
+      }
       modal?.classList.toggle("is-sending", state === "loading");
       modal?.classList.toggle("is-success", state === "success");
       modal?.classList.toggle("is-error", state === "error");
@@ -939,6 +990,7 @@
       if(!modal) return;
       const clickedOverlay = e?.target === modal || e?.target?.classList?.contains("modal-overlay");
       if(!(force || clickedOverlay)) return;
+      if(document.documentElement.hasAttribute("data-index3") && modal.classList.contains("is-sending")) return;
 
       modal.classList.remove("show");
       modal.classList.add("is-closing");
@@ -1056,6 +1108,7 @@
           if(!response.ok) throw new Error(`HTTP ${response.status}`);
 
           gxSetPaymentSubmitState("success");
+          if(window.GOXION_INDEX3)window.GOXION_INDEX3.reported();
 
           setTimeout(() => {
               location.reload();

@@ -1,16 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" data-goxion-version="1.0.2">
+<html lang="es" data-goxion-version="3.0" data-index3>
 <head>
   <base href="../../">
-  <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#030305">
-  <title>GOXION - Resumen de Cuenta</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>GOXION · Index 3.0</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Consulta tu estado de cuenta GOXION.">
   <link rel="stylesheet" href="./assets/css/index.css">
-  <!-- PORT 2.0: b2.css (calendario plano anterior) ya no se carga: sus
-       reglas las sustituye la sección Index 2.0 de assets/css/index.css. -->
+<link rel="stylesheet" href="./assets/css/goxion-modal-headers.css?v=standard-v1">
 
 
 
@@ -18,63 +17,63 @@
 
 
 
+<link rel="stylesheet" href="./assets/css/index3.css?v=index3-20261205">
 </head>
 <body>
 
-<div class="bg">
+<a class="gx3-skip" href="#gx3-screen">Ir al estado de cuenta</a>
+<div class="bg" aria-hidden="true">
     <div class="lava lava-1"></div>
     <div class="lava lava-2"></div>
     <div class="lava lava-3"></div>
     <div class="lava lava-4"></div>
 </div>
 
-<div class="container" id="app">
-  <div class="loading">Sincronizando con Goxion...</div>
-</div>
+<main class="container" id="app"><div class="gx3-loading" role="status">Preparando tu estado de cuenta…</div></main>
 
 <div class="toast" id="toast" role="status" aria-live="polite">CLABE copiada</div>
 
 <!-- GOXION PAY · SELECTOR DE CUENTA · FLUJO OFICIAL V2 -->
 <div class="gx-bank-overlay" id="bank-modal" onclick="cerrarDatosPago(event)" aria-hidden="true">
     <section class="gx-bank-sheet" role="dialog" aria-modal="true" aria-labelledby="gx-bank-title">
-        <button class="gx-bank-close" type="button" onclick="cerrarDatosPago(event, true)" aria-label="Cerrar datos de transferencia">✕</button>
-
-        <div class="gx-bank-kicker">PAGO POR TRANSFERENCIA</div>
-        <div class="gx-bank-heading">
-            <h3 id="gx-bank-title">Transfiere <strong id="gx-bank-amount">$0.00</strong></h3>
-            <p>Elige una cuenta.</p>
+        <div class="gx-bank-static-head gx-dialog-static-head">
+          <div class="gx-bank-head-copy">
+            
+            <div class="gx-bank-heading">
+            <h3 id="gx-bank-title">Datos para transferir</h3><div class="gx3-sheet-amount" id="gx-bank-amount"></div>
+            <p class="gx3-scope" data-gx3-scope></p>
+            </div>
+          </div>
+          <button class="gx-bank-close gx3-standard-close" type="button" onclick="cerrarDatosPago(event, true)" aria-label="Cerrar datos de transferencia"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
         </div>
-
+        <div class="gx-bank-scroll gx-dialog-scroll">
+        <div class="gx3-sheet-tabs" data-tab="bank"><span class="gx3-tab-indicator" aria-hidden="true"></span><span aria-current="step">Transferencia</span><button type="button" data-gx3-sheet="proof">Comprobante</button></div>
         <div class="gx-bank-list" id="gx-bank-list"></div>
         <div class="gx-wallet-meta">
-            <div class="gx-wallet-dots" id="gx-wallet-dots" aria-hidden="true"></div>
-            <span>Desliza · toca una tarjeta para ver sus datos</span>
+            <div class="gx-wallet-dots" id="gx-wallet-dots" aria-label="Elegir cuenta"></div>
+            <span>Desliza para elegir. Toca la tarjeta para ver la CLABE.</span>
         </div>
-
+        </div>
     </section>
 </div>
 
 <!-- MODAL DE PAGO PARA SUBIR COMPROBANTE -->
 <div class="modal-overlay" id="payment-modal" onclick="cerrarModalPago(event)" aria-hidden="true">
     <div class="modal-content gx-payment-upload-sheet" role="dialog" aria-modal="true" aria-labelledby="gx-payment-upload-title">
-        <button class="close-modal" type="button" onclick="cerrarModalPago(event, true)" aria-label="Cerrar comprobante">✕</button>
-
-        <div class="gx-payment-legacy-head">
-            <div style="font-size:38px;margin-bottom:5px;">🧾</div>
-            <h3 style="color:#fff;font-size:18px;font-weight:800;margin-bottom:5px;">Validar Pago</h3>
-            <p style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">Para procesar tu pago rápidamente, adjunta la captura de tu transferencia o depósito.</p>
-        </div>
-
+        <div class="gx-payment-static-head gx-dialog-static-head">
         <div class="gx-payment-upload-head">
             <div class="gx-payment-upload-copy">
-                <div class="gx-payment-upload-kicker">REPORTAR PAGO</div>
+                
                 <h3 id="gx-payment-upload-title">Sube tu comprobante</h3>
-                <p>Selecciona la captura de tu transferencia.</p>
+                <div class="gx3-sheet-amount" id="gx3-proof-amount"></div><p class="gx3-scope" data-gx3-scope></p>
             </div>
         </div>
-
+        <button class="close-modal gx3-standard-close" type="button" onclick="cerrarModalPago(event, true)" aria-label="Cerrar comprobante"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div class="gx-payment-scroll gx-dialog-scroll">
+        <div class="gx3-sheet-tabs" data-tab="proof"><span class="gx3-tab-indicator" aria-hidden="true"></span><button type="button" data-gx3-sheet="bank">Transferencia</button><span aria-current="step">Comprobante</span></div>
         <div class="upload-area" id="upload-area">
-            <input type="file" id="file-input" accept="image/*" onchange="mostrarPreview(this)">
+            <input type="file" id="file-input" aria-label="Seleccionar imagen del comprobante" accept="image/*" onchange="mostrarPreview(this)">
             <div class="upload-icon" aria-hidden="true">
                 <span class="gx-upload-legacy-icon">📸</span>
                 <svg class="gx-upload-beta-icon" viewBox="0 0 24 24">
@@ -92,11 +91,16 @@
         </div>
 
         <div id="preview-container">
-            <img id="preview-img" src="" alt="Vista previa del comprobante">
+            <button class="gx3-preview-image" id="gx3-preview-zoom" type="button" aria-label="Ampliar imagen del comprobante" aria-expanded="false">
+                <img id="preview-img" src="" alt="Vista previa del comprobante">
+                <span class="gx3-preview-zoom" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+                </span>
+            </button>
             <div class="gx-preview-footer">
                 <div class="gx-preview-ready">
-                    <span class="gx-preview-ready-dot" aria-hidden="true"></span>
-                    <span>Comprobante listo</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 16 5-4 4 4 4-5 5 5"/></svg>
+                    <span>Imagen adjunta</span>
                 </div>
                 <button class="btn-change-img" type="button" onclick="reiniciarSubida()">Cambiar</button>
             </div>
@@ -112,29 +116,30 @@
                 </svg>
             </span>
             <span class="gx-submit-copy">
-                <strong class="gx-submit-title">📤 Enviar Comprobante Seguro</strong>
-                <small class="gx-submit-subtitle">Se enviará para validación</small>
+                <strong class="gx-submit-title">Enviar comprobante</strong>
+                <small class="gx-submit-subtitle"></small>
             </span>
         </button>
+        <p class="gx3-connection-warning" id="gx3-proof-connection" role="status" hidden></p>
+        <p class="gx3-submit-status" id="gx3-submit-status" role="status" aria-live="polite"></p>
+        </div>
     </div>
 </div>
 
-<script src="./preview/integracion-b2/sandbox-guard.js?v=espejo1"></script>
-<script src="./assets/js/core/runtime.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
-<script src="./assets/js/core/realtime.js?v=20261008a"></script>
-<script src="./assets/js/core/financial-engine.js"></script>
-<script id="goxion-index-supabase-layer" src="./assets/js/index/01-index-supabase-layer.js"></script>
-
-
-<script src="./preview/index-b2/b2-bridge.js?v=espejo1"></script>
-<script src="./preview/integracion-b2/index-linked-state.js?v=espejo1"></script>
-<script src="./assets/js/core/m1-account-mission.js?v=m1-20261202"></script>
-<script src="./assets/js/index/02-02-inline.js?v=m1-20261202"></script>
-<script src="./assets/js/index/05-index-header-morph.js"></script>
-
-<script src="./assets/js/index/03-03-inline.js"></script>
-<script id="goxion-index-realtime" src="./assets/js/index/04-realtime.js?v=20261008a"></script>
-<script src="./preview/integracion-b2/index-adapter.js?v=2.0"></script>
+<script defer src="./assets/js/core/runtime.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
+<script defer src="./assets/js/core/realtime.js?v=20261008a"></script>
+<script defer src="./assets/js/core/financial-engine.js"></script>
+<script defer src="./assets/js/index/01-index-supabase-layer.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-live.js?v=index3-20261205"></script>
+<script defer src="./assets/js/core/m1-account-mission.js?v=m1-20261202"></script>
+<script defer src="./assets/js/index/index3-pulso.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-account-tools.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-ui.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/02-02-inline.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-b2.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/03-03-inline.js"></script>
+<script defer src="./assets/js/index/04-realtime.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-motion.js?v=index3-20261205"></script>
 </body>
 </html>

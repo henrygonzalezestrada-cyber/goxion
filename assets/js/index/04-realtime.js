@@ -13,9 +13,10 @@
     const activeId = activeElement?.id || "";
 
     try {
-      await window.cargarEstadoCuenta();
+      const verified=await window.cargarEstadoCuenta();
+      if(window.GOXION_INDEX3&&verified!==true)return;
 
-      requestAnimationFrame(() => {
+      if(!window.GOXION_INDEX3)requestAnimationFrame(() => {
         window.scrollTo({ top: scrollY, behavior: "instant" });
         if (activeId) document.getElementById(activeId)?.focus?.({ preventScroll: true });
       });
@@ -25,6 +26,7 @@
       }));
     } catch (error) {
       console.warn("GOXION Realtime · Estado de cuenta:", error);
+      window.GOXION_INDEX3?.failRead(navigator.onLine===false?"offline":"failed");
     } finally {
       busy = false;
       if (queued) {

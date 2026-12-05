@@ -1,0 +1,438 @@
+(() => {
+ 'use strict';
+ const $=(q,p=document)=>p.querySelector(q);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=n=>Number(n/100).toLocaleString('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2,maximumFractionDigits:2});
+ const date=(s,mini=false)=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return 'Por confirmar';
+  const d=new Date(s+'T12:00:00Z');
+  if(!Number.isFinite(+d))return 'Por confirmar';
+  return new Intl.DateTimeFormat('es-MX',{day:'numeric',month:mini?'short':'long',timeZone:'UTC'}).format(d);
+ };
+ const glyphs={
+  // Calendar SVG and ring lift adapted from PulsoIcon (CityPulso, ISC).
+  calendar:'<path class="gx3-lift" d="M8 2v3"/><path class="gx3-lift" d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+  receipt:'<path d="M4 3a1 1 0 0 1 1-1l3 1.5L12 2l4 1.5L19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1l-3-1.5-4 1.5-4-1.5L5 22a1 1 0 0 1-1-1z"/><path class="gx3-draw" d="M8 8h6M8 12h8M8 16h5"/>',
+  bank:'<path d="m3 9 9-5 9 5M5 11v6m5-6v6m4-6v6m5-6v6M3 20h18"/>',
+  spark:'<path d="M12 3c.5 5 3.5 8 9 9-5 1-8 4-9 9-1-5-4-8-9-9 5-1 8-4 9-9Z"/>',
+  pulse:'<path d="M2 12h5l2-5 4 10 2-5h7"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  dots:'<path d="M5 12h.01m7 0h.01m7 0h.01"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  add:'<path d="M5 12h14m-7-7v14"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  headset:'<path d="M3 11a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-3v-7h5M3 11h5v7H5a2 2 0 0 1-2-2v-5M21 17v1a4 4 0 0 1-4 4h-5"/>',
+  'refresh-cw':'<path d="M3 12a9 9 0 0 1 15-7l3 3M21 3v5h-5M21 12a9 9 0 0 1-15 7l-3-3M3 21v-5h5"/>',
+  pause:'<rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/>',
+  play:'<path d="m6 4 14 8-14 8z"/>'
+ };
+ const icon=(k,klass='')=>window.GX3_PULSO?.markup(k==='receipt'?'receipt-text':k,klass)||'<svg '+(klass?'class="'+klass+'" ':'')+'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[k]+'</svg>';
+ const more='<svg data-gx3-disclosure viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="gx3-plus-vertical" d="M12 5v14"/></svg>';
+ const paths={netflix:'netflix.PNG','hbo max':'hbo-max.PNG','vix':'vix.PNG','disney':'disney.PNG','prime':'prime-video.PNG'};
+ const logo=name=>{
+  const entry=Object.entries(paths).find(([k])=>name.toLowerCase().includes(k));
+  return entry?'<img class="gx3-service-logo" alt="" src="./logos/'+entry[1]+'">':'<span class="gx3-service-logo gx3-generic">'+icon('spark')+'</span>';
+ };
+ const official='./ayuda.html';
+ let ctx,mounted=false,lastModal=null,proofScope='',returnTo='',refreshing=false,paused=document.documentElement.dataset.gx3Paused==='true';
+ const openBlocks=new Set();
+ const renderedBlocks=new Map();
+ let readState='loading',lastVerified=0;
+ const readReady=()=>readState==='ready'&&navigator.onLine!==false;
+ const api=window.GOXION_INDEX3={paymentModel:null,mount,redraw,reported,beginRead,failRead,readReady};
+
+ function renderModel(){
+  if(!ctx)return null;
+  const {estado:e,cliente}=ctx;
+  const store=window.GOXION_B2_PREVIEW;
+  const b2=e?.fuente_saldo==='obligaciones_b2'||store?.blocked||Boolean(store?.quote);
+  const q=store?.quote;
+  const suspended=e?.estado==='suspendido'||cliente.estado==='suspendido';
+  const blocked=['failed','offline'].includes(readState)||ctx.blocked||!e?.ok||e.publicable!==true||(b2&&(!q?.ok||q.cobrable!==true||store?.blocked||!api.paymentModel));
+  const pendingReview=e?.pago_en_revision===true||q?.comprobante_en_revision===true||cliente.pago_en_revision===true;
+  const rejected=!pendingReview&&cliente.pago_revision_estado==='rechazado';
+  let choice=!blocked&&b2?api.paymentModel.choice():null;
+  const gr=!blocked&&b2?api.paymentModel.groups():[];
+  const actionable=gr.filter(g=>g.centavos>0&&/^\d{4}-\d{2}-\d{2}$/.test(g.fecha));
+  if(choice?.centavos>0&&!choice.todo&&!/^\d{4}-\d{2}-\d{2}$/.test(choice.fecha))choice=null;
+  const cents=blocked?null:b2?(choice?.centavos??null):Number(e.total_pendiente_centavos);
+  const periodSettled=b2?gr.length>0&&gr.every(g=>Number.isSafeInteger(g.centavos)&&g.centavos===0):Number.isSafeInteger(e.total_pendiente_centavos)&&e.total_pendiente_centavos===0;
+  const settled=!blocked&&!suspended&&!pendingReview&&periodSettled;
+  const empty=!cliente.servicios?.length;
+  const when=choice?.fecha||(!b2?e?.prorroga?.acuerdo?.activo&&e.prorroga.acuerdo.fecha_pactada?e.prorroga.acuerdo.fecha_pactada:e?.fecha_corte||e?.fecha_vencimiento||e?.vence||null:null);
+  const isPartial=e?.pago_incompleto===true||Boolean(choice?.cargos.some(x=>x.abono_pagado_centavos>0));
+  const late=Boolean(choice?.cargos.some(x=>x.mora_centavos>0))||Boolean(when&&when<window.GX3_LIVE.today())||(!b2&&e?.estado==='vencido'&&!e?.prorroga?.acuerdo?.activo);
+  const extended=Boolean(choice?.cargos.some(x=>x.prorroga_estado==='aprobada'&&x.fecha_pactada&&x.mora_centavos<=0)||(!b2&&e?.prorroga?.acuerdo?.activo&&when>=window.GX3_LIVE.today()));
+  const allowed=!blocked&&!settled&&!suspended&&!pendingReview&&!empty&&Number.isSafeInteger(cents)&&cents>0&&
+   (b2?Boolean(choice&&(when||choice.todo)):(e.codigo==='GLOBAL_VERIFICADO'&&e.fuente_saldo==='global_legacy'&&store?.mode==='global_legacy'&&e.esta_pagado_periodo!==true));
+  const nextDate=b2?api.paymentModel?.nextPayment()?.fecha:null;
+  const isOther=Boolean(b2&&choice&&!choice.todo&&when&&nextDate&&when!==nextDate);
+  const label=blocked?'Saldo sin verificar':pendingReview?'Comprobante en revisión':suspended?'Cuenta suspendida':empty?'Sin servicios':settled?'Al corriente':choice?.todo?'Total del periodo':rejected?'Comprobante rechazado':late?'Pago vencido':isPartial?'Saldo pendiente':extended?'Prórroga activa':isOther?'Pago seleccionado':'Próximo pago';
+  const tone=blocked||pendingReview?'wait':suspended?'danger':empty?'neutral':settled?'good':late||rejected?'danger':extended?'extension':'neutral';
+  const dateLine=blocked?'No realices un pago hasta verificar el importe.':pendingReview?'':suspended?'Consulta con Soporte antes de pagar.':empty||settled?'':
+    choice?.todo?actionable.length+' vencimientos':when?(late?'Venció el ':extended?'Fecha acordada: ':'Vence el ')+date(when):'Fecha por confirmar';
+  const included=(allowed&&choice?.cargos?.length?choice.cargos.map(row=>({name:row.servicio,extra:row.ordinal>1?'Perfil '+row.ordinal:'',amount:row.total_centavos})):(cliente.servicios||[]).map(s=>({name:s.nombre,extra:'',amount:allowed&&!b2&&Number.isFinite(s.monto)?Math.round(s.monto*100):null,base:!b2&&Array.isArray(e?.desglose)&&e.desglose.some(r=>r.tipo!=='subtotal'&&r.tipo!=='total')})));
+  const proofPhase=pendingReview?'review':rejected||isPartial&&cliente.pago_revision_estado==='incompleto'?'correction':settled&&cliente.pago_revision_estado==='aprobado'?'approved':null;
+  return {b2,q,gr,choice,when,pendingReview,blocked,rejected,suspended,settled,empty,allowed,label,tone,dateLine,included,cents,actionable,
+   proofPhase,isPartial,readReady:readReady(),scope:[cents,choice?.todo,when,...(choice?.cargos||[]).map(x=>x.cargo_id)].join('|')};
+ }
+ function service(s,showPrice=true){
+  return '<li>'+logo(s.name)+'<div><strong>'+esc(s.name)+'</strong>'+(s.extra?'<small>'+esc(s.extra)+'</small>':'')+'</div>'+
+   (showPrice&&Number.isSafeInteger(s.amount)?'<span class="gx3-service-price">'+esc(money(s.amount))+(s.base?'<small>Precio base</small>':'')+'</span>':'')+'</li>';
+ }
+ function lineItems(items,amount){
+  return '<ul class="gx3-service-list">'+items.map(s=>service(s,items.length>1||s.base||s.amount!==amount)).join('')+'</ul>';
+ }
+ const asService=r=>({name:r.servicio,extra:[r.ordinal>1?'Perfil '+r.ordinal:'',r.pagado?'Pagado':''].filter(Boolean).join(' · '),amount:r.pagado?null:r.total_centavos});
+ function adjustments(cargos){
+  return cargos.some(r=>['descuento_centavos','descuento_comercial_centavos','mora_centavos','abono_pagado_centavos'].some(k=>Number(r[k])!==0&&Number.isFinite(Number(r[k])))||
+   (Number.isSafeInteger(r.base_centavos)&&r.base_centavos!==r.total_centavos));
+ }
+
+ function contextDetails(m){
+  if(m.blocked||m.empty)return '';
+  let parts='';
+  if(m.b2&&m.choice?.cargos?.length&&api.paymentModel){
+   if(!adjustments(m.choice.cargos))return '';
+   parts=api.paymentModel.breakdownHTML({cargos:m.choice.cargos,centavos:m.choice.centavos});
+   parts=parts.replace('Total del grupo','Total seleccionado');
+  }else if(Array.isArray(ctx.estado.desglose)){
+   const original=ctx.estado.desglose;
+   if(original.every(r=>r.tipo==='subtotal'||r.tipo==='total'))return '';
+   parts='<dl class="gx3-money-list">'+original.map(row=>'<div><dt>'+esc(row.concepto)+'</dt><dd>'+esc(money(Math.round(Number(row.monto)*100)))+'</dd></div>').join('')+'</dl>';
+  }
+  if(!parts)return '';
+  return '<details id="gx3-breakdown" class="gx3-details"'+(openBlocks.has('gx3-breakdown')?' open':'')+'><summary>'+'Desglose'+more+'</summary>'+parts+'</details>';
+ }
+ // One obligation renders once: current scope in the hero/card; other
+ // dates in the same surface, and groups in place when the whole cycle is chosen.
+ function dateRow(g,m,selectable=false){
+  const key='gx3-date-'+(g.fecha||'sin-fecha').replace(/[^a-zA-Z0-9-]/g,'');
+  const state=api.paymentModel.groupState(g);
+  const tone=state==='Pagado'?'good':state==='Vencido'?'danger':state.startsWith('Prórroga')?'extension':'neutral';
+  const names=[...new Set(g.cargos.map(r=>r.servicio))];
+  const mark=names.length===1?logo(names[0]):'<span class="gx3-logo-stack">'+names.slice(0,3).map(logo).join('')+'</span>';
+  // In the summary a single service has its name/amount already; reveal
+  // individual rows only for a group or for meaningful additional details.
+  const summaryText=names.length===1?(names[0]+(g.cargos.length>1?' · '+g.cargos.length+' accesos':'')):g.cargos.length+' servicios';
+  const canChoose=selectable&&g.centavos>0&&/^\d{4}-\d{2}-\d{2}$/.test(g.fecha);
+  const hasItems=g.cargos.length>1;
+  const hasBreakdown=adjustments(g.cargos)&&g.centavos>0;
+  const detail=(hasItems?lineItems(g.cargos.map(asService),g.centavos):'')+
+   (hasBreakdown?api.paymentModel.breakdownHTML(g):'')+
+   (canChoose?'<button class="gx3-select-pay" type="button" data-gx3-select="'+esc(g.fecha)+'">Elegir este pago</button>':'');
+  const summary=mark+'<span class="gx3-date-copy"><strong>'+esc(summaryText)+'</strong><small>'+esc(date(g.fecha,true))+(tone==='danger'?' · <span class="gx3-date-state">Vencido</span>':tone==='extension'?' · <span class="gx3-date-state">Prórroga</span>':'')+'</small></span>'+
+   '<b class="gx3-date-amount">'+(tone==='good'?'Pagado':esc(money(g.centavos)))+'</b>';
+  // A single plain charge is a selection, not a disclosure. All of the
+  // row is the tappable control; the amount and date stay visible.
+  if(canChoose&&!hasItems&&!hasBreakdown){
+   return '<button type="button" class="gx3-date-choice" data-date-tone="'+tone+'" data-gx3-select="'+esc(g.fecha)+'" aria-label="Elegir '+esc(summaryText)+', '+esc(date(g.fecha))+', '+esc(money(g.centavos))+'">'+
+    mark+'<span class="gx3-date-copy"><strong>'+esc(summaryText)+'</strong><small>'+esc(date(g.fecha,true))+(tone==='danger'?' · Vencido':tone==='extension'?' · Prórroga':'')+'</small></span>'+
+    '<span class="gx3-choice-end"><b class="gx3-date-amount">'+esc(money(g.centavos))+'</b><span>Elegir</span></span></button>';
+  }
+  if(!detail)return '<div class="gx3-date-static" data-date-tone="'+tone+'">'+summary+'</div>';
+  return '<details id="'+key+'" class="gx3-date" data-date-tone="'+tone+'"'+(openBlocks.has(key)?' open':'')+'>'+
+   '<summary>'+summary+more+'</summary><div class="gx3-date-detail">'+detail+'</div></details>';
+ }
+ function otherDates(m){
+  if(!m.b2||m.gr.length<2||m.blocked||m.choice?.todo||!m.allowed)return '';
+  const groups=m.gr.filter(g=>g.fecha!==m.when);
+  if(!groups.length)return '';
+  return '<section class="gx3-other-dates" aria-label="Otros vencimientos"><h2>'+(groups.length===1?'Otro vencimiento':'Otros vencimientos')+'</h2>'+
+   '<div class="gx3-dates">'+groups.map(g=>dateRow(g,m,true)).join('')+'</div></section>';
+ }
+ function allGroups(m){
+  // A total-payment scope contains all pending charges. Paid groups stay
+  // out of that scope, and the backend-owned cents remain unchanged.
+  if(m.choice?.todo&&m.allowed){
+   const selectedIds=new Set(m.choice.cargos.map(r=>r.cargo_id));
+   return m.gr.map(g=>{
+    const pending=g.cargos.filter(r=>selectedIds.has(r.cargo_id));
+    if(!pending.length)return '';
+    return '<div class="gx3-all-group"><h2>'+esc(date(g.fecha,true))+'</h2>'+lineItems(pending.map(asService),m.cents)+'</div>';
+   }).join('');
+  }
+  return '';
+ }
+ function finance(m,extension=""){
+  if(m.blocked||!m.included.length)return '';
+  const multi=m.b2&&m.gr.length>1;
+  const current=m.choice?.todo&&m.allowed?allGroups(m):
+   (multi&&!m.allowed?'<div class="gx3-dates">'+m.gr.map(g=>dateRow(g,m,false)).join('')+'</div>':lineItems(m.allowed&&m.b2?m.included.concat((m.gr.find(g=>g.fecha===m.when)?.cargos||[]).filter(r=>r.pagado).map(asService)):m.included,m.cents));
+  const total=m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false&&m.actionable.length>1?
+   '<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="'+(m.choice?.todo?'':'todo')+'">'+
+   (m.choice?.todo?'Volver al próximo pago':'Seleccionar todo · '+esc(money(m.actionable.reduce((n,g)=>n+g.centavos,0))))+'</button>':'';
+  const actions=m.allowed?'<div class="gx3-payment-cluster"><button class="gx3-pay" type="button" id="gx3-proof">'+icon('receipt')+'Ya realicé mi pago</button><button class="gx3-proof" type="button" id="gx3-pay">'+icon('bank')+'Datos para pagar</button></div>':'';
+  return '<section class="gx3-financial gx3-services" aria-label="Estado de cuenta"><div id="gx3-current" class="gx3-current">'+current+(multi&&!m.allowed?'':contextDetails(m))+actions+extension+'</div>'+
+   otherDates(m)+total+'</section>';
+ }
+ function tracker(m){
+  if(!m.proofPhase||m.blocked)return '';
+  const phase=m.proofPhase;
+  const correction=phase==='correction';
+  const review=phase==='review';
+  const trackerTone=phase==='approved'?'good':m.rejected?'danger':'wait';
+  const steps=review?['Recibido','En validación','Acreditado']:correction?['Recibido','Revisado',m.isPartial?'Abono':'Por corregir']:['Recibido','Validado','Acreditado'];
+  const states=review?['done','current','pending']:correction?['done','done','current']:['done','done','done'];
+  const phaseCopy=review?'No necesitas reenviar tu comprobante.':correction?(String(ctx.cliente.pago_revision_mensaje||'').trim()||(m.isPartial?'El abono ya se ha aplicado al saldo pendiente.':'Revisa la observación antes de enviar otro comprobante.')):'El pago ya fue aplicado.';
+  return '<section class="gx3-tracker gx3-step-tracker" data-tracker-tone="'+trackerTone+'" aria-label="Seguimiento del comprobante">'+
+   '<ol class="gx3-steps" aria-label="Etapas del comprobante">'+steps.map((label,i)=>'<li data-step="'+states[i]+'"'+(states[i]==='current'?' aria-current="step"':'')+'><span class="gx3-step-symbol">'+(states[i]==='done'?icon('check'):states[i]==='current'?icon(review?'clock':'info'):'<i></i>')+'</span><span>'+esc(label)+'</span></li>').join('')+'</ol>'+
+   '<p class="gx3-step-note">'+esc(phaseCopy)+'</p></section>';
+ }
+ function other(m,hasPeriod){
+  return '<details id="gx3-other" class="gx3-details gx3-other gx3-tool-detail"'+(openBlocks.has('gx3-other')?' open':'')+'><summary id="gx3-account-summary"><span>'+icon('info')+'Datos de tu cuenta</span>'+more+'</summary><div>'+
+   (ctx.cliente.folio?'<p>Folio <strong>'+esc(ctx.cliente.folio)+'</strong></p>':'')+(hasPeriod?'':'<p>Periodo <strong>'+esc(ctx.periodoStr||'Por confirmar')+'</strong></p>')+
+   '<a href="'+official+'">Ir a Mi Espacio</a></div></details>';
+ }
+ function accountUtilities(m,hasPeriod){
+  return '<section class="gx3-tool-card gx3-account-card" aria-label="Cuenta y soporte">'+
+   other(m,hasPeriod)+'<a class="gx3-tool-row gx3-support" id="gx3-support" href="'+official+'#soporte">'+icon('headset')+'<span>Soporte</span></a></section>';
+ }
+ function motionControl(){
+  return icon(paused?'play':'pause')+'<span>'+(paused?'Reanudar fondo':'Pausar fondo')+'</span>';
+ }
+ function accountFooter(m){
+  return '<footer class="gx3-footer" data-blocked="'+m.blocked+'">'+
+   (!m.blocked?'<div class="gx3-freshness"><span role="status">'+esc(readState==='refreshing'?'Actualizando…':lastVerified?'Actualizado · '+verifiedTime():'Consulta pendiente')+'</span><button id="gx3-update" type="button"'+(refreshing?' disabled aria-busy="true"':'')+' aria-label="Actualizar estado de cuenta" title="Actualizar estado de cuenta">'+icon('refresh-cw')+'</button></div>':'')+
+   '<button id="gx3-motion" type="button" aria-pressed="'+paused+'">'+motionControl()+'</button></footer>';
+ }
+ function draw(m){
+  if(!m)return;
+  let screen=$('#gx3-screen');
+  if(!screen){
+   screen=document.createElement('div');screen.id='gx3-screen';screen.tabIndex=-1;screen.dataset.tone=m.tone;
+   $('#app').append(screen);
+  }
+  if(screen.dataset.tone!==m.tone)screen.dataset.tone=m.tone;
+  screen.dataset.readState=readState;
+  const active=document.activeElement;
+  const focused=active?.id;
+  const selectedFocus=document.activeElement?.dataset?.gx3Select;
+  const extras=window.GX3_ACCOUNT_TOOLS?.render(m,ctx)||{};
+  const compactLabel=m.choice?.todo?'Periodo':m.when?((m.label==='Pago vencido'?'Vencido · ':m.label==='Prórroga activa'?'Prórroga · ':m.rejected?'Rechazado · ':'Vence · ')+date(m.when,true)):'Fecha por confirmar';
+  const owner=String(ctx.cliente.nombre||'Tu cuenta').split(' · ')[0];
+  // Long titles and long names retain their own row instead of competing
+  // with the close control. The semantic heading exists exactly once.
+  const inlineLabel=m.allowed&&owner.length<=14&&m.label.length<=20;
+  const positive=m.settled&&!m.empty&&!m.rejected&&m.readReady;
+  const heroLabel=positive?'Nada por aquí, nada por allá.':m.settled&&!m.readReady?'Verificando saldo':m.label;
+  const capsule=positive?'$0.00 pendientes':m.allowed&&m.when&&!m.choice?.todo?(m.label==='Prórroga activa'?'Acordado · ':m.label==='Pago vencido'?'Venció · ':'Vence · ')+date(m.when):m.dateLine;
+  const blocks=[
+   ['header','<header class="gx3-top gx3-header" data-inline-label="'+inlineLabel+'"><div class="gx3-head-cover" aria-hidden="true"></div><div class="gx3-header-copy"><div class="gx3-owner"><strong>'+esc(owner)+'</strong></div><div class="gx3-morph-host" aria-hidden="true"></div>'+(m.allowed?'<span class="gx3-compact-label" aria-hidden="true">'+esc(compactLabel)+'</span>':'')+'</div>'+(inlineLabel?'<h1 id="gx3-pay-title" class="gx3-pay-label">'+esc(m.label)+'</h1>':'')+'<a class="gx3-space gx3-standard-close" id="gx3-exit" href="'+official+'" aria-label="Volver a Mi Espacio">'+icon('close')+'</a></header>'],
+   ['stage','<div class="gx3-stage" data-positive="'+positive+'" data-has-price="'+m.allowed+'" data-inline-label="'+inlineLabel+'"><section class="gx3-hero" aria-labelledby="gx3-pay-title" id="gx3-hero" tabindex="-1"><div class="gx3-hero-copy" aria-live="polite">'+
+    (inlineLabel?'':'<h1 id="gx3-pay-title" class="'+(m.allowed?'':'gx3-title-large gx3-anchor-value')+'">'+(positive?'<span class="gx3-positive-phrase">Nada por aquí,<br>nada por allá.</span>':esc(heroLabel))+'</h1>')+
+    (m.allowed?'<div class="gx3-amount gx3-anchor-value" data-wide="'+(money(m.cents).length>9)+'"><strong>'+esc(money(m.cents))+'</strong><small>MXN</small></div>':'')+
+    (capsule?'<p class="gx3-due">'+(m.blocked?'':icon(positive?'sparkles':m.pendingReview?'receipt':m.suspended?'shield-alert':'calendar'))+esc(capsule)+'</p>':'')+'</div></section></div>'],
+   ['tracker',tracker(m)],
+   ['finance',finance(m,extras.extension)],
+   ['retry',m.blocked?'<div class="gx3-actions"><button class="gx3-pay" id="gx3-retry" type="button"'+(refreshing?' disabled':'')+'>'+(refreshing?'Consultando…':'Reintentar consulta')+'</button>'+(connectionWarning()?'<p class="gx3-connection-warning" role="status">'+esc(connectionWarning())+'</p>':'')+'</div>':''],
+   ['period',extras.summary||''],['tools',extras.tools||''],['other',accountUtilities(m,Boolean(extras.summary))],
+   ['footer',accountFooter(m)]];
+  // Reconcile stable sections; preserve open details, focus and compositor layers.
+  for(const d of screen.querySelectorAll('details[id]')){
+   if(d.open&&d.dataset.gx3Closing!=='true')openBlocks.add(d.id);else openBlocks.delete(d.id);
+  }
+  let preceding=null;
+  for(const [key,html] of blocks){
+   const old=renderedBlocks.get(key);
+   if(!html){old?.node.remove();renderedBlocks.delete(key);continue;}
+   const canonical=html.replace(/(<details\b[^>]*?)\sopen(?=[ >])/g,'$1');
+   let node=old?.node;
+   if(!node?.isConnected||old.html!==canonical){
+    const t=document.createElement('template');t.innerHTML=html;const next=t.content.firstElementChild;
+    if(!next)continue;
+    for(const d of next.querySelectorAll('details[id]'))d.open=openBlocks.has(d.id);
+    if(next.matches('details[id]'))next.open=openBlocks.has(next.id);
+    if(node?.isConnected)node.replaceWith(next);
+    node=next;renderedBlocks.set(key,{html:canonical,node});
+   }
+   const expected=preceding?preceding.nextElementSibling:screen.firstElementChild;
+   if(node!==expected)screen.insertBefore(node,expected);
+   preceding=node;
+  }
+  document.documentElement.classList.add('gx3-shell-ready');
+  if(!active?.isConnected&&focused&&focused!=='gx3-hero')($('#'+CSS.escape(focused),screen)||(focused==='gx3-retry'?$('#gx3-update',screen):null))?.focus({preventScroll:true});
+  if(!active?.isConnected&&selectedFocus!==undefined){
+   const target=screen.querySelector('[data-gx3-select="'+CSS.escape(selectedFocus)+'"]');
+   (target?.disabled?target.closest('details')?.querySelector('summary'):target)?.focus({preventScroll:true});
+  }
+  for(const control of screen.querySelectorAll('#gx3-proof,#gx3-pay,[data-gx3-select],#gx3-calendar-download')){
+   control.disabled=!readReady();
+  }
+  window.GX3_ACCOUNT_TOOLS?.readStateChanged();
+  window.GX3_MOTION?.bind(screen);
+  window.GX3_PULSO?.bind(screen);
+ }
+ function verifiedTime(){
+  if(!lastVerified)return '';
+  return new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).format(new Date(lastVerified));
+ }
+ function connectionWarning(){
+  if(refreshing)return 'Consultando el saldo…';
+  if(readState==='offline')return 'Sin conexión.'+(lastVerified?' Última consulta: '+verifiedTime():'');
+  if(readState==='failed')return 'No pudimos actualizar.'+(lastVerified?' Última consulta: '+verifiedTime():'');
+  return '';
+ }
+ function beginRead(){
+  refreshing=true;
+  if(mounted){if(!['failed','offline','unverified'].includes(readState))readState='refreshing';redraw()}
+ }
+ function failRead(kind='failed'){
+  refreshing=false;
+  readState=kind;
+  if(!ctx)ctx={cliente:{nombre:'Tu cuenta',folio:'',servicios:[]},periodoStr:'',estado:null,blocked:true};
+  mounted=true;redraw();
+  if(lastModal==='bank')window.cerrarDatosPago?.(null,true);
+  if(lastModal==='proof'){
+   const out=$('#gx3-proof-connection');if(out){out.hidden=false;out.textContent='No podemos verificar el saldo. Conserva la imagen y vuelve a consultar antes de enviarla.'}
+  }
+  return false;
+ }
+ function mount(input){
+  ctx=input;mounted=true;refreshing=false;
+  if(navigator.onLine===false)return failRead('offline');
+  readState='ready';
+  const m=renderModel();
+  if(m?.blocked)readState='unverified';
+  else lastVerified=Date.now();
+  redraw();
+  if(lastModal==='proof'){
+   const out=$('#gx3-proof-connection');
+   const validScope=readReady()&&m?.allowed&&m.scope===proofScope;
+   if(out){out.hidden=validScope;out.textContent=validScope?'':'El saldo no coincide o aún no está verificado. Cierra y vuelve a consultar.'}
+  }
+  return readReady();
+ }
+ function redraw(){
+  if(!mounted||!$('#app'))return;
+  const m=renderModel();if(!m)return;
+  draw(m);
+ }
+ function select(value){
+  const m=renderModel();
+  if(!readReady()||!m?.allowed||!api.paymentModel?.select(value))return;
+  redraw();
+  // Selection is explicit and changes only the current scope, never submits.
+  const action=$('#gx3-proof');
+  action?.focus({preventScroll:true});
+  // Keep the selected scope visible without an accordion's old focus
+  // dragging the document underneath the morph.
+  if(window.scrollY>0)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+ function prepareSheet(m){
+  for(const x of document.querySelectorAll('[data-gx3-scope]'))x.textContent=m.choice?.todo?m.dateLine:(m.when?'Pago del '+date(m.when):'Periodo vigente');
+  $('#gx3-proof-amount').textContent=money(m.cents);
+ }
+ function openSheet(kind){
+  const m=renderModel();
+  if(!readReady()||!m?.allowed){window.mostrarToastPago?.('Consulta el saldo antes de continuar.',true);return;}
+  const wasModal=lastModal;
+  if(wasModal==='proof'&&kind==='bank'&&$('#file-input').files.length&&!window.confirm('Al volver a Transferencia se quitará la imagen seleccionada. ¿Continuar?'))return;
+  if(!wasModal)returnTo=document.activeElement?.id||'';
+  prepareSheet(m);
+  $('.gx3-proof-result')?.remove();
+  const warning=$('#gx3-proof-connection');if(warning){warning.hidden=true;warning.textContent=''}
+  const args=[ctx.clienteKey,ctx.periodoStr,(m.cents/100).toFixed(2),ctx.cliente.folio,ctx.cliente.nombre];
+  if(kind==='proof'){
+   window.cerrarDatosPago?.(null,true,false);
+   proofScope=m.scope;
+   window.abrirModalPago?.(...args);
+  } else {
+   if(wasModal==='proof')window.cerrarModalPago?.(null,true);
+   window.GX3_LIVE.setPayment(args);
+   window.abrirDatosPago?.();
+  }
+  lastModal=kind;
+  window.GX3_MOTION?.enterSheet(kind,Boolean(wasModal&&wasModal!==kind));
+  requestAnimationFrame(()=>{const el=kind==='proof'?$('.close-modal'):$('.gx-bank-close');el?.focus({preventScroll:true})});
+ }
+ function refresh(){
+  if(refreshing)return;
+  beginRead();
+  window.GX3_PULSO?.playIn($('#gx3-update'));
+  window.dispatchEvent(new CustomEvent('goxion:realtime',{detail:{scope:'account_state'}}));
+ }
+ window.addEventListener('offline',()=>failRead('offline'));
+ window.addEventListener('online',()=>{if(!readReady())refresh()});
+ function reported(){
+  const modal=$('#payment-modal');
+  $('.gx3-proof-result')?.remove();
+  const msg=document.createElement('p');
+  msg.className='gx3-proof-result';msg.setAttribute('role','status');
+  msg.textContent='Comprobante recibido. En espera de validación.';
+  $('#btn-enviar-comprobante').insertAdjacentElement('afterend',msg);
+  if(modal?.getAttribute('aria-hidden')!=='false')window.mostrarToastPago?.(msg.textContent);
+  refresh();
+ }
+ document.addEventListener('click',e=>{
+  const support=e.target.closest('#gx3-support');if(support)window.GX3_PULSO?.playIn(support);
+  const el=e.target.closest('button');if(!el)return;
+  if(el.matches('[data-gx3-select]'))return select(el.dataset.gx3Select);
+  if(el.id==='gx3-pay'||el.id==='gx3-proof'){window.GX3_PULSO?.playIn(el);return openSheet(el.id==='gx3-pay'?'bank':'proof');}
+  if(el.dataset.gx3Sheet)return openSheet(el.dataset.gx3Sheet);
+  if(el.id==='gx3-retry'||el.id==='gx3-update')refresh();
+  if(el.id==='gx3-preview-zoom'){
+   const expanded=el.getAttribute('aria-expanded')==='true';
+   const image=$('#preview-img'), before=image?.getBoundingClientRect();
+   el.setAttribute('aria-expanded',String(!expanded));
+   el.setAttribute('aria-label',expanded?'Ampliar imagen del comprobante':'Reducir imagen del comprobante');
+   window.GX3_MOTION?.zoomImage(image,before);
+   $('svg path',el)?.setAttribute('d',expanded?'M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4':'M4 8h4V4m12 4h-4V4M8 20v-4H4m12 4v-4h4');
+  }
+  if(el.id==='gx3-motion'){
+   paused=!paused;document.documentElement.dataset.gx3Paused=String(paused);
+   try{sessionStorage.setItem('goxion.index3.paused',String(paused))}catch{}
+   el.setAttribute('aria-pressed',String(paused));el.innerHTML=motionControl();window.GX3_PULSO?.playIn(el);
+   const cached=renderedBlocks.get('footer');if(cached)cached.html=accountFooter({blocked:cached.node.dataset.blocked==='true'});
+  }
+ },false);
+ document.addEventListener('click',e=>{
+  if(!readReady()&&e.target.closest('#gx-bank-list button')){
+   e.preventDefault();e.stopImmediatePropagation();window.mostrarToastPago?.('Espera a verificar el saldo.',true);return;
+  }
+  if(!e.target.closest('#btn-enviar-comprobante'))return;
+  const m=renderModel();
+  if(!readReady()||!m?.allowed||m.scope!==proofScope){
+   e.preventDefault();e.stopImmediatePropagation();window.mostrarToastPago?.('El importe cambió. Cierra y revisa el estado de cuenta.',true);
+  }
+ },true);
+ document.addEventListener('toggle',e=>{
+  if(!e.target.matches?.('#gx3-screen details'))return;
+  if(e.target.open)openBlocks.add(e.target.id);else if(e.target.isConnected)openBlocks.delete(e.target.id);
+
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(!lastModal)return;
+  const modal=lastModal==='bank'?$('#bank-modal'):$('#payment-modal');
+  if(modal?.getAttribute('aria-hidden')!=='false')return;
+  if(e.key==='Escape'){e.preventDefault();if(lastModal==='bank')window.cerrarDatosPago?.(null,true);else window.cerrarModalPago?.(null,true);}
+  else if(e.key==='Tab'){
+   const a=[...modal.querySelectorAll('button,a[href],input,[tabindex="0"]')].filter(x=>!x.disabled&&!x.hidden&&x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden');
+   if(a.length&&e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus();}
+   else if(a.length&&!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus();}
+  }
+ });
+ let resumeLava=0;
+ const stackObserver=new MutationObserver(()=>{
+  clearTimeout(resumeLava);
+  if([$('#bank-modal'),$('#payment-modal')].some(n=>n?.getAttribute('aria-hidden')==='false')){
+   document.documentElement.dataset.gx3Sheet='true';
+  }else{
+   resumeLava=setTimeout(()=>{document.documentElement.dataset.gx3Sheet='false'},350);
+  }
+  const target=lastModal==='bank'?$('#bank-modal'):lastModal==='proof'?$('#payment-modal'):null;
+  if(!target)return;
+  const open=target.getAttribute('aria-hidden')==='false';
+  $('#app').inert=open;
+  if(!open){
+   lastModal=null;proofScope='';
+   if(returnTo)document.getElementById(returnTo)?.focus({preventScroll:true});
+  }
+ });
+ for(const modal of [$('#bank-modal'),$('#payment-modal')])stackObserver.observe(modal,{attributes:true,attributeFilter:['aria-hidden']});
+ try{paused=sessionStorage.getItem('goxion.index3.paused')==='true'}catch{}
+ document.documentElement.dataset.gx3Paused=String(paused);
+ document.documentElement.dataset.gx3Hidden=String(document.hidden);
+ document.addEventListener('visibilitychange',()=>{document.documentElement.dataset.gx3Hidden=String(document.hidden)});
+
+})();
