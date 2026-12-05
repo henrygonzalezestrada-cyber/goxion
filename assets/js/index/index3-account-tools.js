@@ -146,6 +146,7 @@
   return m.allowed&&(!m.b2||Boolean(id&&m.choice?.cargos?.some(c=>c.cargo_id===id)));
  }
  function toolsHTML(m,ctx,extension){
+  const documents=window.GX3_DOCUMENTS?.render(m,ctx)||'';
   if(m.blocked)return '';
   const ds=scopeDates(m);
   const calendar=ds.length?detail('gx3-calendar',pulso('calendar-plus','calendar')+'Calendario de pagos',
@@ -154,7 +155,7 @@
   const alerts=detail('gx3-alerts',icons.bell+'Avisos de pago',
    '<p class="gx3-tool-note">Vencimientos y pagos vencidos. Tus preferencias se gestionan desde Mi Espacio.</p><a class="gx3-alert-link" href="./ayuda.html">Gestionar avisos</a>');
   return '<section aria-label="Herramientas de pago" class="gx3-tool-card">'+historyHTML(m,ctx)+calendar+extension+alerts+
-   ''+'</section>';
+   documents+'</section>';
  }
  function blobDownload(data,type,name){
   const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');
@@ -229,5 +230,5 @@
  window.GX3_ACCOUNT_TOOLS={render(m,ctx){
   if(current?.ctx.cliente.id!==ctx.cliente.id){historyPeriod='';quote=null;}current={m,ctx};const extension=extensionHTML(m,ctx),nearPayment=extensionForCurrent(m,ctx);
   return {summary:summary(m,ctx),extension:nearPayment?extension:'',tools:toolsHTML(m,ctx,nearPayment?'':extension)}
- },readStateChanged(){extControls();if(current?.m.readReady!==false&&$('#gx3-extension')?.open&&$('#gx3-ext-quote')&&!quote&&!extBusy)updateQuote()}, exports:{totals,scopeDates,ical,extensionHTML,extensionForCurrent,historyHTML,adjustmentExplanation,globalExplanation}};
+ },readStateChanged(){window.GX3_DOCUMENTS?.hydrate();extControls();if(current?.m.readReady!==false&&$('#gx3-extension')?.open&&$('#gx3-ext-quote')&&!quote&&!extBusy)updateQuote()}, exports:{totals,scopeDates,ical,extensionHTML,extensionForCurrent,historyHTML,adjustmentExplanation,globalExplanation}};
 })();
