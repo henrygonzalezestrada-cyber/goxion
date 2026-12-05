@@ -78,8 +78,10 @@ function goxionLegacyAdapter(data) {
             historial_pagos: (data.pagos || []).map(p => ({
                 id: p.id,
                 fecha: p.periodo || p.fecha || "",
-                monto: Number(p.monto || 0),
-                estado: p.estado || "pagado",
+                periodo: p.periodo || "",
+                fecha_pago: p.fecha || "",
+                monto: p.monto!==null&&p.monto!==undefined&&p.monto!==""?Number(p.monto):null,
+                estado: typeof p.estado==="string"?p.estado:"",
                 notas: p.notas || ""
             })),
             gamificacion: data.gamificacion || null,
