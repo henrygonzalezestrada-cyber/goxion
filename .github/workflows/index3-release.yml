@@ -1,0 +1,35 @@
+name: GOXION Index 3 · release smoke
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'preview/integracion-b2/index.html'
+      - 'assets/js/index/**'
+      - 'assets/css/index3.css'
+      - 'scripts/index3-*.mjs'
+      - 'docs/edge/documentos-cuenta/**'
+      - 'supabase/migrations/*documentos_cuenta*.sql'
+      - 'panel-admin/documents-verifier.js'
+      - '.github/workflows/index3-release.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/index3-production-contract.mjs
+      - run: node scripts/index3-documents-contract.mjs
+      - run: node scripts/index-calendario-visual-preflight.mjs
+      - run: node scripts/index3-production-smoke.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}

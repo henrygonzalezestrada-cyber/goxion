@@ -28,20 +28,19 @@ async function check(browser,name){
     const close=head.querySelector("button"),style=getComputedStyle(close);
     return {control:close.className,scroll:scroll.scrollTop,shift:Math.abs(head.getBoundingClientRect().y-y),
       width:parseFloat(style.width),height:parseFloat(style.height),
-      gradient:style.backgroundImage,glyph:close.textContent.trim(),fontSize:parseFloat(style.fontSize),
+      gradient:style.backgroundImage,glyph:close.textContent.trim(),fontSize:parseFloat(style.fontSize),svgWidth:close.querySelector("svg")?.getBoundingClientRect().width,
       foreground:style.color,before:getComputedStyle(close,"::before").display,
       after:getComputedStyle(close,"::after").display,accessible:close.getAttribute("aria-label")};
    });
   });
   for(const b of bank){
    assert.ok(b.scroll>0&&b.shift<1,name+" · index header does not stay pinned");
-   assert.equal(Math.round(b.width),34);assert.equal(Math.round(b.height),34);
-   // Index conserva su override intencional: glifo oscuro de 17 px
-   // sobre degradado cian, sin pseudo-barras. Ayuda sigue con su estándar.
-   assert.ok(b.gradient.includes("linear-gradient")&&b.gradient.includes("36, 240, 255")&&b.gradient.includes("97, 220, 255"),JSON.stringify(b));
-   assert.ok(b.foreground.includes("3, 16, 21"),JSON.stringify(b));
-   assert.equal(Math.round(b.fontSize),17);
-   assert.ok(/^[✕×✖]$/.test(b.glyph));assert.equal(b.before,"none",JSON.stringify(b));assert.equal(b.after,"none",JSON.stringify(b));
+   // R19 approved: Ayuda canonical disc 35, SVG 16, hit area 44, cian fixed.
+   assert.equal(Math.round(b.width),44);assert.equal(Math.round(b.height),44);
+   assert.ok(b.gradient.includes("radial-gradient")&&b.gradient.includes("121, 230, 252"),JSON.stringify(b));
+   assert.ok(b.foreground.includes("7, 28, 41"),JSON.stringify(b));
+   assert.equal(Math.round(b.fontSize),0);assert.equal(Math.round(b.svgWidth),16);
+   assert.equal(b.glyph,"");assert.equal(b.before,"none",JSON.stringify(b));assert.equal(b.after,"none",JSON.stringify(b));
    assert.ok(b.accessible);
   }
   await page.goto(base+"/ayuda.html",{waitUntil:"domcontentloaded",timeout:18000});
