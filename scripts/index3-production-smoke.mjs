@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import {spawn} from 'node:child_process';
 const browserType=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
-const browser=await browserType.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
+const browser=await browserType.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:browserType===chromium?['--no-sandbox']:[]});
 const origin=process.env.INDEX3_TEST_ORIGIN||'http://127.0.0.1:8876';
 const server=process.env.INDEX3_TEST_ORIGIN?null:spawn(process.execPath,['scripts/serve-preview.mjs'],{env:{...process.env,PORT:'8876'},stdio:'ignore'});
 for(let i=0;i<90;i++){try{if((await fetch(origin+'/index.html')).ok)break}catch{}await new Promise(r=>setTimeout(r,120));}
 const id='10000000-0000-4000-8000-000000000001', uuid=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const date=new Date();const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 const future=n=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
-const period=day.slice(0,7)+'-01';
+const periodo=day.slice(0,7)+'-01';
 async function run(mode){
  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
@@ -28,9 +28,9 @@ async function run(mode){
   const path=url.pathname.split('/').at(-1);let body={};try{body=req.postDataJSON()||{}}catch{}
   const json=(value,status=200)=>route.fulfill({status,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST, OPTIONS'},contentType:'application/json',body:JSON.stringify(value)});
   if(req.method()==='OPTIONS')return json({},204);
-  if(path==='mi-espacio'&&!body.modo)return json({ok:true,cliente:client,servicios:[{id:uuid(4),nombre:'Netflix Premium',monto:129},...(b2?[{id:uuid(5),nombre:'HBO Max',monto:79}]:[])],pagos:[{id:uuid(7),fecha:day,periodo:period,estado:'pagado',monto:129}]});
+  if(path==='mi-espacio'&&!body.modo)return json({ok:true,cliente:client,servicios:[{id:uuid(4),nombre:'Netflix Premium',monto:129},...(b2?[{id:uuid(5),nombre:'HBO Max',monto:79}]:[])],pagos:[{id:uuid(7),fecha:day,periodo:periodo,estado:'pagado',monto:129}]});
   if(path==='estado-financiero')return json({ok:true,estado_financiero:state});
-  if(path==='periodo-cobro')return json({ok:true,periodo_pendiente:period});
+  if(path==='periodo-cobro')return json({ok:true,periodo_pendiente:periodo});
   if(path==='trato-justo')return json({ok:true,compensaciones:[]});
   if(path==='estado-cuenta-beta')return json({ok:true,estado_cuenta:state});
   if(path==='estado-financiero-b2-beta'&&body.accion==='mi_estado')return json({ok:true,modo:'b2_multifecha',calendario_financiero:bad?{...quote,cliente_id:uuid(44)}:quote});
