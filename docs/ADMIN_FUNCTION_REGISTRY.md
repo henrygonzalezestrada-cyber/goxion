@@ -1,6 +1,6 @@
 # GOXION · Mapa canónico de funciones, propietarios y dependencias
 
-**5/dic/2026 · Documentos de cuenta (candidato Index 3.0):** Finanzas de Admin → Verificar documento. Único verificador `panel-admin/documents-verifier.js`, sesión oficial y Edge `documentos-cuenta`. No acredita ni modifica pagos; verifica los bytes exactos y firma de servidor. [Contrato, propietarios y privacidad](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md).
+**5/dic/2026 · Documentos de cuenta (Index 3.0 oficial publicado):** Finanzas de Admin → Verificar documento. Único verificador `panel-admin/documents-verifier.js`, sesión oficial y Edge `documentos-cuenta`. No acredita ni modifica pagos; verifica los bytes exactos y firma de servidor. [Contrato, propietarios y privacidad](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md).
 
 ## Actualización 26/11/2026 — piloto explícitamente autorizado (v5)
 

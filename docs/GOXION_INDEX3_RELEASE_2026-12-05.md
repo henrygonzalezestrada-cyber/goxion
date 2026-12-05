@@ -1,6 +1,6 @@
 # Index 3.0 · Candidato de promoción de R19 (5 dic 2026)
 
-Estado: **candidato, no producción**. Henry aprobó R19 visualmente en su iPhone y autorizó retirar mecanismos de prueba y promover. Respaldo remoto `backup/pre-index3-20261205` (main 4af7a85d514ff76ae04ffb00e486074b4c463844). Ayuda y motor de cobro se conservan; segunda opción agrega documentos oficiales y verificador en Finanzas de Admin. QA aislada, sin datos productivos modificados. El espejo privado sigue siendo la referencia histórica, no la fuente activa.
+Estado: **publicado y verificado en producción (5/dic/2026, 16:42 CDMX)**. Henry aprobó R19 visualmente en su iPhone y autorizó retirar mecanismos de prueba y promover. Respaldo remoto `backup/pre-index3-20261205` (main 4af7a85d514ff76ae04ffb00e486074b4c463844). Ayuda y motor de cobro se conservan; segunda opción agrega documentos oficiales y verificador en Finanzas de Admin. QA aislada; migraciones y Edge documental desplegadas sin modificar pagos de clientes. El espejo privado sigue siendo la referencia histórica, no la fuente activa.
 
 ## ADN y dueño de cada pieza
 - Index global `index.html`; B2 real `preview/integracion-b2/index.html?f3=1&cliente=...` (ruta histórica de cliente autenticado, no una demo). Ambos consumen la misma composición; no sirve el escenario demo en estas entradas. El gate de Ayuda sigue intacto.
@@ -17,3 +17,6 @@ Ver [contrato documental y evidencia QA](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md)
 ## Aceptación
 - Pruebas del contrato local: `node scripts/index3-production-contract.mjs` (HTML compartido, guardas, historial, ICS y desconocidos); sintaxis JS y preflight local. Browser smoke aislado `scripts/index3-production-smoke.mjs` (ninguna llamada real, escenarios global/B2, identidad no conciliada, invitado, revisión, liquidado, demo bloqueada). Ejecutar Chromium/WebKit en CI; en entorno local no existe binario instalado de Playwright. No declarar Safari físico de producción: Henry probó sólo R19 del espejo.
 - Antes de fusionar: CI integral, smoke Chromium/WebKit, validación de solo lectura autenticada sin operación financiera, completar Documentos, comprobar RPC y Auth, no inventar datos históricos. Verificar despliegue Pages y hashes de ambas entradas y assets. Si falla, revertir únicamente commit de esta promoción sin alterar pagos. No abrir otras iniciativas ni activar clientes B2.
+
+## Resultado final
+Ver la sección de publicación de [contrato documental](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md). Fusión #250 `06bb6da2d91e47f7fcc7ca0017166b0705f21599`; verificación HTTPS 47578383929 SUCCESS. No se declara CI integral verde por fallos preexistentes. No reabrir rediseño; sólo corregir una incidencia comprobada.

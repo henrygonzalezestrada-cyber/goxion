@@ -1,5 +1,5 @@
 # GOXION · Documentos oficiales del Index 3.0
-**5 diciembre 2026 — candidato R19, aceptación QA antes de producción.**
+**5 diciembre 2026 — Index 3.0 oficial publicado y verificado.**
 Henry eligió concluir documentos oficiales antes de lanzar. Se conserva la composición aprobada (un solo acordeón, dos selectores, preparación/descarga por archivo, cristal neutro, Pulso original). El motor de cobro y Ayuda no cambian. Archivo de clientes independiente de caja/costos/contabilidad de negocio que abre el 15/dic.
 
 ## Arquitectura y propietarios
@@ -28,3 +28,11 @@ Henry eligió concluir documentos oficiales antes de lanzar. Se conserva la comp
 
 ## Operación y rollback
 Instalar dos migraciones en orden; desplegar Edge antes del HTML oficial. Comprobar permisos, checksum de fuente y 401 sin sesión. Si falla Index, revertir sólo frontend, sin borrar documentos emitidos ni claves; ante fallo de captura futura, deshabilitar sólo trigger documental tras verificar estado. Respaldar archivo y claves de forma privada; nunca exponer clave HMAC. No limpiar documentos reales ni reescribir historia.
+
+## Publicación oficial verificada · 5/dic/2026, 16:42 CDMX
+- PR #250, merge `06bb6da2d91e47f7fcc7ca0017166b0705f21599`; respaldo previo `backup/pre-index3-20261205`.
+- QA y CI focal final [47577436403](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/47577436403): Chromium y WebKit PASS (7 estados Index + Admin con transporte simulado en cada navegador, 25 guardas y contrato PDF). Edge real aislada v2 y pruebas criptográficas/restricción de cuenta/cierre descritas en este documento.
+- Producción: migraciones documentos_cuenta_v1 y documentos_cuenta_cierres_v1 aplicadas; Edge documentos-cuenta v1 ACTIVE. Esquema privado, 1 clave de entorno, trigger activo; cero emisiones/cierres de prueba, ACL verificada. Lectura agregada: 21 cuentas, 20 con recibos, 56 recibos disponibles, 21 con periodos, cero espejos B2 duplicados; no se emitió ni acreditó nada real durante validación.
+- [Publicación HTTPS 47578383929](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/47578383929) SUCCESS: HTTP 401 de invitado en Edge oficial y SHA-256 exacto de ocho archivos oficiales (Index, B2, CSS, dos controladores, Admin, bundle y verificador). 
+- [Integral main 47578383896](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/47578383896): modal-headers PASS; mismos tres fallos preexistentes de Novedades y editor/Opiniones Admin, ya acreditados en baseline 47256185916. No se relajaron tests ni gates. Pendiente revisión de Henry con su propia sesión/Admin físico, no requiere prueba con pagos reales.
+- Las dos cuentas propias sintéticas y dos PDFs de QA permanecen únicamente en QA aislada; se suspendieron ambas cuentas y se retiró su hash de acceso tras la caída del entorno local durante limpieza. No hay datos de prueba en producción. La prueba de cierre se revirtió y no dejó captura. No usar estas cuentas para nuevas pruebas sin recrear fixtures.
