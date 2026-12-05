@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import {spawn} from 'node:child_process';
+import {renderDocument} from '../docs/edge/documentos-cuenta/pdf.mjs';
 const browserType=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
 const browser=await browserType.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:browserType===chromium?['--no-sandbox']:[]});
 const origin=process.env.INDEX3_TEST_ORIGIN||'http://127.0.0.1:8876';
@@ -12,7 +13,7 @@ const future=n=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().
 const periodo=day.slice(0,7)+'-01';
 async function run(mode){
  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
- const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[],writes=[],docs=[];page.on('pageerror',e=>errors.push(e.message));
  const b2=mode.startsWith('b2'),bad=mode==='b2bad',noauth=mode==='noauth',review=mode==='review',settled=mode==='settled',demo=mode==='demo';
  const amount=settled?0:b2?20800:12900;
  const client={id,clave:'qa-local',nombre:'Cliente Local',folio:'LOCAL',estado:settled?'pagado':'pendiente',pago_en_revision:review};
@@ -35,13 +36,24 @@ async function run(mode){
   if(path==='estado-cuenta-beta')return json({ok:true,estado_cuenta:state});
   if(path==='estado-financiero-b2-beta'&&body.accion==='mi_estado')return json({ok:true,modo:'b2_multifecha',calendario_financiero:bad?{...quote,cliente_id:uuid(44)}:quote});
   if(path==='estado-financiero-b2-beta'&&body.accion==='mi_prorroga')return json({ok:true,modo:b2?'b2_multifecha':'global',puede_solicitar:false,fecha_servidor:day});
+  if(path==='documentos-cuenta'){
+   docs.push(body.accion);
+   if(body.accion==='catalogo')return json({ok:true,cliente_id:id,recibos:[{ref:'pago:'+uuid(7),fecha:day,periodo,centavos:12900,concepto:'Pago registrado'}],periodos:[{periodo,actual:true}]});
+   if(body.accion==='emitir'){
+    const kind=body.datos.tipo,ref=body.datos.ref;
+    assert.ok((kind==='receipt'&&ref==='pago:'+uuid(7))||(kind==='statement'&&ref===periodo));
+    const movement={ref:'pago:'+uuid(7),fecha:day,periodo,centavos:12900,concepto:'Pago registrado'};
+    const pdf=renderDocument({id:uuid(98),emitido_en:day+'T15:00:00Z',sello:'f'.repeat(64),payload:{tipo:kind,periodo,cuenta:'Cuenta local',folio_cuenta:'CONTROL',movimiento:movement,movimientos:[movement],alcance:'historial_parcial'}});
+    return json({ok:true,cliente_id:id,id:uuid(98),pdf_base64:Buffer.from(pdf,'ascii').toString('base64')});
+   }
+  }
   writes.push(path); return json({ok:false,error:'Write denied by local test'},403);
  });
  await page.routeWebSocket('**/*',ws=>ws.close());
  await page.goto(origin+(b2?'/preview/integracion-b2/index.html?f3=1&cliente=qa-local':demo?'/preview/integracion-b2/index.html?demo=1&cliente=b2-demo':'/index.html?cliente=qa-local'),{waitUntil:'domcontentloaded'});
  await page.waitForSelector('#gx3-screen',{timeout:10000});
  const screen=page.locator('#gx3-screen');assert.equal(await page.locator('.gx3-qa,#gx3-use-sample').count(),0);
- if(noauth||bad||demo){assert.match(await screen.innerText(),/Saldo sin verificar/);assert.equal(await page.locator('#gx3-proof,#gx3-pay').count(),0);}
+ if(noauth||bad||demo){assert.match(await screen.innerText(),/Saldo sin verificar/);assert.equal(await page.locator('#gx3-proof,#gx3-pay,#gx3-documents').count(),0);}
  else if(review||settled){assert.match(await screen.innerText(),review?/Comprobante en revisión/:/Nada por aquí/);assert.equal(await page.locator('#gx3-pay,#gx3-proof').count(),0);}
  else {
   await page.locator('#gx3-proof').waitFor();assert.match(await screen.innerText(),/129\.00/);
@@ -55,7 +67,61 @@ async function run(mode){
   // The history is revealed by the approved WAAPI accordion transition.
   await page.waitForFunction(()=>document.querySelector('#gx3-history')?.innerText.includes('Acreditado'),null,{timeout:3000});
   assert.match(await page.locator('#gx3-history').innerText(),/Acreditado/);
+  assert.deepEqual(docs,[],'no eager request');
+  await page.locator('#gx3-documents summary').click();
+  await page.locator('#gx3-statement-period').waitFor();
+  assert.deepEqual(docs,['catalogo']);
+  await page.locator('#gx3-statement').click();
+  await page.getByRole('button',{name:'Descargar PDF',exact:true}).waitFor();
+  const statementDownload=page.waitForEvent('download');await page.locator('#gx3-statement').click();
+  assert.match((await statementDownload).suggestedFilename(),/GOXION-estado-de-cuenta.*\.pdf$/);
+  assert.equal(await page.locator('#gx3-receipt').isDisabled(),true);
+  await page.locator('#gx3-receipt-select').selectOption('pago:'+uuid(7));
+  await page.locator('#gx3-receipt').click();
+  await page.getByRole('button',{name:'Descargar recibo',exact:true}).waitFor();
+  const receiptDownload=page.waitForEvent('download');await page.locator('#gx3-receipt').click();
+  assert.match((await receiptDownload).suggestedFilename(),/GOXION-recibo.*\.pdf$/);
+  assert.deepEqual(docs,['catalogo','emitir','emitir']);
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log(mode+' PASS');await page.close();
 }
-try{for(const mode of ['global','b2','b2bad','noauth','review','settled','demo'])await run(mode)}finally{await browser.close();server?.kill()}
+async function runAdmin(){
+ const page=await browser.newPage({viewport:{width:1100,height:780},serviceWorkers:'block'});
+ const checks=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());if(url.origin===origin)return route.continue();
+  if(!url.pathname.startsWith('/functions/v1/'))return route.abort();
+  const path=url.pathname.split('/').at(-1);let body={};try{body=req.postDataJSON()||{}}catch{}
+  const json=(value,status=200)=>route.fulfill({status,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST, OPTIONS'},contentType:'application/json',body:JSON.stringify(value)});
+  if(req.method()==='OPTIONS')return json({},204);
+  if(path==='login-admin')return json({ok:true,token:'control-admin-only-not-real'});
+  if(path==='admin-datos')return json({ok:true,clientes:[],catalogo:[],notificaciones:[],pagos:[],estados_financieros:[]});
+  if(path==='documentos-cuenta'){
+   assert.equal(req.headers()['x-admin-token'],'control-admin-only-not-real');
+   assert.equal(body.accion,'verificar');
+   const bytes=Buffer.from(body.datos.pdf_base64,'base64');
+   checks.push(bytes.length);
+   return json({ok:true,valido:checks.length===1,id:uuid(98),tipo:'receipt',periodo,emitido_en:day+'T15:00:00Z',folio_cuenta:'CONTROL'});
+  }
+  return json({ok:true,reportes:[],periodos:[],solicitudes:[],clientes:[],bajas:[],resultado:{ok:true}});
+ });
+ await page.routeWebSocket('**/*',ws=>ws.close());
+ await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
+ await page.getByLabel('Usuario',{exact:true}).fill('operador-local');
+ await page.getByLabel('Contraseña',{exact:true}).fill('control');
+ await page.getByRole('button',{name:'Entrar al Admin'}).click();
+ await page.locator('#app-view:not([hidden])').waitFor();
+ await page.evaluate(()=>location.hash='gestion/finanzas');
+ await page.getByRole('button',{name:'Verificar documento',exact:true}).click();
+ const file=page.locator('#gx-fin-dialog input[type=file]');
+ const buffer=Buffer.from('%PDF-1.4\n'+'.'.repeat(150));
+ await file.setInputFiles({name:'control.pdf',mimeType:'application/pdf',buffer});
+ await page.getByRole('button',{name:'Verificar PDF',exact:true}).click();
+ await page.getByText(/Documento auténtico/).waitFor();
+ await file.setInputFiles({name:'modificado.pdf',mimeType:'application/pdf',buffer:Buffer.concat([buffer,Buffer.from('x')])});
+ await page.getByRole('button',{name:'Verificar PDF',exact:true}).click();
+ await page.getByText(/No se pudo autenticar este archivo/).waitFor();
+ assert.equal(checks.length,2);
+ console.log('admin documents UI PASS');await page.close();
+}
+try{for(const mode of ['global','b2','b2bad','noauth','review','settled','demo'])await run(mode);await runAdmin()}finally{await browser.close();server?.kill()}
