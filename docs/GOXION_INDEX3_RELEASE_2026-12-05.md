@@ -20,3 +20,8 @@ Ver [contrato documental y evidencia QA](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md)
 
 ## Resultado final
 Ver la sección de publicación de [contrato documental](GOXION_INDEX3_DOCUMENTOS_2026-12-05.md). Fusión #250 `06bb6da2d91e47f7fcc7ca0017166b0705f21599`; verificación HTTPS 47578383929 SUCCESS. No se declara CI integral verde por fallos preexistentes. No reabrir rediseño; sólo corregir una incidencia comprobada.
+
+## Incidencia visual · logos de plataformas (6 dic 2026)
+Henry detectó YouTube Premium y Crunchyroll Mega fan con el icono genérico en Index oficial. Causa: la tabla local de R19 sólo contenía cinco marcas del espejo, aunque el catálogo de Ayuda y Mi Espacio disponía de nueve archivos reales. `index3-ui.js` es el dueño compartido del resolvedor en global y B2: usa los PNG oficiales existentes de `logos/`, reconoce variantes de planes y alias de Mi Espacio y mantiene el mismo contenedor visual. Si un nombre es desconocido o falla la imagen, mantiene el icono genérico sin reintentos. Spotify es una referencia antigua del catálogo de Ayuda sin PNG en el repo; tampoco figura en el normalizador canónico de Mi Espacio; no se inventa una imagen ni se añade una plataforma.
+
+El contrato compara los logos con el catálogo de Ayuda; el smoke comprueba nombres reales, decodificación de imágenes en ambas rutas y respaldo para marca desconocida/error de carga. La publicación HTTPS verifica también los bytes del JS y los nueve PNG. Únicamente frontend y validación; no tocar Ayuda, Admin, bases de datos, diseño, montos, descuentos ni contratos financieros. Ambas entradas invalidan la caché del JS compartido.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const base='https://henrygonzalezestrada-cyber.github.io/goxion/';
-const files=['index.html','preview/integracion-b2/index.html','assets/css/index3.css','assets/js/index/index3-documents.js','assets/js/index/index3-account-tools.js','admin.html','panel-admin/app.js','panel-admin/documents-verifier.js'];
+const files=['index.html','preview/integracion-b2/index.html','assets/css/index3.css','assets/js/index/index3-ui.js','logos/netflix.PNG','logos/disney.PNG','logos/hbo-max.PNG','logos/prime-video.PNG','logos/youtube.PNG','logos/crunchyroll.PNG','logos/vix.PNG','logos/google-one.PNG','logos/microsoft.PNG','assets/js/index/index3-documents.js','assets/js/index/index3-account-tools.js','admin.html','panel-admin/app.js','panel-admin/documents-verifier.js'];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const expected=new Map(files.map(path=>[path,hash(readFileSync(path))]));
 const endpoint='https://hmpevcwodcgbkviarfic.supabase.co/functions/v1/documentos-cuenta';

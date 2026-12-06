@@ -11,25 +11,38 @@ const id='10000000-0000-4000-8000-000000000001', uuid=n=>'10000000-0000-4000-800
 const date=new Date();const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 const future=n=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const periodo=day.slice(0,7)+'-01';
+// Actual production names and assets used by Ayuda; neither mocks nor remote image hosts.
+const platformLogos=[
+ ['Netflix Premium','netflix.PNG'],['Disney+ Premium','disney.PNG'],
+ ['Max Platino','hbo-max.PNG'],['Amazon Prime Video','prime-video.PNG'],
+ ['YouTube Premium','youtube.PNG'],['Crunchyroll Mega fan','crunchyroll.PNG'],
+ ['ViX Premium','vix.PNG'],['Google One 2TB','google-one.PNG'],
+ ['Microsoft 365','microsoft.PNG'],['Servicio nuevo',null]
+];
 async function run(mode){
  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
  const errors=[],writes=[],docs=[];page.on('pageerror',e=>errors.push(e.message));
  const b2=mode.startsWith('b2'),bad=mode==='b2bad',noauth=mode==='noauth',review=mode==='review',settled=mode==='settled',demo=mode==='demo';
- const amount=settled?0:b2?20800:12900;
+ const logoMode=['logos','b2logos','logoerror'].includes(mode);
+ const amount=logoMode?platformLogos.length*12900:settled?0:b2?20800:12900;
  const client={id,clave:'qa-local',nombre:'Cliente Local',folio:'LOCAL',estado:settled?'pagado':'pendiente',pago_en_revision:review};
  const state={ok:true,codigo:b2?'B2_VERIFICADO':'GLOBAL_VERIFICADO',cliente_id:id,fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',version:'2.0'},fuente_saldo:b2?'obligaciones_b2':'global_legacy',publicable:true,cobrable:false,permitir_pago_global:false,periodo,fecha_corte:future(3),estado:settled?'pagado':'por_vencer',total_pendiente_centavos:amount,total_actual:amount/100,subtotal:amount/100,esta_pagado_periodo:settled,pago_en_revision:review,desglose:[]};
  const cargo=(n,vence,centavos,servicio)=>({cargo_id:uuid(n),acceso_id:uuid(n+20),ordinal:1,servicio,vence,total_centavos:centavos,base_centavos:centavos,principal_centavos:centavos,descuento_centavos:0,descuento_comercial_centavos:0,mora_centavos:0,pagado:false});
- const quote={ok:true,cliente_id:id,ciclo_id:uuid(90),periodo,cobrable:true,total_pendiente_centavos:20800,cargos:[cargo(2,future(3),12900,'Netflix Premium'),cargo(3,future(8),7900,'HBO Max')]};
+ const quote={ok:true,cliente_id:id,ciclo_id:uuid(90),periodo,cobrable:true,total_pendiente_centavos:logoMode?amount:20800,cargos:logoMode?platformLogos.map(([name],i)=>cargo(i+100,future(3),12900,name)):[cargo(2,future(3),12900,'Netflix Premium'),cargo(3,future(8),7900,'HBO Max')]};
  if(!noauth)await page.addInitScript(()=>localStorage.setItem('goxion_client_token','qa-local-only-never-real-session'));
  // No production HTTP or websocket may escape this test, including CDN.
  await page.route('**/*',async route=>{
-  const req=route.request(),url=new URL(req.url());if(url.origin===origin)return route.continue();
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin===origin){
+   if(mode==='logoerror'&&url.pathname.endsWith('/logos/youtube.PNG'))return route.abort();
+   return route.continue();
+  }
   if(url.hostname==='cdn.jsdelivr.net')return route.fulfill({contentType:'application/javascript',body:'/* realtime isolated locally */'});
   if(!url.pathname.startsWith('/functions/v1/'))return route.abort();
   const path=url.pathname.split('/').at(-1);let body={};try{body=req.postDataJSON()||{}}catch{}
   const json=(value,status=200)=>route.fulfill({status,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST, OPTIONS'},contentType:'application/json',body:JSON.stringify(value)});
   if(req.method()==='OPTIONS')return json({},204);
-  if(path==='mi-espacio'&&!body.modo)return json({ok:true,cliente:client,servicios:[{id:uuid(4),nombre:'Netflix Premium',monto:129},...(b2?[{id:uuid(5),nombre:'HBO Max',monto:79}]:[])],pagos:[{id:uuid(7),fecha:day,periodo:periodo,estado:'pagado',monto:129}]});
+  if(path==='mi-espacio'&&!body.modo)return json({ok:true,cliente:client,servicios:logoMode?platformLogos.map(([nombre],i)=>({id:uuid(i+200),nombre,monto:129})):[{id:uuid(4),nombre:'Netflix Premium',monto:129},...(b2?[{id:uuid(5),nombre:'HBO Max',monto:79}]:[])],pagos:[{id:uuid(7),fecha:day,periodo:periodo,estado:'pagado',monto:129}]});
   if(path==='estado-financiero')return json({ok:true,estado_financiero:state});
   if(path==='periodo-cobro')return json({ok:true,periodo_pendiente:periodo});
   if(path==='trato-justo')return json({ok:true,compensaciones:[]});
@@ -53,7 +66,23 @@ async function run(mode){
  await page.goto(origin+(b2?'/preview/integracion-b2/index.html?f3=1&cliente=qa-local':demo?'/preview/integracion-b2/index.html?demo=1&cliente=b2-demo':'/index.html?cliente=qa-local'),{waitUntil:'domcontentloaded'});
  await page.waitForSelector('#gx3-screen',{timeout:10000});
  const screen=page.locator('#gx3-screen');assert.equal(await page.locator('.gx3-qa,#gx3-use-sample').count(),0);
- if(noauth||bad||demo){assert.match(await screen.innerText(),/Saldo sin verificar/);assert.equal(await page.locator('#gx3-proof,#gx3-pay,#gx3-documents').count(),0);}
+ if(logoMode){
+  await page.locator('#gx3-proof').waitFor();
+  for(const [name,file] of platformLogos){
+   const row=screen.locator('.gx3-service-list li').filter({has:page.getByText(name,{exact:true})}).first();
+   await row.waitFor();
+   if(!file||(mode==='logoerror'&&file==='youtube.PNG')){
+    await row.locator('.gx3-generic').waitFor();
+    assert.equal(await row.locator('img.gx3-service-logo').count(),0,name);
+   }else{
+    const img=row.locator('img.gx3-service-logo');
+    await img.waitFor();
+    assert.equal(await img.getAttribute('src'),'./logos/'+file,name);
+    const decoded=await img.evaluate(async el=>{await el.decode();return el.naturalWidth>0&&el.naturalHeight>0});
+    assert.equal(decoded,true,name+' image must decode');
+   }
+  }
+ }else if(noauth||bad||demo){assert.match(await screen.innerText(),/Saldo sin verificar/);assert.equal(await page.locator('#gx3-proof,#gx3-pay,#gx3-documents').count(),0);}
  else if(review||settled){assert.match(await screen.innerText(),review?/Comprobante en revisión/:/Nada por aquí/);assert.equal(await page.locator('#gx3-pay,#gx3-proof').count(),0);}
  else {
   await page.locator('#gx3-proof').waitFor();assert.match(await screen.innerText(),/129\.00/);
@@ -124,4 +153,4 @@ async function runAdmin(){
  assert.equal(checks.length,2);
  console.log('admin documents UI PASS');await page.close();
 }
-try{for(const mode of ['global','b2','b2bad','noauth','review','settled','demo'])await run(mode);await runAdmin()}finally{await browser.close();server?.kill()}
+try{for(const mode of ['global','b2','b2bad','noauth','review','settled','demo','logos','b2logos','logoerror'])await run(mode);await runAdmin()}finally{await browser.close();server?.kill()}

@@ -11,6 +11,18 @@ assert.match(js,/q\.cliente_id===client\.id/);
 assert.match(js,/===e\.total_pendiente_centavos/);
 assert.match(ui,/GLOBAL_VERIFICADO/);
 for(const [,path] of root.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^"]*)?"/g))if(!path.endsWith('ayuda.html'))assert(existsSync(path),path);
+// Keep Index aligned with every available official Ayuda catalog logo.
+const catalog=read('assets/js/ayuda/01f-catalog-orders.js');
+const logos=[...new Set([...catalog.matchAll(/img:\s*"logos\/([^"]+)"/g)].map(m=>m[1]))];
+assert.ok(logos.length>=9,'catalog logo registry must be discovered');
+for(const logo of logos){
+ const path='logos/'+logo;
+ // The old catalog still advertises a Spotify path without an asset. It is absent from Mi Espacio's canonical name keys.
+ if(logo==='spotify.PNG'&&!existsSync(path))continue;
+ assert.ok(existsSync(path),path);
+ assert.ok(ui.includes("'"+logo+"'"),'Index must use the available official asset '+path);
+ assert.equal(readFileSync(path).subarray(0,8).toString('hex'),'89504e470d0a1a0a',path);
+}
 const ctx={estado:{periodo:'2026-12-01',total_pendiente_centavos:0,esta_pagado_periodo:true},periodoStr:'Diciembre 2026',cliente:{historial_pagos:[{id:'record',periodo:'Diciembre 2026',fecha_pago:'2026-12-03',monto:129,estado:'pagado'}]}};
 const win={GX3_LIVE:{today:()=> '2026-12-05'}};
 runInNewContext(tools,{window:win,document:{addEventListener(){}},Date,Number,Intl,TextEncoder});

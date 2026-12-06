@@ -28,11 +28,25 @@
  };
  const icon=(k,klass='')=>window.GX3_PULSO?.markup(k==='receipt'?'receipt-text':k,klass)||'<svg '+(klass?'class="'+klass+'" ':'')+'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[k]+'</svg>';
  const more='<svg data-gx3-disclosure viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="gx3-plus-vertical" d="M12 5v14"/></svg>';
- const paths={netflix:'netflix.PNG','hbo max':'hbo-max.PNG','vix':'vix.PNG','disney':'disney.PNG','prime':'prime-video.PNG'};
+ // Platform assets are the official Ayuda logos, not demo-only mappings.
+ // Recognize plan names and legacy aliases from Mi Espacio's catalog.
+ const paths=[
+  [/netflix/,'netflix.PNG'],[/disney/,'disney.PNG'],
+  [/hbo|warner|\bmax\b/,'hbo-max.PNG'],[/prime|amazon/,'prime-video.PNG'],
+  [/youtube/,'youtube.PNG'],[/\bvix\b/,'vix.PNG'],[/crunchy\s*roll/,'crunchyroll.PNG'],
+  [/google/,'google-one.PNG'],[/microsoft|\boffice\b|\b365\b/,'microsoft.PNG']
+ ];
+ const genericLogo=()=>'<span class="gx3-service-logo gx3-generic">'+icon('spark')+'</span>';
  const logo=name=>{
-  const entry=Object.entries(paths).find(([k])=>name.toLowerCase().includes(k));
-  return entry?'<img class="gx3-service-logo" alt="" src="./logos/'+entry[1]+'">':'<span class="gx3-service-logo gx3-generic">'+icon('spark')+'</span>';
+  const key=String(name??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const entry=paths.find(([match])=>match.test(key));
+  return entry?'<img class="gx3-service-logo" alt="" src="./logos/'+entry[1]+'">':genericLogo();
  };
+ // A missing/corrupt image must keep the same geometry and never retry in a loop.
+ document.addEventListener('error',e=>{
+  const image=e.target;
+  if(image?.matches?.('#gx3-screen img.gx3-service-logo'))image.outerHTML=genericLogo();
+ },true);
  const official='./ayuda.html';
  let ctx,mounted=false,lastModal=null,proofScope='',returnTo='',refreshing=false,paused=document.documentElement.dataset.gx3Paused==='true';
  const openBlocks=new Set();

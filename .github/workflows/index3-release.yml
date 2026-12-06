@@ -6,6 +6,8 @@ on:
       - 'preview/integracion-b2/index.html'
       - 'assets/js/index/**'
       - 'assets/css/index3.css'
+      - 'logos/**'
+      - 'assets/js/ayuda/01f-catalog-orders.js'
       - 'scripts/index3-*.mjs'
       - 'docs/edge/documentos-cuenta/**'
       - 'supabase/migrations/*documentos_cuenta*.sql'
