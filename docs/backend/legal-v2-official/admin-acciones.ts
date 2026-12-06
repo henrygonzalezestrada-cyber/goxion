@@ -285,6 +285,38 @@ Deno.serve(async (req) => {
     // CLIENTES
     // ======================================
 
+    if (accion === "estado_operativo_admin") {
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const clienteId=String(datos.cliente_id||"");
+      const key=String(datos.operation_id||"");
+      const estado=String(datos.estado||"");
+      const motivo=String(datos.motivo||"").trim();
+      const periodo=String(datos.periodo||"");
+      if(!uuid.test(clienteId)||!uuid.test(key)||!["pendiente","suspendido"].includes(estado)||
+        !/^\d{4}-(0[1-9]|1[0-2])-01$/.test(periodo)||motivo.length<3||motivo.length>240||datos.confirmado!==true)
+        return responder({ok:false,codigo:"FIN_ESTADO_DATOS_INVALIDOS",error:"Confirma el cliente, estado, periodo y motivo."},400);
+      if(estado==="pendiente"){
+        const capacidad=await validarCapacidadReactivacion(supabase,clienteId);
+        if(!capacidad.ok)return responder({ok:false,codigo:"CAPACIDAD_REACTIVACION_INSUFICIENTE",error:"No hay cupos suficientes para reactivar este espacio.",bloqueos:capacidad.bloqueos},409);
+      }
+      const r=await supabase.rpc("goxion_admin_estado_operativo_v1",{p_cliente_id:clienteId,p_estado:estado,
+        p_periodo:periodo,p_motivo:motivo,p_operation_id:key,p_confirmado:true});
+      if(r.error||r.data?.ok!==true){
+        const raw=String(r.error?.message||"");
+        const map:Record<string,string>={
+          FIN_COMPROBANTE_EN_REVISION:"Resuelve primero el comprobante en revisión.",
+          FIN_SALDO_O_PERIODO_DESACTUALIZADO:"El periodo cambió. Actualiza la ficha.",
+          FIN_SIN_SALDO_COBRABLE:"No hay saldo pendiente; no corresponde cambiar el estado a pendiente.",
+          FIN_TERMINOS_RECHAZADOS:"Los términos rechazados impiden una reactivación.",
+          FIN_CLAVE_REUTILIZADA:"La clave corresponde a otro movimiento.",
+          FIN_CLIENTE_NO_HABILITADO:"No se encontró el cliente."
+        };
+        const codigo=Object.keys(map).find(k=>raw.includes(k))||"FIN_ESTADO_NO_CONFIRMADO";
+        return responder({ok:false,codigo,error:map[codigo]||"No se pudo confirmar el estado. Consulta de nuevo la ficha."},409);
+      }
+      return responder({ok:true,accion,resultado:r.data});
+    }
+
     if (accion === "crear_cliente") {
       const nombre =
         String(datos.nombre ?? "").trim();
@@ -605,6 +637,56 @@ Deno.serve(async (req) => {
           400
         );
       }
+
+      // Alta explícita del Admin actual: una clave por contrato, incluso
+      // si el cliente ya tiene esta plataforma. La RPC preserva reintentos.
+      if (datos.alta_id !== undefined) {
+        const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        const altaId=String(datos.alta_id||"");
+        const serviceId=String(datos.servicio_id||"");
+        const precio=Number(datos.monto);
+        if(!uuid.test(altaId)||!uuid.test(clienteId)||!uuid.test(serviceId)||
+          datos.monto===null||datos.monto===undefined||!Number.isFinite(precio)||precio<0)
+          return responder({ok:false,codigo:"ALTA_DATOS_INVALIDOS",error:"Revisa el cliente, servicio y precio."},400);
+        const fecha=String(datos.fecha||"");
+        const dia=Number(datos.dia_corte);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||!Number.isInteger(dia)||dia<1||dia>31)
+          return responder({ok:false,codigo:"ALTA_DATOS_INVALIDOS",error:"Confirma la fecha del servicio."},400);
+        const r=await supabase.rpc("goxion_alta_servicio_fecha_admin_v1",{
+          p_operacion_id:altaId,p_cliente_id:clienteId,p_servicio_id:serviceId,p_precio:precio,
+          p_fecha:fecha,p_dia_corte:dia,p_actor:"admin:alta_independiente"
+        });
+        if(r.error||r.data?.ok!==true){
+          const mensajes:Record<string,string>={
+            ALTA_DATOS_INVALIDOS:"Revisa el cliente, servicio y precio.",
+            ALTA_CLIENTE_NO_EXISTE:"Actualiza el expediente del cliente.",
+            ALTA_CLIENTE_SUSPENDIDO:"Reactiva la cuenta antes de agregar un servicio.",
+            ALTA_TERMINOS_RECHAZADOS:"El cliente debe aceptar los términos antes de contratar.",
+            ALTA_CLAVE_REUTILIZADA:"La contratación cambió. Revisa la ficha antes de continuar.",
+            ALTA_SERVICIO_NO_DISPONIBLE:"Este servicio ya no está disponible. Actualiza el catálogo.",
+            ALTA_PRECIO_CAMBIO:"Cambió el precio del catálogo. Actualiza la ficha antes de contratar.",
+            ALTA_LIMITE_CALENDARIO:"El calendario requiere revisión manual antes de añadir más contratos.",
+            ALTA_B2_FECHA_INVALIDA:"Elige un vencimiento válido del ciclo abierto o del siguiente mes, sin generar mora retroactiva.",
+            ALTA_B2_CONFLICTO_FINANCIERO:"Concilia el conflicto financiero del ciclo antes de agregar el servicio. No se registró el alta.",
+            ALTA_B2_BENEFICIOS_REQUIEREN_REVISION:"Los beneficios del ciclo requieren conciliación antes de agregar el servicio. No se registró el alta.",
+            ALTA_B2_ACCESOS_REQUIEREN_REVISION:"Este plan requiere conciliar el desglose de accesos antes de contratar.",
+            ALTA_B2_ANTERIOR_REQUIERE_REVISION:"Ya existe una contratación sin cargo conciliado. Revisa el expediente; no se duplicó."
+          };
+          const codigo=Object.keys(mensajes).find(k=>String(r.error?.message||"").includes(k));
+          if(codigo)return responder({ok:false,codigo,error:mensajes[codigo]},409);
+          console.error("ALTA_NO_CONFIRMADA",r.error?.code);
+          return responder({ok:false,codigo:"ALTA_NO_CONFIRMADA",error:"No se pudo confirmar la contratación. Reintenta la misma operación."},500);
+        }
+        return responder({ok:true,accion,servicio:r.data.servicio,repetida:r.data.repetida,fecha_confirmada:r.data.fecha_confirmada===true,codigo:r.data.codigo});
+      }
+
+      // El consumidor heredado mantiene su protección original incluso si
+      // alguna contratación anterior fue creada por la ruta explícita.
+      const existing=await supabase.from("cliente_servicios").select("id")
+        .eq("cliente_id",clienteId).eq("nombre",nombre).limit(1);
+      if(existing.error)throw existing.error;
+      if(existing.data?.length)return responder({ok:false,codigo:"ALTA_LEGADA_DUPLICADA",
+        error:"Este servicio ya figura en la ficha. Usa Agregar servicio del Admin actual para una contratación adicional."},409);
 
       const { data, error } =
         await supabase
