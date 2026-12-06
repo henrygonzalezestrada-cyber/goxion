@@ -94,8 +94,26 @@
   return '<li>'+logo(s.name)+'<div><strong>'+esc(s.name)+'</strong>'+(s.extra?'<small>'+esc(s.extra)+'</small>':'')+'</div>'+
    (showPrice&&Number.isSafeInteger(s.amount)?'<span class="gx3-service-price">'+esc(money(s.amount))+(s.base?'<small>Precio base</small>':'')+'</span>':'')+'</li>';
  }
+ // Solo se compacta la presentación dentro del mismo vencimiento y estado.
+ // No altera cargos, selección, beneficios, importes ni comprobantes.
+ function groupLineItems(items){
+  const groups=new Map();
+  for(const [i,item] of items.entries()){
+   // No mezclar acceso pagado y pendiente, precio desconocido o detalle
+   // diferente. Una cantidad explícita heredada (x2) no se multiplica.
+   const legacyMultiple=/(?:\(\s*x\s*\d+\s*\)|\s[x×]\s*\d+)$/i.test(item.name);
+   const key=JSON.stringify([item.name,item.extra||'',item.base===true,Number.isSafeInteger(item.amount)?item.amount:null,legacyMultiple?i:null]);
+   const group=groups.get(key);
+   if(group)group.count++;
+   else groups.set(key,{item,count:1});
+  }
+  return [...groups.values()].map(({item,count})=>count===1?item:{
+   ...item,name:item.name+' ×'+count,amount:Number.isSafeInteger(item.amount)&&Number.isSafeInteger(item.amount*count)?item.amount*count:null
+  });
+ }
  function lineItems(items,amount){
-  return '<ul class="gx3-service-list">'+items.map(s=>service(s,items.length>1||s.base||s.amount!==amount)).join('')+'</ul>';
+  const rows=groupLineItems(items);
+  return '<ul class="gx3-service-list">'+rows.map(s=>service(s,items.length>1||s.base||s.amount!==amount)).join('')+'</ul>';
  }
  const asService=r=>({name:r.servicio,extra:[r.ordinal>1?'Perfil '+r.ordinal:'',r.pagado?'Pagado':''].filter(Boolean).join(' · '),amount:r.pagado?null:r.total_centavos});
  function adjustments(cargos){
@@ -128,9 +146,9 @@
   const mark=names.length===1?logo(names[0]):'<span class="gx3-logo-stack">'+names.slice(0,3).map(logo).join('')+'</span>';
   // In the summary a single service has its name/amount already; reveal
   // individual rows only for a group or for meaningful additional details.
-  const summaryText=names.length===1?(names[0]+(g.cargos.length>1?' · '+g.cargos.length+' accesos':'')):g.cargos.length+' servicios';
+  const summaryText=names.length===1?(names[0]+(g.cargos.length>1?(/(?:\(\s*x\s*\d+\s*\)|\s[x×]\s*\d+)$/i.test(names[0])?' · '+g.cargos.length+' accesos':' ×'+g.cargos.length):'')):g.cargos.length+' servicios';
   const canChoose=selectable&&g.centavos>0&&/^\d{4}-\d{2}-\d{2}$/.test(g.fecha);
-  const hasItems=g.cargos.length>1;
+  const hasItems=groupLineItems(g.cargos.map(asService)).length>1;
   const hasBreakdown=adjustments(g.cargos)&&g.centavos>0;
   const detail=(hasItems?lineItems(g.cargos.map(asService),g.centavos):'')+
    (hasBreakdown?api.paymentModel.breakdownHTML(g):'')+
