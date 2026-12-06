@@ -17,7 +17,7 @@ test('Admin expone las plataformas ya contratadas, con IDs y reintento propio',a
  const initial={id:firstId,name:'YouTube Premium',price:79,catalogId:serviceId,createdAt:'2026-08-22'};
  const client={id:'client-1',contracts:[initial],dates:[],billingDay:15,multi:false};
  const addRequest=new Set(),pendingErrors=new Set();
- let seq=0,mode='other',date='2026-12-15',failOnce=false,selected=serviceId;
+ let atomico=false,seq=0,mode='other',date='2026-12-15',failOnce=false,selected=serviceId;
  const setDate=(contract,d)=>cal.set(contract,{cobertura_hasta:d,dia_original:Number(d.slice(-2)),precio_centavos:7900,cobertura_confirmada:true});
  setDate(firstId,'2026-12-15');
  const context={
@@ -29,11 +29,13 @@ test('Admin expone las plataformas ya contratadas, con IDs y reintento propio',a
    calls.push({endpoint,accion,datos});
    if(accion==='agregar_servicio_cliente'){
     assert.ok(datos.alta_id,'clave obligatoria');
+    assert.equal(datos.fecha,date); assert.equal(datos.dia_corte,Number(date.slice(-2)));
     if(!addRequest.has(datos.alta_id)){
      addRequest.add(datos.alta_id);
      client.contracts.push({id:datos.alta_id,name:datos.nombre,price:datos.monto,catalogId:datos.servicio_id,createdAt:'2026-12-06T00:00:0'+seq});
     }
     if(failOnce&&!pendingErrors.has(datos.alta_id)){pendingErrors.add(datos.alta_id);throw Error('Respuesta perdida después de insertar')}
+    if(atomico){setDate(datos.alta_id,datos.fecha);return {servicio:{id:datos.alta_id},fecha_confirmada:true};}
     return {servicio:{id:datos.alta_id}};
    }
    if(accion==='simular_calendario_beta'){
@@ -73,6 +75,13 @@ test('Admin expone las plataformas ya contratadas, con IDs y reintento propio',a
  assert.equal(saved.size,0);
  assert.deepEqual(JSON.parse(JSON.stringify(context.compact(client.contracts.map(x=>x.name)))),['YouTube Premium ×3']);
  assert.match(context.label(client,client.contracts[1]),/Acceso 2/);
+ // Si B2 confirmó atómicamente, no se reescribe el calendario.
+ atomico=true;failOnce=false;date='2026-12-25';d=open();
+ const prev=calls.length;await d.click('add');
+ assert.match(d.t.innerHTML,/Servicio y fecha confirmados/);
+ assert.equal(client.contracts.length,4);assert.equal(cal.get('new-3').cobertura_hasta,date);
+ assert.equal(calls.slice(prev).filter(x=>x.accion==='guardar_calendario_beta').length,0);
+ assert.equal(saved.size,0);
 });
 
 test('Index compacta sólo filas compatibles y nunca modifica objetos de cobro',()=>{
@@ -97,7 +106,7 @@ test('guarda las rutas anteriores y llama a la misma operación financiera por c
  assert.match(sql,/security invoker set search_path = ''/i);
  assert.match(sql,/revoke all on function.+ from public,anon,authenticated/i);
  assert.match(edge,/datos.alta_id !== undefined/);
- assert.match(edge,/goxion_alta_servicio_admin_v1/);
+ assert.match(edge,/goxion_alta_servicio_fecha_admin_v1/);
  assert.match(code,/await L\(k.contract,"",k.date,k.anchor\)/);
  assert.doesNotMatch(code,/contracts.find\(Z=>String\(Z.catalogId\)===k.service/);
  assert.match(read('preview/mi-espacio-v2/official-feed-runtime-k3.js'),/article.dataset.service=String\(s.id\|\|index\)/);
