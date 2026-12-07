@@ -96,7 +96,12 @@ async function run(mode){
   assert.match(await page.locator('#gx3-hero').innerText(),/112\.70/);
   assert.equal(await page.locator('#gx3-proof').count(),0);
   assert.equal(await page.locator('[data-gx3-select="todo"]').count(),0);
-  const select=async r=>page.locator('[data-gx3-select="'+r.vence+'|'+r.ciclo_id+'"]').click();
+  const select=async r=>{
+   const button=page.locator('[data-gx3-select="'+r.vence+'|'+r.ciclo_id+'"]');
+   await button.waitFor({state:'attached'});
+   if(!await button.isVisible())await button.locator('xpath=ancestor::details/summary').click();
+   await button.click();
+  };
   await select(quote.cargos[1]);await page.locator('#gx3-proof').waitFor();
   assert.match(await page.locator('#gx3-hero').innerText(),/49\.00/);
   await page.locator('[data-gx3-select=""]').click();
