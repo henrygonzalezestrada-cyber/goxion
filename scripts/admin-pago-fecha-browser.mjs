@@ -50,7 +50,7 @@ try{
  await page.locator('[data-client="'+id+'"]').first().click();
  await page.locator('[data-external-pay="'+id+'"]').click();
  const dlg=page.locator('#gx-fin-dialog'),date=dlg.getByLabel('Fecha en que recibiste el pago'),amount=dlg.getByLabel('Importe recibido (MXN)'),cta=dlg.locator('button[type=submit]');
- await dlg.getByText('Mora al',{exact:false}).waitFor();
+ await dlg.getByText('Mora al',{exact:false}).waitFor({timeout:12000}).catch(async error=>{throw new Error('No se obtuvo la cotización inicial: '+await dlg.innerText()+'; llamadas: '+JSON.stringify(calls)+'; errores: '+JSON.stringify(errors),{cause:error})});
  assert.equal(await amount.inputValue(),'115.00');
  await date.fill(due);await dlg.getByText('Sin mora para la fecha seleccionada.').waitFor();
  assert.equal(await amount.inputValue(),'100.00');

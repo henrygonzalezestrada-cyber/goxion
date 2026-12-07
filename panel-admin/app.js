@@ -35,7 +35,7 @@ Comparte tu experiencia [PUSH_PILOTO_FEEDBACK]`;function ta(e){if(!e||!(Number(e
   try{
    const j=await d("admin_cotizar_pago_externo",{cliente_id:y,fecha_pago:fecha});
    if(!abierto()||ticket!==peticion||dia.value!==fecha)return;
-   if(j?.ok!==!0||String(j.cliente_id)!==String(y)||j.fecha_calculo!==fecha||!Number.isSafeInteger(j.total_pendiente_centavos)||j.total_pendiente_centavos<=0||!/^d{4}-(0[1-9]|1[0-2])-01$/.test(j.periodo))throw Error("No hay un saldo conciliado para esa fecha.");
+   if(j?.ok!==!0||String(j.cliente_id)!==String(y)||j.fecha_calculo!==fecha||!Number.isSafeInteger(j.total_pendiente_centavos)||j.total_pendiente_centavos<=0||!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(j.periodo))throw Error("No hay un saldo conciliado para esa fecha.");
    if(E.period&&E.period!==j.periodo.slice(0,7))throw Error("El periodo cambió. Actualiza la ficha antes de registrar el pago.");
    cot=j;pendiente=false;const total=j.total_pendiente_centavos;
    const rows=(j.obligaciones||[]).filter(x=>!x.liquidado&&x.saldo_pendiente_centavos>0);
