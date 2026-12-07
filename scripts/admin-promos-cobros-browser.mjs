@@ -14,7 +14,7 @@ const day=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().s
 const period=today.slice(0,7)+'-01',prev=new Date(Date.parse(period+'T12:00:00Z')-86400000).toISOString().slice(0,7)+'-01';
 const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].map(([d,p,a,c,m],i)=>({cargo_id:uid(20+i),ciclo_id:p===prev?uid(30):uid(31),acceso_id:uid(40+a),cliente_servicio_id:contract,periodo:p,vence:day(d),base_centavos:4900,principal_centavos:4900,total_centavos:c,mora_centavos:m,descuento_centavos:0,descuento_total_centavos:0,pagado:false,ordinal:a,servicio:'Vix Premium (x2)'}));
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
-const monthly={ok:true,cliente_id:regular,periodo,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
+const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
 const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
 try{
  for(const width of [320,390]){
@@ -55,7 +55,8 @@ try{
   await select.selectOption('promo:'+promo);await dlg.getByText('Oferta disponible en catálogo.',{exact:false}).waitFor();
   await dlg.getByRole('button',{name:'Contratar promoción'}).click();assert.equal(writes.length,0);
   // Reopen ordinary monthly customer; no B2 write and no ordinary service write.
-  await page.keyboard.press('Escape');await page.locator('[data-client="'+regular+'"]').first().click();
+  await dlg.getByText('Este cliente tiene calendario multifecha.',{exact:false}).waitFor();
+  await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});await page.locator('[data-client="'+regular+'"]').first().click();
   await page.locator('[data-feature="add-service"]:visible').first().click();
   await select.waitFor();assert.equal(await select.locator('optgroup[label="Promociones vigentes"] option').count(),1);
   assert.match(await select.locator('option[value="promo:'+promo+'"]').innerText(),/\$99 total \/ 3 meses/);
