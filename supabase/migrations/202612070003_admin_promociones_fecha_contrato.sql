@@ -45,7 +45,7 @@ begin
        or v_fecha_inicio>(p.fin at time zone 'America/Mexico_City')::date
     then raise exception 'PROMO_ADMIN_FECHA_INVALIDA'; end if;
     v_fecha_fin:=case when p.duracion_tipo='hasta_fin_campana' then (p.fin at time zone 'America/Mexico_City')::date
-       else ((date_trunc('month',v_fecha_inicio)::date+make_interval(months=>greatest(1,p.duracion_periodos)))::date + least(extract(day from v_fecha_inicio)::int,extract(day from ((date_trunc('month',v_fecha_inicio)::date+make_interval(months=>greatest(1,p.duracion_periodos)+1))::date-interval '1 day'))::int)-1) end;
+       else (v_fecha_inicio+make_interval(months=>greatest(1,p.duracion_periodos)))::date end;
     if v_fecha_fin<=v_today or v_fecha_fin<=v_fecha_inicio then raise exception 'PROMO_ADMIN_COBERTURA_FINALIZADA';end if;
     if exists(select 1 from public.goxion_b2_regimen_cliente where cliente_id=c.id and activo)
       or exists(select 1 from public.goxion_b2_ciclos where cliente_id=c.id and estado='pendiente')
