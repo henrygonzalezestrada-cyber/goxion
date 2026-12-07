@@ -1,0 +1,27 @@
+name: GOXION Admin · promociones y vencimientos
+on:
+  pull_request:
+    paths:
+      - 'panel-admin/app.js'
+      - 'admin.html'
+      - 'scripts/admin-promos-cobros-browser.mjs'
+      - '.github/workflows/admin-promos-cobros.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/admin-promos-cobros-browser.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
