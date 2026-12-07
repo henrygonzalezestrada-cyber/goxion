@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const [input,output]=process.argv.slice(2);
+assert.ok(input&&output,'Private current admin-datos source and output required');
+let src=readFileSync(input,'utf8').trimEnd();
+assert.equal(createHash('sha256').update(src).digest('hex'),'1e60c936c81981b586a264a0c9b1f0fb4dae333dcbc93d08271bd5db0011894f','Source changed; inspect before reapplying');
+const anchor='adquisicion_habilitada,activa,audiencia,prioridad")';
+assert.equal(src.split(anchor).length,2);
+src=src.replace(anchor,'adquisicion_habilitada,activa,audiencia,prioridad,revision")');
+writeFileSync(output,src+'\n');
+console.log('Admin data delta: expose the existing promotion revision only');
