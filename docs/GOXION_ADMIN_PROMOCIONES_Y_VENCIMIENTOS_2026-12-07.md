@@ -1,5 +1,5 @@
 # Admin · promociones vigentes y cobros de periodos simultáneos
-**Candidato en QA; no publicado.**
+**OFICIAL PUBLICADO — 7/dic/2026, autorización expresa de Henry.**
 
 ## Diagnóstico
 Una cuenta B2 con dos accesos activos puede tener tres obligaciones pendientes (un acceso con dos ciclos). El contrato financiero entrega por separado `total_pendiente_centavos` y `total_exigible_centavos`; el Admin usaba el primero como único importe y rotulaba el subtotal de todos los cargos como servicios. No existe un tercer contrato ni debe eliminarse un cargo legítimo.
@@ -16,7 +16,7 @@ El selector de altas sólo consumía `catalogo`; admin-datos v14 ya devuelve `pr
 
 ## Validación
 QA reversible con rol service_role: precio total 99/3, cotización canon 3300, nuevo contrato único, precio base 45 intacto, replay idempotente, revisión inválida, llave reutilizada para otro cliente, periodo anterior, cliente suspendido y B2 bloqueado; sin pagos ni adquisiciones persistentes. QA mantiene 20 clientes, 14 pagos, 1 campaña y no tiene nueva RPC tras rollback.
-Node: caso de dos perfiles, tres cargos, exigible $117.60 y futuro $49; paridad del saldo global $166.60; guardas de altas independientes PASS. Smoke Chromium/WebKit incluido.
+Node: caso de dos perfiles, tres cargos, exigible $117.60 y futuro $49; paridad del saldo global $166.60; guardas de altas independientes PASS. Smoke Chromium/WebKit 320/390 PASS (47770371974); regresión de fecha real de pago Chromium/WebKit PASS (47770371986).
 
 ## Publicación y reversión
-Pendiente autorización expresa del propietario para producción. Respaldar Git y Edge reales, verificar huellas, aplicar SQL, desplegar Edge preservando archivos/configuración y finalmente Admin. En reversión volver al frontend y Edge previos, revocar nueva RPC; nunca eliminar adquisiciones o pagos válidos creados por el operador durante la publicación.
+PR #255 fusionado como `caff598ac449ce8d4d8359835a779f9fbf475888`; respaldo `backup/pre-admin-promos-20261207`. Aplicada migración `admin_promocion_catalogo_20261207` en producción con ejecución exclusiva de service_role (anon/authenticated revocados). Edge `acciones-financieras` v19 y `admin-datos` v15 con fuentes verificadas exactamente, configuración y dependencias preservadas; ambas rutas sin sesión devuelven HTTP 401. Pages 47771047472 PASS, archivos Admin por HTTPS 200 byte a byte exactos. Antes y después: 21 clientes, 57 pagos, 40 contratos activos, 0 adquisiciones; Nayeli 2 accesos, exigible 11760, total pendiente 16660 y 3 obligaciones intactas; Prime 99/3 vigente. No se registró una contratación real de prueba. La validación física autenticada corresponde al operador. Respaldo privado de ambos Edge conservado en el espacio de trabajo, sin exponer fuentes privadas. En reversión volver al frontend y Edge previos, revocar nueva RPC; nunca eliminar adquisiciones o pagos válidos creados por el operador durante la publicación.
