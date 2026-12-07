@@ -26,7 +26,7 @@ try{
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
   const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
   const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
-  const account={ok:true,cliente_id:id,periodo,estado:settled?'pagado':'vencido',total_actual:settled?0:115,total_pendiente_centavos:settled?0:11500,dias_atraso:3,subtotal:100,desglose:[{concepto:'Saldo',monto:115}]};
+  const account={ok:true,cliente_id:id,periodo:period,estado:settled?'pagado':'vencido',total_actual:settled?0:115,total_pendiente_centavos:settled?0:11500,dias_atraso:3,subtotal:100,desglose:[{concepto:'Saldo',monto:115}]};
   if(endpoint==='login-admin')return json({ok:true,token:'qa-fecha-segura-only'});
   if(endpoint==='admin-datos')return json({ok:true,clientes:[{id,nombre:'Cliente Local',folio:'QA-01',estado:settled?'pagado':'pendiente',periodo_pendiente:period,dia_pago:+due.slice(8,10)}],catalogo:[],cliente_servicios:[],notificaciones:[],pagos:[],estados_financieros:[account]});
   if(action==='listar_admin')return json({ok:true,estados:[account]});
@@ -35,7 +35,7 @@ try{
    if(slow&&fecha===due)await new Promise(r=>setTimeout(r,400));
    if(fail&&fecha===due)return json({ok:false,error:'La fecha requiere conciliación.'},409);
    const amount=fecha===due?10000:fecha===late?10500:11500;
-   return json({ok:true,resultado:{ok:true,cliente_id:id,periodo,modo:'mensual',fecha_calculo:fecha,total_pendiente_centavos:amount,obligaciones:[{vencimiento:due,saldo_pendiente_centavos:amount,mora_centavos:amount-10000,liquidado:false}]}});
+   return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:period,modo:'mensual',fecha_calculo:fecha,total_pendiente_centavos:amount,obligaciones:[{vencimiento:due,saldo_pendiente_centavos:amount,mora_centavos:amount-10000,liquidado:false}]}});
   }
   if(action==='admin_registrar_pago_externo'){
    writes.push(data);settled=true;return json({ok:true,resultado:{ok:true}});
