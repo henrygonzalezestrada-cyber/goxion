@@ -311,3 +311,7 @@ Propietario único: `assets/js/ayuda/20-release-announcement.js` / `GOXION_RELEA
 
 ### N1 · Transporte push (candidato K5, 29/11/2026)
 Propietario único: Edge push-cliente y SQL goxion_push_*; no segundo emisor. La identidad oficial y el presupuesto por cliente se preparan sin abrir gate. El futuro indicador Admin contará clientes únicos con dispositivos oficiales vigentes y elegibilidad legal, no instalaciones piloto ni entregas aceptadas como recepción confirmada. Control de pausa y estado de campaña en N2, sin leer endpoints/llaves. Ver [registro N1](GOXION_BLOQUE_N1_TRANSPORTE_SEGURO_2026-11-29.md).
+
+### Pago externo por fecha efectiva (candidato, 7/dic/2026)
+La opción vigente «Marcar pagado» de la ficha conserva el mismo escritor y formulario.
+`panel-admin/app.js` consulta `acciones-financieras → admin_cotizar_pago_externo` cada vez que cambia la fecha recibida. La fecha explícita llega a `goxion_admin_cotizar_pago_externo_fecha_v1`, que valida elegibilidad y delega al cotizador único por periodo. El alias sin fecha conserva la lectura actual para clientes antiguos. `admin_registrar_pago_externo → goxion_admin_pago_externo_v1` recotiza bajo bloqueo y llama al escritor canónico; no hay un segundo escritor. La atestación de fecha vive en la operación administrativa y en el registro de auditoría existente. No exponer esta RPC a clientes ni usarla como descuento manual.

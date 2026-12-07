@@ -43,3 +43,10 @@ Resultado observado: ...
 - `FIN-PARCIAL-001`: una función productiva utilizaba `v_parcial record` sin asignación en la rama de pago completo. Se corrigió inicializando un objeto JSON para el resultado opcional y probando parcial → cierre → replay con `ROLLBACK` sobre Cliente Prueba; su saldo no fue modificado por las pruebas.
 - Cliente Prueba: revisión del plan B2 de producción devolvió `ESTABLE_FECHA_UNICA`: un servicio/acceso activo, un calendario verificado y un comprobante global en revisión. No se activa B2 sin dos fechas confirmadas reales y resolución de la revisión.
 - El nombre `acciones-financieras-b2-beta` sigue siendo una ruta productiva activa; el cambio de nombre se debe tratar como migración compatible, no borrado manual.
+
+## Captura de un pago externo con fecha real (Admin, candidato)
+
+- `FIN_FECHA_PAGO_INVALIDA`: el día no es válido o es posterior a hoy (CDMX). Seleccionar la fecha que figura en el comprobante.
+- `FIN_FECHA_ANTES_PERIODO`: la fecha antecede al periodo que se está acreditando; revisar el periodo, no forzar la captura.
+- `FIN_FECHA_REQUIERE_CONCILIACION`: cambios contractuales/comerciales, prórrogas, abonos o mora materializada posterior impiden reconstruir el saldo con certeza. Revisar historial; no eliminar cargos manualmente.
+- `FIN_SALDO_O_PERIODO_DESACTUALIZADO` conserva la guarda del importe al confirmar, también cuando se elige otra fecha.
