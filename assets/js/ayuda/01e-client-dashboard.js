@@ -833,6 +833,7 @@
 
                                 <span>
                                     <span class="gx-service-name">${s.nombre}</span>
+                                    ${s.promocion?.fecha_fin && /^\d{4}-\d{2}-\d{2}$/.test(s.promocion.fecha_fin) && Number.isFinite(Date.parse(s.promocion.fecha_fin)) ? `<span class="gx-service-state-line">${escape(s.promocion.nombre || 'Promoción')} · ${s.promocion.estado === 'finalizada' ? 'Finalizó el' : 'Finaliza el'} ${escape(new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.promocion.fecha_fin+'T12:00:00Z')))}</span>` : ''}
                                     <span class="gx-service-state-line">
                                         <span class="gx-service-state ${gxServiceHasAlert(s.nombre) ? 'gx-service-interrupted' : ''}">${gxServiceHasAlert(s.nombre) ? 'Temporalmente inactivo' : 'Activo'}</span>
                                         ${updateBadgeHTML}

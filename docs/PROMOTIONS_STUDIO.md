@@ -1,5 +1,7 @@
 # GOXION · Promotions Studio v2
 
+> **Aclaración comercial 7/dic/2026:** los paquetes de duración fija se pagan completos al contratar y se renuevan por el mismo importe al terminar la cobertura. La distribución mensual descrita abajo es el comportamiento histórico del motor, NO la regla solicitada. Ver [contrato de prepago](GOXION_PROMOCIONES_PREPAGO_2026-12-07.md). No desplegar el candidato de fecha exacta como solución de prepago.
+
 ## Estado actual
 
 Promotions Studio es la consola administrativa de campañas que alimenta el motor real de promociones de GOXION. Ya no es sólo una maqueta de Bloque A: el formulario de Admin está alineado con el contrato vigente de Supabase y con el catálogo promocional consumido por Ayuda.

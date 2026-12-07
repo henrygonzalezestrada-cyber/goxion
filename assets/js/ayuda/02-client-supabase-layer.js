@@ -210,6 +210,7 @@ function goxionViewModelAdapter(data) {
                 return {
                     id: s.id,
                     nombre: s.nombre,
+                    promocion: s.promocion || null,
                     monto: Number(s.monto || 0),
                     correo_login: s.correo_login || "",
                     perfil_nombre: s.perfil_nombre || "",

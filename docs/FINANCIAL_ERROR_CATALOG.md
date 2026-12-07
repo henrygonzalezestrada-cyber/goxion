@@ -50,3 +50,5 @@ Resultado observado: ...
 - `FIN_FECHA_ANTES_PERIODO`: la fecha antecede al periodo que se está acreditando; revisar el periodo, no forzar la captura.
 - `FIN_FECHA_REQUIERE_CONCILIACION`: cambios contractuales/comerciales, prórrogas, abonos o mora materializada posterior impiden reconstruir el saldo con certeza. Revisar historial; no eliminar cargos manualmente.
 - `FIN_SALDO_O_PERIODO_DESACTUALIZADO` conserva la guarda del importe al confirmar, también cuando se elige otra fecha.
+
+- `PROMO_ADMIN_PREPAGO_REQUIERE_INTEGRACION` (sólo candidato, no desplegado): el paquete requiere acreditación completa y cobertura por fechas. No dividir en mensualidades, no forzar el alta normal ni sustituirla por un pago ficticio.
