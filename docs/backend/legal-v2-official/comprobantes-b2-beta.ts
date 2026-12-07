@@ -122,6 +122,8 @@ Deno.serve(async req=>{
   if(cycle.error||!cycle.data||cycle.data.estado!=="pendiente")
    return reply({ok:false,error:"Ciclo B2 no disponible",
     codigo:"B2_CICLO_NO_DISPONIBLE",acreditado:false},409);
+  const eligibility=await sb.rpc("goxion_b2_periodo_abierto_v1",{p_cliente:clientId,p_periodo:cycle.data.periodo});
+  if(eligibility.error||eligibility.data!==true)return reply({ok:false,error:"Ciclo B2 no disponible",codigo:"B2_CICLO_NO_DISPONIBLE",acreditado:false},409);
   const quoted=await sb.rpc("goxion_b2_cotizar_ciclo",{
    p_cliente_id:clientId,p_periodo:cycle.data.periodo
   });

@@ -32,6 +32,12 @@ const arr=[c,s,cs,p,r,d,g,a,cfg,n,pa];const bad=arr.find(x=>x.error);if(bad?.err
 const hybridEnabled=true; // Release: lote oficial habilitado, revertir redeplegando v12
 let official:any=null;
 if(hybridEnabled){
+  const regimes=await sb.from("goxion_b2_regimen_cliente").select("cliente_id").eq("activo",true);
+  if(regimes.error)throw regimes.error;
+  for(const account of regimes.data||[]){
+    const prep=await sb.rpc("goxion_b2_preparar_renovacion_anticipada_v1",{p_cliente:account.cliente_id});
+    if(prep.error)throw prep.error;
+  }
   const q=await sb.rpc("goxion_hibrido_admin_estados_v1");
   if(q.error||q.data?.ok!==true||!Array.isArray(q.data?.estados))
     return responder({ok:false,codigo:"HÍBRIDO_ADMIN_NO_CONCILIADO",

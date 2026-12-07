@@ -24,6 +24,8 @@
  function rows(){
   return Array.isArray(store.quote?.cargos)?store.quote.cargos.map((x,i)=>({
    cargo_id:String(x.cargo_id||""),
+   ciclo_id:String(x.ciclo_id||store.quote?.ciclo_id||""),
+   periodo:String(x.periodo||store.quote?.periodo||""),
    vence:String(x.vence||""),
    servicio:String(x.servicio||"Servicio contratado"),
    ordinal:Number(x.ordinal||i+1),
@@ -47,13 +49,15 @@
   return row.prorroga_estado==="aprobada"&&row.fecha_pactada&&row.mora_centavos<=0
    ?row.fecha_pactada:row.vence;
  }
+ function groupKey(row){return store.quote?.periodos_abiertos>1?effectiveDue(row)+"|"+row.ciclo_id:effectiveDue(row)}
  function pending(){return rows().filter(x=>!x.pagado&&x.total_centavos>0)}
  function nextPayment(){
   const list=pending();
   if(!list.length)return {cargos:[],centavos:0,fecha:""};
   const fecha=effectiveDue(list[0]);
-  const due=list.filter(x=>effectiveDue(x)===fecha);
-  return {cargos:due,centavos:due.reduce((n,x)=>n+x.total_centavos,0),fecha};
+  const key=groupKey(list[0]);
+  const due=list.filter(x=>groupKey(x)===key);
+  return {cargos:due,centavos:due.reduce((n,x)=>n+x.total_centavos,0),fecha,key};
  }
  /* B1 · Grupos por fecha efectiva: un grupo por fecha, con sus cargos
   * dentro. El total del grupo suma solo lo pendiente (un cargo pagado no
@@ -62,8 +66,9 @@
   const out=[];
   for(const row of rows()){
    const fecha=effectiveDue(row);
-   let g=out.find(x=>x.fecha===fecha);
-   if(!g){g={fecha,cargos:[],centavos:0};out.push(g);}
+   const key=groupKey(row);
+   let g=out.find(x=>x.key===key);
+   if(!g){g={fecha,key,cargos:[],centavos:0};out.push(g);}
    g.cargos.push(row);
    if(!row.pagado)g.centavos+=row.total_centavos;
   }
@@ -72,12 +77,13 @@
  function choice(){
   const list=pending();
   if(!list.length)return {cargos:[],centavos:0,fecha:"",todo:false};
+  if(store.quote?.periodos_abiertos>1&&!selectedGroup&&Number.isSafeInteger(store.quote.total_exigible_centavos)&&store.quote.total_exigible_centavos>0)return {cargos:[],centavos:0,fecha:"",todo:false,overview:true};
   if(mode==="todo"&&(!window.GOXION_INDEX3||store.quote?.cobrable===true&&store.quote?.permite_pago_total!==false))return {cargos:list,centavos:list.reduce((s,x)=>s+x.total_centavos,0),fecha:"",todo:true};
-  const fecha=selectedGroup||nextPayment().fecha;
-  const items=list.filter(x=>effectiveDue(x)===fecha);
-  if(items.length)return {cargos:items,centavos:items.reduce((s,x)=>s+x.total_centavos,0),fecha,todo:false};
+  const key=selectedGroup||nextPayment().key;
+  const items=list.filter(x=>groupKey(x)===key);
+  if(items.length)return {cargos:items,centavos:items.reduce((s,x)=>s+x.total_centavos,0),fecha:effectiveDue(items[0]),key,todo:false};
   const due=nextPayment();
-  return {cargos:due.cargos,centavos:due.centavos,fecha:due.fecha,todo:false};
+  return {cargos:due.cargos,centavos:due.centavos,fecha:due.fecha,key:due.key,todo:false};
  }
  /* B1 · Estado del grupo, en palabras (propuesta §3.4). La fecha vive solo
   * en el encabezado; la prórroga aprobada define la fecha efectiva del
@@ -187,7 +193,8 @@
    if(val.centavos<=0||store.quote.comprobante_en_revision)return;
    const core=window.GOXION_CORE;
    const token=localStorage.getItem(core?.STORAGE?.CLIENT_TOKEN||"")||"";
-   const cycle=String(store.quote.ciclo_id||"");
+   const selectedCycles=new Set(val.cargos.map(x=>x.ciclo_id));
+   const cycle=selectedCycles.size===1?String(val.cargos[0]?.ciclo_id||""):"";
    if(!store.f3||!token||!/^[-0-9a-f]{36}$/i.test(cycle)){
     window.mostrarToastPago?.("Esta cuenta no tiene habilitado el reporte por vencimientos.",true);
     return;
@@ -236,7 +243,7 @@
      if(store.quote?.cobrable!==true||store.quote?.permite_pago_total===false||groups().filter(g=>g.centavos>0).length<2)return false;
      mode="todo";selectedGroup=null;
     }else{
-     if(date&&!groups().some(g=>g.fecha===date&&g.centavos>0))return false;
+     if(date&&!groups().some(g=>g.key===date&&g.centavos>0))return false;
      mode="grupo";selectedGroup=date||null;
     }
     return true;

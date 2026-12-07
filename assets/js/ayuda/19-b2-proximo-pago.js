@@ -72,7 +72,7 @@
   const next=nextPayment(latest);
   if(!next)return;
   const button=card.querySelector(".gx-account-capsule-label");
-  const wanted=next.date?"Próximo pago · "+money(next.amount):"Servicios al corriente";
+  const wanted=latest.periodos_abiertos>1&&Number.isSafeInteger(latest.total_exigible_centavos)&&latest.total_exigible_centavos>0?"Saldo exigible · "+money(latest.total_exigible_centavos):next.date?"Próximo pago · "+money(next.amount):"Servicios al corriente";
   if(button&&button.textContent!==wanted)button.textContent=wanted;
   const dateEl=card.querySelector("#dash-date");
   const formatted=next.date?niceDate(next.date):null;
