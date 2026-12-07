@@ -69,25 +69,26 @@
   const gr=!blocked&&b2?api.paymentModel.groups():[];
   const actionable=gr.filter(g=>g.centavos>0&&/^\d{4}-\d{2}-\d{2}$/.test(g.fecha));
   if(choice?.centavos>0&&!choice.todo&&!/^\d{4}-\d{2}-\d{2}$/.test(choice.fecha))choice=null;
-  const cents=blocked?null:b2?(choice?.centavos??null):Number(e.total_pendiente_centavos);
+  const overview=Boolean(!blocked&&!pendingReview&&!suspended&&choice?.overview);
+  const cents=blocked?null:b2?(overview?q.total_exigible_centavos:choice?.centavos??null):Number(e.total_pendiente_centavos);
   const periodSettled=b2?gr.length>0&&gr.every(g=>Number.isSafeInteger(g.centavos)&&g.centavos===0):Number.isSafeInteger(e.total_pendiente_centavos)&&e.total_pendiente_centavos===0;
   const settled=!blocked&&!suspended&&!pendingReview&&periodSettled;
   const empty=!cliente.servicios?.length;
   const when=choice?.fecha||(!b2?e?.prorroga?.acuerdo?.activo&&e.prorroga.acuerdo.fecha_pactada?e.prorroga.acuerdo.fecha_pactada:e?.fecha_corte||e?.fecha_vencimiento||e?.vence||null:null);
   const isPartial=e?.pago_incompleto===true||Boolean(choice?.cargos.some(x=>x.abono_pagado_centavos>0));
-  const late=Boolean(choice?.cargos.some(x=>x.mora_centavos>0))||Boolean(when&&when<window.GX3_LIVE.today())||(!b2&&e?.estado==='vencido'&&!e?.prorroga?.acuerdo?.activo);
+  const late=Boolean(overview&&actionable.some(g=>g.fecha<window.GX3_LIVE.today()))||Boolean(choice?.cargos.some(x=>x.mora_centavos>0))||Boolean(when&&when<window.GX3_LIVE.today())||(!b2&&e?.estado==='vencido'&&!e?.prorroga?.acuerdo?.activo);
   const extended=Boolean(choice?.cargos.some(x=>x.prorroga_estado==='aprobada'&&x.fecha_pactada&&x.mora_centavos<=0)||(!b2&&e?.prorroga?.acuerdo?.activo&&when>=window.GX3_LIVE.today()));
   const allowed=!blocked&&!settled&&!suspended&&!pendingReview&&!empty&&Number.isSafeInteger(cents)&&cents>0&&
    (b2?Boolean(choice&&(when||choice.todo)):(e.codigo==='GLOBAL_VERIFICADO'&&e.fuente_saldo==='global_legacy'&&store?.mode==='global_legacy'&&e.esta_pagado_periodo!==true));
   const nextDate=b2?api.paymentModel?.nextPayment()?.fecha:null;
   const isOther=Boolean(b2&&choice&&!choice.todo&&when&&nextDate&&when!==nextDate);
-  const label=blocked?'Saldo sin verificar':pendingReview?'Comprobante en revisión':suspended?'Cuenta suspendida':empty?'Sin servicios':settled?'Al corriente':choice?.todo?'Total del periodo':rejected?'Comprobante rechazado':late?'Pago vencido':isPartial?'Saldo pendiente':extended?'Prórroga activa':isOther?'Pago seleccionado':'Próximo pago';
+  const label=blocked?'Saldo sin verificar':pendingReview?'Comprobante en revisión':suspended?'Cuenta suspendida':empty?'Sin servicios':settled?'Al corriente':overview?'Saldo exigible':choice?.todo?'Total del periodo':rejected?'Comprobante rechazado':late?'Pago vencido':isPartial?'Saldo pendiente':extended?'Prórroga activa':isOther?'Pago seleccionado':'Próximo pago';
   const tone=blocked||pendingReview?'wait':suspended?'danger':empty?'neutral':settled?'good':late||rejected?'danger':extended?'extension':'neutral';
   const dateLine=blocked?'No realices un pago hasta verificar el importe.':pendingReview?'':suspended?'Consulta con Soporte antes de pagar.':empty||settled?'':
-    choice?.todo?actionable.length+' vencimientos':when?(late?'Venció el ':extended?'Fecha acordada: ':'Vence el ')+date(when):'Fecha por confirmar';
+    overview?actionable.filter(g=>g.fecha<=window.GX3_LIVE.today()).length+' vencimientos exigibles':choice?.todo?actionable.length+' vencimientos':when?(late?'Venció el ':extended?'Fecha acordada: ':'Vence el ')+date(when):'Fecha por confirmar';
   const included=(allowed&&choice?.cargos?.length?choice.cargos.map(row=>({name:row.servicio,extra:row.ordinal>1?'Perfil '+row.ordinal:'',amount:row.total_centavos})):(cliente.servicios||[]).map(s=>({name:s.nombre,extra:'',amount:allowed&&!b2&&Number.isFinite(s.monto)?Math.round(s.monto*100):null,base:!b2&&Array.isArray(e?.desglose)&&e.desglose.some(r=>r.tipo!=='subtotal'&&r.tipo!=='total')})));
   const proofPhase=pendingReview?'review':rejected||isPartial&&cliente.pago_revision_estado==='incompleto'?'correction':settled&&cliente.pago_revision_estado==='aprobado'?'approved':null;
-  return {b2,q,gr,choice,when,pendingReview,blocked,rejected,suspended,settled,empty,allowed,label,tone,dateLine,included,cents,actionable,
+  return {b2,q,gr,choice,overview,when,pendingReview,blocked,rejected,suspended,settled,empty,allowed,label,tone,dateLine,included,cents,actionable,
    proofPhase,isPartial,readReady:readReady(),scope:[cents,choice?.todo,when,...(choice?.cargos||[]).map(x=>x.cargo_id)].join('|')};
  }
  function service(s,showPrice=true){
@@ -139,7 +140,7 @@
  // One obligation renders once: current scope in the hero/card; other
  // dates in the same surface, and groups in place when the whole cycle is chosen.
  function dateRow(g,m,selectable=false){
-  const key='gx3-date-'+(g.fecha||'sin-fecha').replace(/[^a-zA-Z0-9-]/g,'');
+  const key='gx3-date-'+(g.key||g.fecha||'sin-fecha').replace(/[^a-zA-Z0-9-]/g,'');
   const state=api.paymentModel.groupState(g);
   const tone=state==='Pagado'?'good':state==='Vencido'?'danger':state.startsWith('Prórroga')?'extension':'neutral';
   const names=[...new Set(g.cargos.map(r=>r.servicio))];
@@ -152,13 +153,13 @@
   const hasBreakdown=adjustments(g.cargos)&&g.centavos>0;
   const detail=(hasItems?lineItems(g.cargos.map(asService),g.centavos):'')+
    (hasBreakdown?api.paymentModel.breakdownHTML(g):'')+
-   (canChoose?'<button class="gx3-select-pay" type="button" data-gx3-select="'+esc(g.fecha)+'">Elegir este pago</button>':'');
+   (canChoose?'<button class="gx3-select-pay" type="button" data-gx3-select="'+esc(g.key||g.fecha)+'">Elegir este pago</button>':'');
   const summary=mark+'<span class="gx3-date-copy"><strong>'+esc(summaryText)+'</strong><small>'+esc(date(g.fecha,true))+(tone==='danger'?' · <span class="gx3-date-state">Vencido</span>':tone==='extension'?' · <span class="gx3-date-state">Prórroga</span>':'')+'</small></span>'+
    '<b class="gx3-date-amount">'+(tone==='good'?'Pagado':esc(money(g.centavos)))+'</b>';
   // A single plain charge is a selection, not a disclosure. All of the
   // row is the tappable control; the amount and date stay visible.
   if(canChoose&&!hasItems&&!hasBreakdown){
-   return '<button type="button" class="gx3-date-choice" data-date-tone="'+tone+'" data-gx3-select="'+esc(g.fecha)+'" aria-label="Elegir '+esc(summaryText)+', '+esc(date(g.fecha))+', '+esc(money(g.centavos))+'">'+
+   return '<button type="button" class="gx3-date-choice" data-date-tone="'+tone+'" data-gx3-select="'+esc(g.key||g.fecha)+'" aria-label="Elegir '+esc(summaryText)+', '+esc(date(g.fecha))+', '+esc(money(g.centavos))+'">'+
     mark+'<span class="gx3-date-copy"><strong>'+esc(summaryText)+'</strong><small>'+esc(date(g.fecha,true))+(tone==='danger'?' · Vencido':tone==='extension'?' · Prórroga':'')+'</small></span>'+
     '<span class="gx3-choice-end"><b class="gx3-date-amount">'+esc(money(g.centavos))+'</b><span>Elegir</span></span></button>';
   }
@@ -168,7 +169,7 @@
  }
  function otherDates(m){
   if(!m.b2||m.gr.length<2||m.blocked||m.choice?.todo||!m.allowed)return '';
-  const groups=m.gr.filter(g=>g.fecha!==m.when);
+  const groups=m.gr.filter(g=>(g.key||g.fecha)!==(m.choice?.key||m.when));
   if(!groups.length)return '';
   return '<section class="gx3-other-dates" aria-label="Otros vencimientos"><h2>'+(groups.length===1?'Otro vencimiento':'Otros vencimientos')+'</h2>'+
    '<div class="gx3-dates">'+groups.map(g=>dateRow(g,m,true)).join('')+'</div></section>';
@@ -190,8 +191,8 @@
   if(m.blocked||!m.included.length)return '';
   const multi=m.b2&&m.gr.length>1;
   const current=m.choice?.todo&&m.allowed?allGroups(m):
-   (multi&&!m.allowed?'<div class="gx3-dates">'+m.gr.map(g=>dateRow(g,m,false)).join('')+'</div>':lineItems(m.allowed&&m.b2?m.included.concat((m.gr.find(g=>g.fecha===m.when)?.cargos||[]).filter(r=>r.pagado).map(asService)):m.included,m.cents));
-  const total=m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false&&m.actionable.length>1?
+   (multi&&!m.allowed?'<div class="gx3-dates">'+m.gr.map(g=>dateRow(g,m,m.overview)).join('')+'</div>':lineItems(m.allowed&&m.b2?m.included.concat((m.gr.find(g=>(g.key||g.fecha)===(m.choice?.key||m.when))?.cargos||[]).filter(r=>r.pagado).map(asService)):m.included,m.cents));
+  const total=m.allowed&&m.q?.periodos_abiertos>1?'<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="">Ver saldo exigible · '+esc(money(m.q.total_exigible_centavos))+'</button>':m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false&&m.actionable.length>1?
    '<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="'+(m.choice?.todo?'':'todo')+'">'+
    (m.choice?.todo?'Volver al próximo pago':'Seleccionar todo · '+esc(money(m.actionable.reduce((n,g)=>n+g.centavos,0))))+'</button>':'';
   const actions=m.allowed?'<div class="gx3-payment-cluster"><button class="gx3-pay" type="button" id="gx3-proof">'+icon('receipt')+'Ya realicé mi pago</button><button class="gx3-proof" type="button" id="gx3-pay">'+icon('bank')+'Datos para pagar</button></div>':'';
@@ -245,15 +246,16 @@
   const owner=String(ctx.cliente.nombre||'Tu cuenta').split(' · ')[0];
   // Long titles and long names retain their own row instead of competing
   // with the close control. The semantic heading exists exactly once.
-  const inlineLabel=m.allowed&&owner.length<=14&&m.label.length<=20;
+  const showPrice=m.allowed||m.overview;
+  const inlineLabel=showPrice&&owner.length<=14&&m.label.length<=20;
   const positive=m.settled&&!m.empty&&!m.rejected&&m.readReady;
   const heroLabel=positive?'Nada por aquí, nada por allá.':m.settled&&!m.readReady?'Verificando saldo':m.label;
   const capsule=positive?'$0.00 pendientes':m.allowed&&m.when&&!m.choice?.todo?(m.label==='Prórroga activa'?'Acordado · ':m.label==='Pago vencido'?'Venció · ':'Vence · ')+date(m.when):m.dateLine;
   const blocks=[
    ['header','<header class="gx3-top gx3-header" data-inline-label="'+inlineLabel+'"><div class="gx3-head-cover" aria-hidden="true"></div><div class="gx3-header-copy"><div class="gx3-owner"><strong>'+esc(owner)+'</strong></div><div class="gx3-morph-host" aria-hidden="true"></div>'+(m.allowed?'<span class="gx3-compact-label" aria-hidden="true">'+esc(compactLabel)+'</span>':'')+'</div>'+(inlineLabel?'<h1 id="gx3-pay-title" class="gx3-pay-label">'+esc(m.label)+'</h1>':'')+'<a class="gx3-space gx3-standard-close" id="gx3-exit" href="'+official+'" aria-label="Volver a Mi Espacio">'+icon('close')+'</a></header>'],
-   ['stage','<div class="gx3-stage" data-positive="'+positive+'" data-has-price="'+m.allowed+'" data-inline-label="'+inlineLabel+'"><section class="gx3-hero" aria-labelledby="gx3-pay-title" id="gx3-hero" tabindex="-1"><div class="gx3-hero-copy" aria-live="polite">'+
+   ['stage','<div class="gx3-stage" data-positive="'+positive+'" data-has-price="'+showPrice+'" data-inline-label="'+inlineLabel+'"><section class="gx3-hero" aria-labelledby="gx3-pay-title" id="gx3-hero" tabindex="-1"><div class="gx3-hero-copy" aria-live="polite">'+
     (inlineLabel?'':'<h1 id="gx3-pay-title" class="'+(m.allowed?'':'gx3-title-large gx3-anchor-value')+'">'+(positive?'<span class="gx3-positive-phrase">Nada por aquí,<br>nada por allá.</span>':esc(heroLabel))+'</h1>')+
-    (m.allowed?'<div class="gx3-amount gx3-anchor-value" data-wide="'+(money(m.cents).length>9)+'"><strong>'+esc(money(m.cents))+'</strong><small>MXN</small></div>':'')+
+    (showPrice?'<div class="gx3-amount gx3-anchor-value" data-wide="'+(money(m.cents).length>9)+'"><strong>'+esc(money(m.cents))+'</strong><small>MXN</small></div>':'')+
     (capsule?'<p class="gx3-due">'+(m.blocked?'':icon(positive?'sparkles':m.pendingReview?'receipt':m.suspended?'shield-alert':'calendar'))+esc(capsule)+'</p>':'')+'</div></section></div>'],
    ['tracker',tracker(m)],
    ['finance',finance(m,extras.extension)],
@@ -342,7 +344,7 @@
  }
  function select(value){
   const m=renderModel();
-  if(!readReady()||!m?.allowed||!api.paymentModel?.select(value))return;
+  if(!readReady()||!(m?.allowed||m?.overview)||!api.paymentModel?.select(value))return;
   redraw();
   // Selection is explicit and changes only the current scope, never submits.
   const action=$('#gx3-proof');

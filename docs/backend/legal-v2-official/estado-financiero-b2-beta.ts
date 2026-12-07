@@ -75,6 +75,8 @@ Deno.serve(async(req)=>{
     const datos=body?.datos||{};
 
     async function estado(clienteId:string){
+      const prep=await sb.rpc("goxion_b2_preparar_renovacion_anticipada_v1",{p_cliente:clienteId});
+      if(prep.error)throw prep.error;
       const q=await sb.rpc("goxion_estado_financiero",{p_cliente_id:clienteId});
       if(q.error)throw q.error;
       return q.data;
@@ -261,8 +263,8 @@ Deno.serve(async(req)=>{
       if(opt.error)throw opt.error;
       if(opt.data?.activo===true){
         const ciclo=String(state?.periodo||"").slice(0,7)+"-01";
-        const b2=await sb.rpc("goxion_b2_cotizar_ciclo",{
-          p_cliente_id:clientId,p_periodo:ciclo
+        const b2=await sb.rpc("goxion_b2_cotizar_cuenta_v1",{
+          p_cliente_id:clientId
         });
         if(b2.error||b2.data?.ok!==true)return res({
           ok:false,modo:"b2_sin_estado_cobrable",
@@ -271,24 +273,23 @@ Deno.serve(async(req)=>{
         },409);
         // F3 beta: un perfil real se presenta por contrato/ordinal verificados.
         // Un ID ambiguo bloquea la cotización en lugar de inventar "Perfil 1".
-        const cycle=await sb.from("goxion_b2_ciclos").select("id")
-          .eq("cliente_id",clientId).eq("periodo",ciclo).maybeSingle();
-        if(cycle.error||!cycle.data?.id)return res({
+        const cycleIds=b2.data.ciclos;
+        if(!Array.isArray(cycleIds)||!cycleIds.length||!b2.data.ciclo_id)return res({
           ok:false,modo:"b2_sin_estado_cobrable",
           error:"Ciclo B2 pendiente de revisión",permitir_pago_global:false},409);
         const [obligations,accesses,contracts,reports,attributions,sources]=await Promise.all([
           sb.from("goxion_b2_cargos")
-            .select("id,cliente_acceso_id,cliente_servicio_id")
-            .eq("cliente_id",clientId).eq("periodo",ciclo).limit(90),
+            .select("id,cliente_acceso_id,cliente_servicio_id,periodo,ciclo_id")
+            .eq("cliente_id",clientId).in("ciclo_id",cycleIds).limit(180),
           sb.from("cliente_accesos").select("id,ordinal,cliente_servicio_id,activo")
             .eq("cliente_id",clientId).limit(90),
           sb.from("cliente_servicios").select("id,nombre,activo")
             .eq("cliente_id",clientId).limit(90),
           sb.from("goxion_b2_comprobantes").select("id,estado")
-            .eq("cliente_id",clientId).eq("ciclo_id",cycle.data.id)
+            .eq("cliente_id",clientId).in("ciclo_id",cycleIds)
             .eq("estado","reportado").limit(1),
           sb.from("goxion_b2_atribuciones_comerciales")
-            .select("fuente,referencia_id,cliente_acceso_id,monto_centavos")
+            .select("fuente,referencia_id,cliente_acceso_id,monto_centavos,periodo")
             .eq("cliente_id",clientId).eq("periodo",ciclo).limit(150),
           sb.rpc("goxion_b2_fuentes_comerciales",{
             p_cliente_id:clientId,p_periodo:ciclo
@@ -301,7 +302,8 @@ Deno.serve(async(req)=>{
         const byCharge=new Map((obligations.data||[]).map((item:any)=>[item.id,item]));
         const byAccess=new Map((accesses.data||[]).map((item:any)=>[item.id,item]));
         const byContract=new Map((contracts.data||[]).map((item:any)=>[item.id,item]));
-        const quoteRows=Array.isArray(b2.data.cargos)?b2.data.cargos:[];
+        const archived=new Set((b2.data.cargos_historicos||[]).map((item:any)=>item.cargo_id));
+        const quoteRows=[...(b2.data.cargos||[]),...(b2.data.cargos_historicos||[])];
         const commercialSources=new Map(
           (Array.isArray(sources.data?.fuentes)?sources.data.fuentes:[])
             .map((x:any)=>[x.fuente+":"+x.referencia_id,x])
@@ -312,16 +314,16 @@ Deno.serve(async(req)=>{
           const contract=byContract.get(obligation?.cliente_servicio_id) as any;
           if(!obligation||!access||!contract||
             access.cliente_servicio_id!==obligation.cliente_servicio_id||
-            item.acceso_id!==access.id||
+            item.acceso_id!==access.id||item.ciclo_id!==obligation.ciclo_id||item.periodo!==obligation.periodo||
             !Number.isInteger(access.ordinal)||access.ordinal<1||
             !String(contract.nombre||"").trim())return null;
           // Un cargo pagado sigue siendo historial aunque el acceso se haya cancelado.
           // Una obligación IMPAGADA nunca se oculta como histórica ni se hace cobrable
           // con un acceso sin contrato activo: continúa requiriendo conciliación.
-          const historico=access.activo!==true||contract.activo!==true;
+          const historico=access.activo!==true||contract.activo!==true||archived.has(item.cargo_id);
           if(historico&&item.pagado!==true)return null;
           const benefits=(attributions.data||[])
-            .filter((a:any)=>a.cliente_acceso_id===access.id)
+            .filter((a:any)=>a.cliente_acceso_id===access.id&&a.periodo===item.periodo)
             .map((a:any)=>{
               const source=commercialSources.get(a.fuente+":"+a.referencia_id) as any;
               if(!source||!Number.isSafeInteger(a.monto_centavos)||
@@ -337,7 +339,7 @@ Deno.serve(async(req)=>{
             ordinal:access.ordinal,cliente_servicio_id:contract.id,
             historico,beneficios_comerciales:benefits};
         });
-        if(!cycle.data?.id||detailed.some((item:any)=>!item)||
+        if(!b2.data.ciclo_id||detailed.some((item:any)=>!item)||
           detailed.length!==obligations.data?.length)
           return res({ok:false,modo:"b2_sin_estado_cobrable",
             error:"La identidad de los perfiles requiere revisión de Admin.",
@@ -350,12 +352,12 @@ Deno.serve(async(req)=>{
         if(sumaVigentes!==Number(b2.data.total_pendiente_centavos||0))
           return res({ok:false,modo:"b2_sin_estado_cobrable",
             error:"Saldos B2 pendientes de conciliación",permitir_pago_global:false},409);
-        const quoteReady={...b2.data,ciclo_id:cycle.data.id,
+        const quoteReady={...b2.data,
           cargos:cargosVigentes,cargos_historicos:cargosHistoricos,
           comprobante_en_revision:(reports.data||[]).length>0};
         return res({ok:true,estado_financiero:state,modo:"b2_multifecha",
           permitir_pago_global:false,calendario_financiero:quoteReady,
-          fuente:"goxion_b2_cotizar_ciclo"});
+          fuente:"goxion_b2_cotizar_cuenta_v1"});
       }
       return res({
         ok:true,
@@ -399,8 +401,8 @@ Deno.serve(async(req)=>{
       if(opt.data?.activo===true){
         const state=await estado(clientId);
         const periodo=String(state?.periodo||"").slice(0,7)+"-01";
-        const quote=await sb.rpc("goxion_b2_cotizar_ciclo",{
-          p_cliente_id:clientId,p_periodo:periodo
+        const quote=await sb.rpc("goxion_b2_cotizar_cuenta_v1",{
+          p_cliente_id:clientId
         });
         if(quote.error||quote.data?.ok!==true)return res({
           ok:false,error:"El calendario de pagos requiere conciliación",

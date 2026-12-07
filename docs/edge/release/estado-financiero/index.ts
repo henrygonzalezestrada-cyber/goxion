@@ -79,6 +79,8 @@ Deno.serve(async(req)=>{
     async function estado(clienteId:string){
       const rpc=hibridoLectura
         ?"goxion_hibrido_contrato_unico_v1":"goxion_estado_financiero";
+      const prep=await sb.rpc("goxion_b2_preparar_renovacion_anticipada_v1",{p_cliente:clienteId});
+      if(prep.error)throw prep.error;
       const q=await sb.rpc(rpc,{p_cliente_id:clienteId});
       if(q.error)throw q.error;
       if(hibridoLectura && (
