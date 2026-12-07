@@ -1,6 +1,8 @@
 # Admin · promociones vigentes y cobros de periodos simultáneos
 **OFICIAL PUBLICADO — 7/dic/2026, autorización expresa de Henry.**
 
+> La distribución del precio por mes registrada en este lanzamiento es el comportamiento histórico, no la regla comercial correcta. Henry precisó después que los paquetes son prepagados y recurrentes. La nueva integración queda regida por [contrato de prepago](GOXION_PROMOCIONES_PREPAGO_2026-12-07.md), todavía no publicado.
+
 ## Diagnóstico
 Una cuenta B2 con dos accesos activos puede tener tres obligaciones pendientes (un acceso con dos ciclos). El contrato financiero entrega por separado `total_pendiente_centavos` y `total_exigible_centavos`; el Admin usaba el primero como único importe y rotulaba el subtotal de todos los cargos como servicios. No existe un tercer contrato ni debe eliminarse un cargo legítimo.
 

@@ -318,3 +318,6 @@ La opción vigente «Marcar pagado» de la ficha conserva el mismo escritor y fo
 
 ### Admin · promociones vigentes y períodos simultáneos (oficial publicado 7/dic/2026)
 El formulario de altas consume `admin-datos.promociones_activas` con revisión y usa la acción oficial `promocion_adquirir`. El adaptador `goxion_admin_adquirir_promocion_v1` valida identidad de operación, estado legal, revisión y ciclo y delega a `goxion_adquirir_promocion`; no replica reglas comerciales. Edge oficial acciones-financieras v19 y admin-datos v15, PR #255, CI focal y publicación HTTPS PASS. Véase [registro de liberación](GOXION_ADMIN_PROMOCIONES_Y_VENCIMIENTOS_2026-12-07.md). El saldo exigible multi-periodo se presenta separado de las obligaciones futuras, sin alterar contabilidad.
+
+### Paquetes prepagados · 7/dic/2026 (regla confirmada, candidato no desplegable)
+La fecha de contratación no prueba un pago. Un cargo inicial completo acredita N meses; el siguiente cobra el mismo total en la fecha de fin. Ver [contrato y frontera del dueño único](GOXION_PROMOCIONES_PREPAGO_2026-12-07.md). No utilizar el flujo mensual anterior para nuevas compras prepagadas ni desplegar la guarda del borrador sin integración contable.

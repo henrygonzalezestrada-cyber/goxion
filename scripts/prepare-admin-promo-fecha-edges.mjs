@@ -23,6 +23,7 @@ const dated=`      if(data.origen==="admin-servicios-fecha-v3"){
             PROMO_ADMIN_COBERTURA_FINALIZADA:"La cobertura de esa compra ya terminó.",
             PROMO_ADMIN_CALENDARIO_REQUIERE_CONCILIACION:"El calendario multifecha requiere conciliación antes de contratar.",
             PROMO_ADMIN_SIN_CUPO:"No hay cupo disponible para otro acceso.",
+            PROMO_ADMIN_PREPAGO_REQUIERE_INTEGRACION:"Este paquete requiere el registro del pago completo y cobertura prepagada; no se cobrará por mensualidades.",
             "Sin disponibilidad para completar esta promoción":"No hay cupo disponible para otro acceso."
           };
           if(errors[code])return json({ok:false,codigo:code,error:errors[code],operation_id:key},409);
