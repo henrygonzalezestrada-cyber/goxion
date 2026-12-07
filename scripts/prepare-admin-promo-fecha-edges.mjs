@@ -43,7 +43,7 @@ function finance(s){
 function reader(s,admin){
   const a=admin?'return responder({ok:true,clientes:c.data??[],catalogo:s.data??[],cliente_servicios:cs.data??[]':'return respuesta({ok:true,cliente:clienteRes.data,servicios:serviciosRes.data??[]';
   const b=admin?'return responder({ok:true,clientes:c.data??[],catalogo:s.data??[],cliente_servicios:(cs.data??[]).map((x:any)=>({...x,promocion:promoTerms.data?.[x.id]??null}))':'return respuesta({ok:true,cliente:clienteRes.data,servicios:(serviciosRes.data??[]).map((x:any)=>({...x,promocion:promoTerms.data?.[x.id]??null}))';
-  return once(s,a,'const promoTerms=await sb.rpc("goxion_promociones_vigencia_contratos_v1",{p_cliente_id:'+(admin?'null':'clienteId')+'});\nif(promoTerms.error)console.error("No fue posible cargar vigencias promocionales",promoTerms.error.code);\n'+b);
+  return once(s,a,'const promoTerms=await '+(admin?'sb':'supabase')+'.rpc("goxion_promociones_vigencia_contratos_v1",{p_cliente_id:'+(admin?'null':'clienteId')+'});\nif(promoTerms.error)console.error("No fue posible cargar vigencias promocionales",promoTerms.error.code);\n'+b);
 }
 for(const [name,fn] of [['acciones-financieras',finance],['admin-datos',s=>reader(s,true)],['mi-espacio',s=>reader(s,false)]]){
  const dir=path.join(input,name),dest=path.join(output,name);
