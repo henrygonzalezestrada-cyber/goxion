@@ -11,11 +11,12 @@ const uid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const id=uid(1),regular=uid(2),contract=uid(3),vix=uid(4),prime=uid(5),promo=uid(6);
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const day=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+const endDate=date=>{const [y,m,d]=date.split('-').map(Number);const e=new Date(Date.UTC(y,m+2,1));return e.toISOString().slice(0,7)+'-'+String(Math.min(d,new Date(Date.UTC(e.getUTCFullYear(),e.getUTCMonth()+1,0)).getUTCDate())).padStart(2,'0')};
 const period=today.slice(0,7)+'-01',prev=new Date(Date.parse(period+'T12:00:00Z')-86400000).toISOString().slice(0,7)+'-01';
 const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].map(([d,p,a,c,m],i)=>({cargo_id:uid(20+i),ciclo_id:p===prev?uid(30):uid(31),acceso_id:uid(40+a),cliente_servicio_id:contract,periodo:p,vence:day(d),base_centavos:4900,principal_centavos:4900,total_centavos:c,mora_centavos:m,descuento_centavos:0,descuento_total_centavos:0,pagado:false,ordinal:a,servicio:'Vix Premium (x2)'}));
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
 const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
-const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
+const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-864000000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
@@ -34,7 +35,7 @@ try{
    if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
    if(action==='b2_cotizar_ciclo')return json({ok:true,resultado:{ok:true,cargos:rows,comprobante_en_revision:false}});
    if(action==='simular_calendario_beta')return json({ok:true,calendario:{servicios:[]},persistencia:{configuracion:{},accesos:{}}});
-   if(action==='promocion_adquirir'){writes.push(data);if(++calls===1)return route.abort();return json({ok:true,resultado:{adquisicion:{adquisicion_id:uid(100),reutilizada:true}}});}
+   if(action==='promocion_adquirir'){writes.push(data);if(++calls===1)return route.abort();return json({ok:true,resultado:{adquisicion:{adquisicion_id:uid(100+calls),reutilizada:calls===2,fecha_contratacion:data.fecha_contratacion,fecha_fin_cobertura:endDate(data.fecha_contratacion)}}});}
    if(action==='agregar_servicio_cliente')throw Error('Unexpected ordinary acquisition');
    return json({ok:true,clientes:[],periodos:[],solicitudes:[],estados:[],tratos:[],reportes:[],notificaciones:[],comprobantes:[],revision:[],resultado:{ok:true}});
   });
@@ -61,10 +62,17 @@ try{
   await select.waitFor();assert.equal(await select.locator('optgroup[label="Promociones vigentes"] option').count(),1);
   assert.match(await select.locator('option[value="promo:'+promo+'"]').innerText(),/\$99 total \/ 3 meses/);
   await select.selectOption('promo:'+promo);assert.equal(await dlg.locator('[data-renewal]').isVisible(),false);
+  await dlg.locator('[name=promo_date]').fill(day(-1));await dlg.getByText('Finaliza el',{exact:false}).waitFor();
   await dlg.getByRole('button',{name:'Contratar promoción'}).click();
   await dlg.getByRole('button',{name:'Completar promoción'}).waitFor({timeout:15000});
-  await dlg.getByRole('button',{name:'Completar promoción'}).click();await dlg.getByText('Promoción contratada.',{exact:true}).waitFor();
-  assert.equal(writes.length,2);assert.deepEqual(writes[0],writes[1]);assert.equal(writes[0].promocion_id,promo);assert.equal(writes[0].cliente_id,regular);assert.equal(writes[0].periodo_inicio,period);assert.equal(writes[0].revision,1);assert.deepEqual(errors,[]);
+  await dlg.getByRole('button',{name:'Completar promoción'}).click();await dlg.getByText('Promoción contratada.',{exact:false}).waitFor();
+  assert.equal(writes.length,2);assert.deepEqual(writes[0],writes[1]);assert.equal(writes[0].promocion_id,promo);assert.equal(writes[0].cliente_id,regular);assert.equal(writes[0].fecha_contratacion,day(-1));assert.equal(writes[0].origen,'admin-servicios-fecha-v3');assert.equal(writes[0].revision,1);
+  for(const date of [today,day(-1)]){
+   await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});await page.locator('[data-client="'+regular+'"]').first().click();
+   await page.locator('[data-feature="add-service"]:visible').first().click();await select.selectOption('promo:'+promo);await dlg.locator('[name=promo_date]').fill(date);
+   await dlg.getByRole('button',{name:'Contratar promoción'}).click();await dlg.getByText('Promoción contratada.',{exact:false}).waitFor();
+  }
+  assert.equal(writes.length,4);assert.equal(writes[2].fecha_contratacion,today);assert.equal(writes[3].fecha_contratacion,day(-1));assert.equal(new Set([writes[0].operation_id,writes[2].operation_id,writes[3].operation_id]).size,3);assert.deepEqual(errors,[]);
   console.log('Admin promociones y deuda por periodo '+width+'px PASS');await page.close();
  }
 }finally{await browser.close();server.kill()}
