@@ -34,7 +34,7 @@ try{
    if(action==='listar_admin')return json({ok:true,estados:[account]});
    if(action==='estado_operativo_admin'){
     writes.push(data);
-    if(writes.length===1){period=second;return json({ok:false,error:'FIN_SALDO_O_PERIODO_DESACTUALIZADO',code:'FIN_SALDO_O_PERIODO_DESACTUALIZADO'},409)}
+    if(writes.length===1){period=second;return json({ok:false,error:'FIN_SALDO_O_PERIODO_DESACTUALIZADO',codigo:'FIN_SALDO_O_PERIODO_DESACTUALIZADO'},409)}
     suspended=true;return json({ok:true,resultado:{ok:true,estado:'suspendido'}});
    }
    return json({ok:true,clientes:[],periodos:[],solicitudes:[],estados:[],tratos:[],reportes:[],notificaciones:[],comprobantes:[],resultado:{ok:true}});
@@ -54,7 +54,7 @@ try{
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('goxion:realtime',{detail:{scope:'resync'}})));
   await page.waitForTimeout(1500);
   await cta.click();
-  await dlg.getByRole('button',{name:'Consultar periodo actual'}).waitFor();
+  try{await dlg.getByRole('button',{name:'Consultar periodo actual'}).waitFor({timeout:8000})}catch(err){console.error('QA solicitud:',writes.length,'estado:',await dlg.locator('[role=status]').textContent());throw err}
   assert.equal(writes.length,1);
   assert.equal(writes[0].periodo,first);
   assert.equal(await reason.inputValue(),'QA decisión administrativa');
