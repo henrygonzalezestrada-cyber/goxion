@@ -62,3 +62,23 @@ y compatibilidad. Tras autorización del propietario: respaldo y verificación
 previa, SQL compatible → Edge → frontend; comprobaciones post-despliegue,
 comparación del historial y rollback si no coincide. No cambiar por fuera
 de la ruta Index/Mi Espacio, diseño ni datos contables históricos.
+
+## Ronda 2 · checkpoint (8/dic)
+- A5/A6: alta ordinaria y recuperación de la misma alta pueden llegar a su dueño
+  canónico con sesión/conexión aunque la lectura general esté vencida. La RPC
+  verifica precio, estado, identidad y ciclo. Suspender/marcar pendiente usa la
+  validación atómica del periodo y conserva el motivo ante un conflicto.
+- Clasificación: directa con revalidación atómica (alta ordinaria, decisión de
+  estado, captura externa); advertir/confirmar (estado, importe, fecha);
+  conservar protección para cambios de calendario, cancelación con movimientos
+  y edición que requiera conciliar el saldo; no saltarse autorización, stock
+  ni obligaciones. La política remanente está abierta, no se da A5/A6 por cerrada.
+- A4: módulos de calendario/cartera/acreditación/caja y fixtures #256 reunidos
+  como QA, no migraciones de lanzamiento. La adquisición independiente de
+  paquetes, la exclusión del cobro ordinario, B2 y cotización común aún deben
+  completarse y validarse antes de cualquier activación.
+- Pruebas locales antes del fallo del entorno: contrato visual, 30 controles
+  de recordatorios, 46 comprobaciones de pagos parciales aprobadas.
+  La ejecución SQL interrumpida no se cuenta como PASS; se verificó rollback
+  (0 adquisiciones nuevas, 14 pagos previos en QA). Pendiente CI y prueba de
+  adquisición real. Candidato no publicado; main no modificado.
