@@ -50,3 +50,12 @@ Resultado observado: ...
 - `FIN_FECHA_ANTES_PERIODO`: la fecha antecede al periodo que se está acreditando; revisar el periodo, no forzar la captura.
 - `FIN_FECHA_REQUIERE_CONCILIACION`: cambios contractuales/comerciales, prórrogas, abonos o mora materializada posterior impiden reconstruir el saldo con certeza. Revisar historial; no eliminar cargos manualmente.
 - `FIN_SALDO_O_PERIODO_DESACTUALIZADO` conserva la guarda del importe al confirmar, también cuando se elige otra fecha.
+
+### Captura flexible — candidato 08/dic/2026
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| `FIN_ASIGNACIONES_INVALIDAS` | Selección vacía, repetida, importe no positivo, superior al saldo o formato inválido. | Seleccionar obligaciones e indicar el dinero aplicado a cada una. |
+| `FIN_ABONO_MORA_REQUIERE_CONCILIACION` | Abono mensual con mora sin atribución verificable en el motor. | Conciliar mora antes de abonar; no inventar una distribución en caja. |
+| `FIN_SALDO_O_PERIODO_DESACTUALIZADO` | Cambió el periodo o alguna obligación desde la lectura. | Reconsultar, revisar importe y confirmar nuevamente sin cerrar el diálogo. |
+| `ADMIN_TIMEOUT` | No se recibió respuesta; no prueba que el motor no acreditó. | Reintentar con los mismos datos y clave, o verificar el historial. |

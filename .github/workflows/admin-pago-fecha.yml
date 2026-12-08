@@ -5,6 +5,9 @@ on:
       - 'admin.html'
       - 'panel-admin/app.js'
       - 'scripts/admin-pago-fecha-browser.mjs'
+      - 'scripts/admin-pago-seleccion-browser.mjs'
+      - 'scripts/prepare-admin-pago-seleccion-edge.mjs'
+      - 'supabase/migrations/*admin_pago_externo_seleccion.sql'
       - 'scripts/prepare-admin-pago-fecha-edge.mjs'
       - 'supabase/migrations/*admin_pago_fecha_efectiva.sql'
       - '.github/workflows/admin-pago-fecha.yml'
@@ -25,5 +28,8 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node scripts/admin-pago-fecha-browser.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
+      - run: node scripts/admin-pago-seleccion-browser.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

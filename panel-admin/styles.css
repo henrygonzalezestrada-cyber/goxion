@@ -351,3 +351,9 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 @media(max-width:350px){.statement-total{gap:.4rem;font-size:.875rem}}
 
 .gx-fin-amount-warning {color:var(--bad)}
+
+/* Same financial dialog: selected obligations and their allocations. */
+.gx-fin-payment-choice {display:grid;gap:.4rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.gx-fin-payment-choice .gx-fin-check span {min-width:0;overflow-wrap:anywhere}
+.gx-fin-payment-choice [hidden],.gx-fin-retry[hidden] {display:none!important}
+.gx-fin-retry {justify-self:start;padding:.5rem .75rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
