@@ -62,6 +62,7 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
  }
  let q=W("Marcar periodo como pagado","Consultando el periodo y el importe real de "+E.name+"…");
  if(!q)return;
+ const periodo=F(q.fields,"Periodo que deseas acreditar","select","");periodo.parentElement.hidden=true;periodo.disabled=true;
  const hoy=le(),dia=F(q.fields,"Fecha en que recibiste el pago","date",hoy,{required:"",max:hoy});
  const tabla=r("div","gx-fin-table"),mora=r("p",""),estado=r("p","");
  estado.setAttribute("role","status");mora.setAttribute("role","status");
@@ -71,17 +72,25 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
  const ref=F(q.fields,"Origen o referencia del comprobante","textarea","",{required:"",minlength:8,maxlength:240,placeholder:"Ej. transferencia recibida por WhatsApp, referencia..."});
  const confirma=ue(q.fields,"Confirmo que revisé el comprobante y recibí el importe completo.");
  const diferencia=r("p","gx-fin-amount-warning");diferencia.setAttribute("role","status");q.fields.append(diferencia);
- let cot=null,pendiente=false,peticion=0,ultimaDia="",editado=false,flexible=false,filas=[],intentoIncierto=null,conservadas=new Map;
+ let cot=null,pendiente=false,peticion=0,ultimaConsulta="",editado=false,flexible=false,filas=[],intentoIncierto=null,conservadas=new Map;
  const abierto=()=>q.d.isConnected&&q.d.open;
  const cents=()=>Math.round(Number(importe.value)*100);
  const seleccion=()=>filas.filter(f=>f.check.checked);
- const saldoElegido=()=>seleccion().reduce((n,f)=>n+f.row.saldo_pendiente_centavos,0);
+ const decisionActiva=f=>f.moraCheck?.checked===true&&f.check.checked;
+ const objetivo=f=>decisionActiva(f)?Math.round(Number(f.moraValor.value)*100):Number(f.row.mora_centavos||0);
+ const saldoAplicable=f=>f.row.saldo_pendiente_centavos-Number(f.row.mora_centavos||0)+objetivo(f);
+ const saldoElegido=()=>seleccion().reduce((n,f)=>n+saldoAplicable(f),0);
+ const saldoPeriodo=()=>cot.total_pendiente_centavos+seleccion().reduce((n,f)=>n+saldoAplicable(f)-f.row.saldo_pendiente_centavos,0);
+ const decisionesValidas=()=>seleccion().every(f=>!decisionActiva(f)||(f.moraValor.value!==""&&Number.isSafeInteger(objetivo(f))&&objetivo(f)>=0&&objetivo(f)<=f.row.mora_maxima_centavos&&f.moraMotivo.value.trim().length>=3&&f.moraValor.validity.valid));
  const asignaciones=()=>seleccion().map(f=>({origen_tipo:f.row.origen_tipo,origen_id:f.row.origen_id,
   monto_centavos:seleccion().length===1?cents():Math.round(Number(f.amount.value)*100),
-  saldo_esperado_centavos:f.row.saldo_pendiente_centavos}));
- const conciliado=()=>!pendiente&&!!cot&&cot.fecha_calculo===dia.value&&importe.validity.valid&&(!flexible?cents()===cot.total_pendiente_centavos:
-  asignaciones().length>0&&asignaciones().every(a=>Number.isSafeInteger(a.monto_centavos)&&a.monto_centavos>0&&
-  a.monto_centavos<=a.saldo_esperado_centavos&&(a.monto_centavos===a.saldo_esperado_centavos||filas.find(f=>f.row.origen_id===a.origen_id).row.admite_abono===true))
+  saldo_esperado_centavos:f.row.saldo_pendiente_centavos,
+  ...(decisionActiva(f)?{mora_original_centavos:f.row.mora_centavos,mora_objetivo_centavos:objetivo(f),motivo_mora:f.moraMotivo.value.trim()}:{})}));
+ const conciliado=()=>!pendiente&&!!cot&&cot.fecha_calculo===dia.value&&(periodo.disabled||!periodo.value||periodo.value===cot.periodo)&&importe.validity.valid&&(!flexible?cents()===cot.total_pendiente_centavos:
+  asignaciones().length>0&&decisionesValidas()&&asignaciones().every(a=>{
+   const f=filas.find(f=>f.row.origen_id===a.origen_id),saldo=saldoAplicable(f);
+   return Number.isSafeInteger(a.monto_centavos)&&a.monto_centavos>0&&a.monto_centavos<=saldo&&(a.monto_centavos===saldo||f.row.admite_abono===true);
+  })
   &&asignaciones().reduce((n,a)=>n+a.monto_centavos,0)===cents());
  const datosActuales=()=>{const comun={cliente_id:y,periodo:cot.periodo,fecha_pago:dia.value,evidencia_nota:ref.value.trim(),confirmado:true};return flexible?{...comun,asignaciones:asignaciones()}:{...comun,monto_centavos:cents()}};
  const puede=()=>conciliado()&&ref.value.trim().length>=8&&confirma.checked&&(!intentoIncierto||JSON.stringify(datosActuales())===intentoIncierto);
@@ -89,8 +98,11 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
   let total=flexible?saldoElegido():cot?.total_pendiente_centavos;
   diferencia.hidden=!cot||pendiente||(!flexible&&(!importe.value||!importe.validity.valid||conciliado()));
   if(cot&&!pendiente&&flexible){
+   const natural=filas.reduce((n,f)=>n+Number(f.row.mora_centavos||0),0),decidida=seleccion().reduce((n,f)=>n+objetivo(f)-Number(f.row.mora_centavos||0),natural);
+   mora.textContent=(natural>0?"Mora al "+he(dia.value)+": "+Re(natural)+".":"Sin mora para la fecha seleccionada.")+(seleccion().some(decisionActiva)?" Con tu decisión: "+Re(decidida)+".":"");
    if(!seleccion().length)diferencia.textContent="Selecciona lo que quieres acreditar.";
-   else if(conciliado())diferencia.textContent="Quedará pendiente del periodo: "+Re(cot.total_pendiente_centavos-cents())+".";
+   else if(!decisionesValidas())diferencia.textContent="Revisa el importe y motivo de la decisión de mora.";
+   else if(conciliado())diferencia.textContent="Quedará pendiente del periodo: "+Re(saldoPeriodo()-cents())+".";
    else if(seleccion().some(f=>f.row.admite_abono!==true&&(seleccion().length===1?cents():Math.round(Number(f.amount.value)*100))<f.row.saldo_pendiente_centavos))
     diferencia.textContent="Este abono mensual tiene mora. Requiere conciliación para identificar el importe de mora sin alterar el historial.";
    else diferencia.textContent="Comprueba los importes elegidos: el pago no puede exceder el saldo ni ser cero.";
@@ -104,25 +116,35 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
  function actualizarSeleccion(reset=false){
   const activos=seleccion(),varios=activos.length>1;
   importe.readOnly=varios;
-  for(const f of filas){f.amount.hidden=!varios||!f.check.checked;f.amount.disabled=f.amount.hidden;f.amount.required=!f.amount.hidden;}
+  for(const f of filas){
+   f.amount.hidden=!varios||!f.check.checked;f.amount.disabled=f.amount.hidden;f.amount.required=!f.amount.hidden;
+   if(f.moraCheck){f.moraCheck.disabled=!f.check.checked;f.moraFields.hidden=!decisionActiva(f);f.moraValor.disabled=f.moraFields.hidden;f.moraMotivo.disabled=f.moraFields.hidden;f.moraMotivo.required=!f.moraFields.hidden;}
+  }
   if(reset||varios)importe.value=(activos.reduce((n,f)=>n+Math.round(Number(f.amount.value)*100),0)/100).toFixed(2);
   confirma.checked=false;ajustar();
  }
  async function cotizar(forzar=false){
-  const fecha=dia.value;if(fecha===ultimaDia&&pendiente)return;
-  if(!forzar&&fecha===ultimaDia&&cot?.fecha_calculo===fecha)return;
+  const fecha=dia.value,seleccionPeriodo=periodo.disabled?null:periodo.value||null,clave=fecha+"|"+(seleccionPeriodo||"");if(clave===ultimaConsulta&&pendiente)return;
+  if(!forzar&&clave===ultimaConsulta&&cot?.fecha_calculo===fecha)return;
   if(filas.length)conservadas=new Map(editado?filas.map(f=>[f.row.origen_id,{checked:f.check.checked,amount:f.amount.value}]):[]);
   const recibido=importe.value;
-  ultimaDia=fecha;const ticket=++peticion;cot=null;pendiente=true;confirma.checked=false;flexible=false;filas=[];
+  ultimaConsulta=clave;const ticket=++peticion;cot=null;pendiente=true;confirma.checked=false;flexible=false;filas=[];
   importe.readOnly=false;tabla.replaceChildren();mora.textContent="";diferencia.hidden=true;retry.hidden=true;estado.className="";
   q.p.textContent=E.name+" · Consultando la fecha del pago.";
   q.submit.textContent="Acreditar pago";q.submit.disabled=true;
   if(!fecha||!dia.validity.valid){pendiente=false;estado.textContent="Selecciona una fecha válida del pago.";return}
   estado.textContent="Calculando saldo para el "+he(fecha)+"…";
   try{
-   const j=await d("admin_cotizar_pago_externo",{cliente_id:y,fecha_pago:fecha});
-   if(!abierto()||ticket!==peticion||dia.value!==fecha)return;
+   const j=await d("admin_cotizar_pago_externo",{cliente_id:y,fecha_pago:fecha,...(seleccionPeriodo?{periodo:seleccionPeriodo}:{})});
+   if(!abierto()||ticket!==peticion||dia.value!==fecha||(seleccionPeriodo&&periodo.value!==seleccionPeriodo))return;
    if(j?.ok!==!0||String(j.cliente_id)!==String(y)||j.fecha_calculo!==fecha||!Number.isSafeInteger(j.total_pendiente_centavos)||j.total_pendiente_centavos<=0||!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(j.periodo))throw Error("No hay un saldo conciliado para esa fecha.");
+   if(seleccionPeriodo&&seleccionPeriodo!==j.periodo)throw Error("El motor devolvió otro periodo. Vuelve a consultar.");
+   const disponibles=(Array.isArray(j.periodos_disponibles)?j.periodos_disponibles:[]).map(x=>x.periodo).filter(p=>/^\d{4}-(0[1-9]|1[0-2])-01$/.test(p));
+   if(disponibles.includes(j.periodo)){
+    periodo.replaceChildren();for(const p of new Set(disponibles))re(periodo,p,p.slice(0,7));
+    periodo.value=j.periodo;periodo.disabled=disponibles.length<2;periodo.parentElement.hidden=disponibles.length<2;
+    ultimaConsulta=fecha+"|"+(periodo.disabled?"":j.periodo);
+   }
    cot=j;pendiente=false;const total=j.total_pendiente_centavos;
    const rows=(j.obligaciones||[]).filter(x=>!x.liquidado&&x.saldo_pendiente_centavos>0);
    flexible=j.modo_captura==="seleccion_v1"&&rows.length>0&&rows.every(x=>["acceso","mensual"].includes(x.origen_tipo)&&/^[0-9a-f-]{36}$/.test(x.origen_id||"")&&Number.isSafeInteger(x.saldo_pendiente_centavos)&&typeof x.admite_abono==="boolean")&&new Set(rows.map(x=>x.origen_id)).size===rows.length&&rows.reduce((n,x)=>n+x.saldo_pendiente_centavos,0)===total;
@@ -139,7 +161,23 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
      const amount=r("input");amount.type="number";amount.min="0.01";amount.max=(row.saldo_pendiente_centavos/100).toFixed(2);amount.step="0.01";
      amount.value=conservadas.get(row.origen_id)?.amount??amount.max;amount.setAttribute("aria-label","Importe de "+nombre+" "+(filas.length+1));amount.hidden=true;amount.disabled=true;
      const f={row,check,amount};filas.push(f);const box=r("div","gx-fin-payment-choice");box.append(label,amount);tabla.append(box);
-     check.addEventListener("change",()=>{editado=true;actualizarSeleccion(true)});
+     if(row.admite_decision_mora===true&&Number.isSafeInteger(row.mora_centavos)&&Number.isSafeInteger(row.mora_maxima_centavos)&&row.mora_maxima_centavos>=row.mora_centavos){
+      const decLabel=r("label","gx-fin-check gx-fin-mora-check"),dec=r("input");dec.type="checkbox";decLabel.append(dec,r("span","","Decidir mora de "+nombre));
+      const fields=r("div","gx-fin-mora-fields");fields.hidden=true;
+      const valor=F(fields,"Mora a aplicar (MXN) · "+nombre,"number",(row.mora_centavos/100).toFixed(2),{min:"0",max:(row.mora_maxima_centavos/100).toFixed(2),step:"0.01"});
+      const motivo=F(fields,"Motivo de la decisión · "+nombre,"text","",{minlength:3,maxlength:160,placeholder:"Ej. acuerdo con cliente o excepción autorizada"});
+      fields.append(r("p","","Mora automática: "+Re(row.mora_centavos)+". Puedes ajustarla o escribir 0 para condonarla en esta operación."));
+      f.moraCheck=dec;f.moraFields=fields;f.moraValor=valor;f.moraMotivo=motivo;box.append(decLabel,fields);
+      const cambiarMora=()=>{
+       const anterior=Number(amount.max),antes=Number(amount.value);
+       amount.max=(Math.max(0,saldoAplicable(f))/100).toFixed(2);
+       if(antes===anterior||!amount.value)amount.value=amount.max;
+       editado=true;actualizarSeleccion(true);
+      };
+      dec.addEventListener("change",cambiarMora);valor.addEventListener("input",cambiarMora);
+      motivo.addEventListener("input",()=>{confirma.checked=false;ajustar()});
+     }
+     check.addEventListener("change",()=>{if(f.moraCheck&&!check.checked&&f.moraCheck.checked){f.moraCheck.checked=false;const anterior=Number(amount.max);amount.max=(row.saldo_pendiente_centavos/100).toFixed(2);if(Number(amount.value)===anterior)amount.value=amount.max}editado=true;actualizarSeleccion(true)});
      amount.addEventListener("input",()=>{editado=true;actualizarSeleccion()});
     }
    }else for(const row of rows)tabla.append(R("Vence "+row.vencimiento,"Saldo a la fecha del pago",Re(row.saldo_pendiente_centavos)));
@@ -157,6 +195,7 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
    cot=null;pendiente=false;estado.textContent=error.message;estado.className="gx-fin-error";retry.hidden=false;ajustar();
   }
  }
+ periodo.addEventListener("change",()=>{editado=false;filas=[];conservadas=new Map;confirma.checked=false;importe.value="";void cotizar(true)});
  dia.addEventListener("input",()=>void cotizar());
  dia.addEventListener("change",()=>void cotizar());
  retry.addEventListener("click",()=>void cotizar(true));
@@ -168,7 +207,7 @@ function Ts(e,t,n){let a=Xt(t.obligaciones),i=[...a].sort((r,s)=>String(r.vence|
    if((await d(flexible?"admin_registrar_pago_externo_seleccion":"admin_registrar_pago_externo",{...datos,operation_id:l(datos)}))?.ok!==!0)throw Error("No se recibió confirmación del motor.");
   }catch(error){
    if(!error.status||error.status>=500||[408,429].includes(error.status)){pagosEnConfirmacion.set(y,{datos,accion:flexible?"admin_registrar_pago_externo_seleccion":"admin_registrar_pago_externo"});intentoIncierto=JSON.stringify(datos);error.message="No se confirmó el resultado. Reintenta con los mismos datos; no se generará otra operación. "+error.message;}
-   if(error.code==="FIN_SALDO_O_PERIODO_DESACTUALIZADO"||/saldo.*desactualizado|periodo.*desactualizado/i.test(error.message)){
+   if(["FIN_SALDO_O_PERIODO_DESACTUALIZADO","FIN_MORA_DESACTUALIZADA","FIN_PERIODO_NO_DISPONIBLE"].includes(error.code)||/saldo.*desactualizado|periodo.*desactualizado/i.test(error.message)){
     pagosEnConfirmacion.delete(y);intentoIncierto=null;cot=null;confirma.checked=false;retry.hidden=false;estado.textContent="El saldo cambió. Consulta de nuevo antes de acreditar.";ajustar();
    }
    throw error;

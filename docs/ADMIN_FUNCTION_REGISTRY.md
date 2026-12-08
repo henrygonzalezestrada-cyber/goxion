@@ -370,3 +370,38 @@ reactivaciones, bajas y modificaciones de servicios para reemplazar
 bloqueos corregibles por decisiones guiadas, (4) diagnóstico accionable
 y reducción de esperas de recordatorios/operaciones; medir en QA y
 producción después de autorización. No alterar Index ni Ayuda en este bloque.
+
+### Ronda 1 · A2/A3 (08/dic/2026) — candidato #257
+
+Se amplía el mismo diálogo de captura, no se publica aún. A3 elige entre
+periodos realmente abiertos por el motor B2, sin crear ciclos ficticios:
+la cotización y el escritor comparten el periodo explícito. Se conserva la
+ruta por defecto y se revalida la fecha histórica; no se acredita un periodo
+cerrado, no preparado ni retrospectivo sin evidencia.
+
+A2 registra componentes de los nuevos parciales mensuales en la misma fila:
+principal restante, mora restante y mora generada. Se mantiene la tasa
+existente y el tope acumulado, sin generar mora sobre mora en estos parciales.
+El importe de mora realmente cobrado sale de la respuesta canónica y no de
+una estimación del total. Una decisión de Admin por obligación puede subir,
+reducir o condonar la mora hasta el límite comercial vigente, con motivo
+obligatorio; se auditan la mora original y la elegida en la evidencia existente.
+La fecha efectiva sigue determinando puntualidad y no cambia el historial.
+La decisión es parte de la misma transacción de pago, no un descuento ficticio
+ni un segundo ingreso. Los parciales históricos sin componentes comprobables
+no se reconstruyen por inferencia. La condonación autónoma sin ingreso real
+requiere un flujo de ajuste no monetario separado, no un pago de cero.
+
+**QA aislada (ROLLBACK):** A1 regresión, A3 segundo periodo con el anterior
+abierto / cierre del anterior y preservación del abono / periodo inexistente;
+A2 parcial con mora → saldo separado → fecha posterior sin capitalización →
+cierre; decisión de mora puntual, condonación parcial mensual y B2, ajuste
+por acceso, importe fuera del tope, mora obsoleta y replay. Las definiciones
+productivas necesarias para simular el motor actual se cargaron en esa misma
+transacción revertida. Smoke visual, recordatorios y parcial atómico aprobado.
+Delta Edge v19 validado contra huella. CI de Chromium/WebKit preparada para
+los nuevos componentes (320/390 px); no promover antes de resultado.
+
+Las migraciones 202612080002, 003 y 004 dependen de la 001 y del motor de base
+f2c536c. Validar huellas y compatibilidad al integrar la rama de prepago:
+no sobrescribir las modificaciones de uno u otro bloque.

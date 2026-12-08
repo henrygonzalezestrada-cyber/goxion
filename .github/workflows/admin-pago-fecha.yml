@@ -6,6 +6,10 @@ on:
       - 'panel-admin/app.js'
       - 'scripts/admin-pago-fecha-browser.mjs'
       - 'scripts/admin-pago-seleccion-browser.mjs'
+      - 'scripts/admin-pago-mora-periodos-browser.mjs'
+      - 'supabase/migrations/*admin_pago_externo_periodos.sql'
+      - 'supabase/migrations/*admin_abonos_mora_mensual.sql'
+      - 'supabase/migrations/*admin_decision_mora.sql'
       - 'scripts/prepare-admin-pago-seleccion-edge.mjs'
       - 'supabase/migrations/*admin_pago_externo_seleccion.sql'
       - 'scripts/prepare-admin-pago-fecha-edge.mjs'
@@ -31,5 +35,8 @@ jobs:
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}
       - run: node scripts/admin-pago-seleccion-browser.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
+      - run: node scripts/admin-pago-mora-periodos-browser.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

@@ -59,3 +59,11 @@ Resultado observado: ...
 | `FIN_ABONO_MORA_REQUIERE_CONCILIACION` | Abono mensual con mora sin atribución verificable en el motor. | Conciliar mora antes de abonar; no inventar una distribución en caja. |
 | `FIN_SALDO_O_PERIODO_DESACTUALIZADO` | Cambió el periodo o alguna obligación desde la lectura. | Reconsultar, revisar importe y confirmar nuevamente sin cerrar el diálogo. |
 | `ADMIN_TIMEOUT` | No se recibió respuesta; no prueba que el motor no acreditó. | Reintentar con los mismos datos y clave, o verificar el historial. |
+
+### A2/A3 · decisión de mora y periodos (candidato)
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| `FIN_PERIODO_NO_DISPONIBLE` | No existe un periodo abierto y preparado para ese cliente. | Elegir un periodo disponible; no crear cargos en fechas inexistentes. |
+| `FIN_MORA_DECISION_INVALIDA` | El objetivo excede el tope comercial, falta motivo o la atribución previa no es verificable. | Corregir la decisión o conciliar el saldo histórico. |
+| `FIN_MORA_DESACTUALIZADA` | La mora natural cambió desde la cotización. | Reconsultar y confirmar la decisión actualizada; no aplicar por fuerza un saldo anterior. |

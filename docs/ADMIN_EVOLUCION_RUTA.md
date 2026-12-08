@@ -33,8 +33,8 @@ actualizan por evidencia, no por porcentaje estimado.
 | Ronda / bloque | Alcance y criterio de cierre | Estado inicial |
 |---|---|---|
 | 1 · A1 Captura flexible | Un solo flujo: importe real, selección de accesos y abonos, saldo restante, recibo único, replay. | Probado en borrador #257; integración final pendiente |
-| 1 · A2 Mora y abonos | Decisión administrativa explícita sobre aplicar/ajustar/condonar mora con motivo y trazabilidad; atribución mensual y B2 consistente; no reescribir pagos aprobados. | Pendiente |
-| 1 · A3 Periodos y B2 | Elegir periodo cobrable, convivir con periodos simultáneos y renovar accesos independientemente sin confundir vencimiento o cobertura. | Base oficial #255; selector y QA faltantes |
+| 1 · A2 Mora y abonos | Decisión administrativa explícita sobre aplicar/ajustar/condonar mora con motivo y trazabilidad; atribución mensual y B2 consistente; no reescribir pagos aprobados. | QA SQL aprobada; navegador en CI. Decisión durante captura con ingreso real; legado ambiguo y ajuste sin ingreso requieren conciliación aparte. |
+| 1 · A3 Periodos y B2 | Elegir periodo cobrable, convivir con periodos simultáneos y renovar accesos independientemente sin confundir vencimiento o cobertura. | Selector y QA SQL aprobados en #257; navegador en CI. |
 | 2 · A4 Promociones y prepago | Catálogo, adquisición real, contrato, vigencia y renovación, beneficios en cotización común, exclusión de cargos ordinarios ya cubiertos, recibos y saldos, sin doble ingreso. | Parcial #256 |
 | 2 · A5 Gestión de servicios/cuenta | Altas, ediciones de fechas/precios, suspensión/reactivación, baja/cancelación; permitir decisiones con consecuencias claras y preservar obligaciones/historial. | Auditar e implementar |
 | 2 · A6 Libertad administrativa | Inventario de guardas por operación: permitir directamente, advertir/confirmar, proteger. Reusar validación servidor en operaciones autónomas; resolver en pantalla los conflictos corregibles. | Parcial #257 solo captura externa |
