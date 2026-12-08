@@ -1,0 +1,64 @@
+# GOXION Admin · Ruta de evolución operativa
+**08/12/2026 · Candidato de trabajo, sin promoción a producción**
+
+Objetivo: preservar el diseño aprobado. Admin decide y el motor valida, ejecuta,
+explica y conserva evidencia. No confundir protecciones de integridad con reglas
+de autoservicio. Una advertencia accionable sustituye a un bloqueo corregible;
+autorización, idempotencia, dinero real e historial no se desactivan.
+
+## Estado de partida
+- Oficial: PR #254 (fecha efectiva de pago, mora calculada a esa fecha), PR #255
+  (catálogo de promociones y periodos B2 simultáneos), base main
+  `f2c536cf4564b6510cb7c2f0890a6d0e1ff6b88b`.
+- Borrador #256: circuito de prepago/promociones; todavía falta integración
+  completa con adquisición, contrato, cotización común, recibos y consumidores.
+  No contabilizar una promoción como pago real sin evidencia.
+- Borrador #257: captura flexible desde Marcar pagado, selección de servicios y
+  montos, parcial mensual sin mora, parcial B2 con mora atribuida, liquidación
+  múltiple, reconsulta de la misma fecha, revalidación de captura aunque falle
+  la lectura general, recuperación idempotente en sesión y caché de detalle
+  hasta 90 s con realtime; mismo motor canónico.
+- QA #257: transacciones ficticias revertidas; saldo, cierre, mora, permisos,
+  duplicados y replay validados. CI de fecha real y selección pasó en Chromium
+  y WebKit (320/390 px), y CI de promociones/vencimientos pasó. Se comprobó
+  que la suite global falla en las mismas tres pruebas que main: aviso de
+  novedades/cola legal, opiniones oficiales y browser smoke. No atribuir al
+  candidato ni declarar que toda la suite está verde.
+
+## Ruta de 12 bloques, 4 rondas
+Se trabaja normalmente en 2–3 bloques compatibles por ronda; un cambio contable
+complejo puede requerir un bloque aislado y una repetición de QA. Los estados se
+actualizan por evidencia, no por porcentaje estimado.
+
+| Ronda / bloque | Alcance y criterio de cierre | Estado inicial |
+|---|---|---|
+| 1 · A1 Captura flexible | Un solo flujo: importe real, selección de accesos y abonos, saldo restante, recibo único, replay. | Probado en borrador #257; integración final pendiente |
+| 1 · A2 Mora y abonos | Decisión administrativa explícita sobre aplicar/ajustar/condonar mora con motivo y trazabilidad; atribución mensual y B2 consistente; no reescribir pagos aprobados. | Pendiente |
+| 1 · A3 Periodos y B2 | Elegir periodo cobrable, convivir con periodos simultáneos y renovar accesos independientemente sin confundir vencimiento o cobertura. | Base oficial #255; selector y QA faltantes |
+| 2 · A4 Promociones y prepago | Catálogo, adquisición real, contrato, vigencia y renovación, beneficios en cotización común, exclusión de cargos ordinarios ya cubiertos, recibos y saldos, sin doble ingreso. | Parcial #256 |
+| 2 · A5 Gestión de servicios/cuenta | Altas, ediciones de fechas/precios, suspensión/reactivación, baja/cancelación; permitir decisiones con consecuencias claras y preservar obligaciones/historial. | Auditar e implementar |
+| 2 · A6 Libertad administrativa | Inventario de guardas por operación: permitir directamente, advertir/confirmar, proteger. Reusar validación servidor en operaciones autónomas; resolver en pantalla los conflictos corregibles. | Parcial #257 solo captura externa |
+| 3 · A7 Resiliencia y diagnósticos | errores accionables, reintento seguro, confirmar resultado incierto, no perder campos, recuperación frente a expiración/red; comprobar operaciones con idempotencia. | Parcial #257 |
+| 3 · A8 Rendimiento y sincronía | medir lecturas y latencia; reducir solicitudes redundantes; realtime, fallback, caché, cambios y visibilidad sin datos obsoletos. | Parcial #257 (caché); medir y ampliar |
+| 3 · A9 Operaciones y recordatorios | auditar recordatorio que queda cargando, notificaciones, prórrogas y reportes; prueba de éxito, timeout, error y reintento, sin enviar avisos reales durante QA. | Pendiente diagnóstico integral |
+| 4 · A10 Coherencia integral | Validar Admin, motor, estado de cuenta, recibos, Finanzas (apertura 15/dic), Mi Espacio e Index como consumidores; conservar el diseño aprobado, sin rutas duplicadas. | Pendiente |
+| 4 · A11 Saneamiento de regresiones | aislar y resolver las tres pruebas ya fallidas en main sin mezclar cambios financieros, ejecutar suite general y pruebas iPhone/WebKit. | Fallos de base confirmados |
+| 4 · A12 Integración y lanzamiento | rama integradora desde main vigente; aplicar #256/#257 y sucesivos cambios en orden, resolver conflictos; QA integral, respaldo y rollback, comparar estados y publicar de manera coordinada con autorización expresa. | Pendiente |
+
+## Puerta de salida común (cada bloque)
+- Casos reales representados mediante fixtures reversibles: cuenta mensual/B2,
+  un/múltiples accesos, fechas reales, lealtad, descuento, mora, prórroga,
+  parcial/cierre, promoción y conflicto, donde corresponda.
+- Una sola fuente contable canónica; reconciliar saldo, recibo y evidencia,
+  no modificar dinero/servicios de clientes reales para probar.
+- Interfaz aprobada; pruebas automatizadas y móvil 320/390 px cuando aplique.
+- Documentar cambio, alcance, limitación, resultado, versión y rollback; marcar
+  listo sólo con evidencia. Si falla QA, corregir antes de avanzar el dependiente.
+
+## Promoción final
+No promover cada ronda por separado. Conservar ramas reversibles, integrar en
+un candidato único desde la versión oficial vigente y verificar migraciones
+y compatibilidad. Tras autorización del propietario: respaldo y verificación
+previa, SQL compatible → Edge → frontend; comprobaciones post-despliegue,
+comparación del historial y rollback si no coincide. No cambiar por fuera
+de la ruta Index/Mi Espacio, diseño ni datos contables históricos.
