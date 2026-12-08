@@ -75,8 +75,8 @@ de la ruta Index/Mi Espacio, diseño ni datos contables históricos.
   ni obligaciones. La política remanente está abierta, no se da A5/A6 por cerrada.
 - A4: módulos de calendario/cartera/acreditación/caja y fixtures #256 reunidos
   como QA, no migraciones de lanzamiento. La adquisición independiente de
-  paquetes, la exclusión del cobro ordinario, B2 y cotización común aún deben
-  completarse y validarse antes de cualquier activación.
+  paquetes y exclusión mensual tienen ahora un delta QA y fixture reversible
+  sin confirmar. B2 y cotización común deben completarse antes de activar.
 - Pruebas locales antes del fallo del entorno: contrato visual, 30 controles
   de recordatorios, 46 comprobaciones de pagos parciales aprobadas.
   La ejecución SQL interrumpida no se cuenta como PASS; se verificó rollback
