@@ -25,7 +25,7 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
-   const account={ok:true,cliente_id:id,periodo,estado:suspended?'suspendido':'pendiente',total_actual:115,total_pendiente_centavos:11500,subtotal:115,desglose:[{concepto:'Saldo',monto:115}]};
+   const account={ok:true,cliente_id:id,periodo:period,estado:suspended?'suspendido':'pendiente',total_actual:115,total_pendiente_centavos:11500,subtotal:115,desglose:[{concepto:'Saldo',monto:115}]};
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
    if(endpoint==='admin-datos'){
     if(failReads)return route.abort();
