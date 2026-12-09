@@ -22,3 +22,17 @@ test('two access identities, three charges: only due today takes primary amount'
  assert.match(html,/Saldo pendiente total","\$166.60/);assert.equal(JSON.stringify(e),before);
  e.statement.obligaciones[0].total_centavos=6600;assert.equal(cx.statement(e,e.statement,String,bal),null);
 });
+
+test('whole prepaid display preserves the separate ordinary statement and uses canonical package cents',()=>{
+ const cx={h:String,he:String,ze:(a,b)=>`${a}: ${b}`};
+ runInNewContext(extract('function gxPrepagoStatement(','function So(')+';this.render=gxPrepagoStatement;',cx);
+ const money=n=>'$'+n.toFixed(2);
+ const pack={nombre:'Prime Video 3 meses',precio_paquete_centavos:9900,meses_por_paquete:3,exigible_hoy_centavos:9900,proximo_cobro:'2026-12-08',cobertura_pagada_hasta:null};
+ const e={statement:{prepagos:[pack,{...pack,exigible_hoy_centavos:0,proximo_cobro:'2027-03-08',cobertura_pagada_hasta:'2027-03-08'}],total_prepago_pendiente_centavos:9900,total_con_prepagos_centavos:14900}};
+ const before=JSON.stringify(e),html=cx.render(e,money);
+ assert.equal((html.match(/\$99\.00 \/ 3 mes/g)||[]).length,2);
+ assert.match(html,/Pago inicial pendiente/);assert.match(html,/Cobertura pagada hasta 2027-03-08/);
+ assert.match(html,/Saldo de paquetes: \$99.00/);assert.match(html,/Saldo combinado: \$149.00/);
+ assert.doesNotMatch(html,/\$33/);assert.equal(JSON.stringify(e),before);
+ assert.equal(cx.render({statement:{}},money),'');
+});
