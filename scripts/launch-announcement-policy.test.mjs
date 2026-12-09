@@ -47,8 +47,10 @@ test("espejo piloto, aceptación apagada, y oficial promoción exacta",()=>{
  assert.match(official,/<html[^>]+data-gx-release-launch="enabled"/);
  assert.match(official,/preview\/mi-espacio-v2\/goxy-heads-mirror.bundle.js/);
  assert.doesNotMatch(official,/preview\/goxion-ai\/goxy-heads.bundle.js/);
- assert.equal((official.match(/release-announcement\.js\?/g)||[]).length,1);
- assert.doesNotMatch(official,/release-announcement-k3\.js/);
+ // K5 was promoted through the K3 source file; never load both editions.
+ assert.equal((official.match(/release-announcement(?:-k3)?\.js\?/g)||[]).length,1);
+ assert.equal((official.match(/release-announcement-k3\.js\?/g)||[]).length,1);
+ assert.doesNotMatch(official,/release-announcement\.js\?/);
  assert.match(fs.readFileSync("ayuda-espejo-feed-v2.html","utf8"),/preview\/mi-espacio-v2\/goxy-heads-mirror.bundle.js/);
  const off=fixture({enabled:false,query:"?launch=enabled&release-preview=1",priorSeen:oldVersion});
  assert.equal(off.version,oldVersion);assert.equal(off.check(),0);
@@ -114,4 +116,22 @@ test("K3 conserva gate de edición, identidad y cola legal en el candidato",()=>
    assert.equal(fixture({...p,...changes}).status(),"skip");
  assert.equal(fixture({...p,estado:"sin_activar"}).status(),"waiting");
  assert.equal(fixture({...p,dialog:true}).status(),"waiting");
+});
+
+test("edición K3/K5 oficial conserva el fallback y la cola legal sin invitación push disponible",()=>{
+ const official={candidate:true,mode:"enabled",account:"ordinary"};
+ const eligible=fixture(official);
+ assert.equal(eligible.version,version);
+ assert.equal(eligible.status(),"ready");
+ assert.equal(eligible.check(),1);
+ const pending=fixture({...official,estado:"pendiente"});
+ assert.equal(pending.status(),"ready");
+ assert.equal(pending.held(),true);
+ for(const changes of [{token:false},{profile:false},{estado:"rechazado"},{blocked:true},{modalAbierto:true}]){
+  const denied=fixture({...official,...changes});
+  assert.equal(denied.check(),0);
+  assert.equal(denied.held(),false);
+ }
+ assert.equal(fixture({...official,priorSeen:version}).check(),0);
+ assert.equal(fixture({...official,mode:"off"}).check(),0);
 });
