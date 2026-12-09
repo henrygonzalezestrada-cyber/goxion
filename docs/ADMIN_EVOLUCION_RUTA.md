@@ -82,3 +82,9 @@ de la ruta Index/Mi Espacio, diseño ni datos contables históricos.
   La ejecución SQL interrumpida no se cuenta como PASS; se verificó rollback
   (0 adquisiciones nuevas, 14 pagos previos en QA). Pendiente CI y prueba de
   adquisición real. Candidato no publicado; main no modificado.
+
+## Prioridad Prime Video (8/dic, QA)
+- Oficial leído, no editado: catálogo Prime Video 3 meses $99 y una adquisición activa con snapshot $33, cero periodos consumidos. No migrar esa adquisición por inferencia.
+- QA transaccional: adquisición real de dos paquetes de $99, replay, servicio mensual $50 independiente, acreditación y precio congelado PASS; integrada con A1–A3, parcial, renovación y caja PASS. El delta de caja se prueba antes/después, no se aplica dos veces.
+- Nuevo aislamiento B2: plan/transición, materialización, previsualización, renovación anticipada, cierre y desactivación excluyen contratos marcados prepago del ciclo ordinario. La fecha del paquete no se escribe en calendario mensual. Retiro de guarda provisional B2 sólo en QA. Fixture: contratar antes y después de activar B2 y acreditar uno sin modificar los cargos ordinarios PASS.
+- Siguiente: cotización/captura común, presentación y validación de consumidores, conciliación explícita del legado; no lanzar todavía.
