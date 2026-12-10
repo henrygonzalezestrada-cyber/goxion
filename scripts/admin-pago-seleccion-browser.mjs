@@ -14,7 +14,7 @@ const due=plus(-3),late=plus(-2),period=due.slice(0,7)+'-01';
 try{
  for(const width of [320,390]){
  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
- const calls=[],writes=[],errors=[];let fail=true,settled=false,failedWrite=false;
+ const calls=[],writes=[],errors=[];let fail=true,incomplete=true,settled=false,failedWrite=false;
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
  await page.routeWebSocket('**/*',s=>s.close());
@@ -33,7 +33,7 @@ try{
   if(action==='admin_cotizar_pago_externo'){
    const fecha=data.fecha_pago;calls.push(fecha);
    if(fail)return json({ok:false,error:'Consulta temporalmente no disponible.'},503);
-   return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:period,modo:'multifecha',modo_captura:'seleccion_v1',fecha_calculo:fecha,total_pendiente_centavos:20000,obligaciones:[
+   return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:period,modo:'multifecha',modo_captura:'seleccion_v1',fecha_calculo:fecha,total_pendiente_centavos:incomplete?20100:20000,obligaciones:[
     {origen_tipo:'acceso',origen_id:'00000000-0000-4000-8000-000000000011',nombre:'Netflix QA',vencimiento:due,saldo_pendiente_centavos:10000,mora_centavos:0,liquidado:false,admite_abono:true},
     {origen_tipo:'acceso',origen_id:'00000000-0000-4000-8000-000000000012',nombre:'Max QA',vencimiento:late,saldo_pendiente_centavos:10000,mora_centavos:0,liquidado:false,admite_abono:true}]}});
   }
@@ -56,6 +56,10 @@ try{
  await dlg.getByText('Consulta temporalmente no disponible.').waitFor();
  assert.equal(await cta.isDisabled(),true);
  fail=false;
+ await dlg.getByRole('button',{name:'Volver a consultar'}).click();
+ await dlg.getByText('El desglose del periodo no coincide con el saldo.',{exact:false}).waitFor();
+ assert.equal(await cta.isDisabled(),true);
+ incomplete=false;
  await dlg.getByRole('button',{name:'Volver a consultar'}).click();
  await dlg.getByText('Sin mora para la fecha seleccionada.').waitFor();
  assert.equal(await amount.inputValue(),'200.00');
@@ -80,9 +84,17 @@ try{
  await dlg.getByText('El intento anterior no se confirmó.',{exact:false}).waitFor();
  await amount.fill('35.00');
  await dlg.getByLabel('Confirmo que recibí el importe indicado y revisé su aplicación.').check();
- await cta.click();
+ if(width===390){
+  await page.reload();
+  await page.locator('[data-client="'+id+'"]').first().click();
+  await page.locator('[data-external-pay="'+id+'"]').click();
+  await dlg.getByRole('heading',{name:'Verificar pago anterior'}).waitFor();
+  assert.equal(writes.length,1);
+  await dlg.getByRole('button',{name:'Reintentar confirmación'}).click();
+ }else await cta.click();
  await page.waitForFunction(()=>!document.querySelector('#gx-fin-dialog'));
  assert.equal(writes.length,2);assert.deepEqual(writes[0],writes[1]);assert.equal(writes[0].fecha_pago,today);
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('goxion:pagos-por-confirmar-v1')),null);
  assert.deepEqual(writes[0].asignaciones,[{origen_tipo:'acceso',origen_id:'00000000-0000-4000-8000-000000000011',monto_centavos:3500,saldo_esperado_centavos:10000}]);
  assert.deepEqual(errors,[]);console.log('Admin selección '+width+'px PASS');
  await page.close();

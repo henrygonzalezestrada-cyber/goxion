@@ -4,6 +4,12 @@ on:
     paths:
       - 'admin.html'
       - 'panel-admin/app.js'
+      - 'panel-admin/styles.css'
+      - 'panel-admin/official/admin.html'
+      - 'panel-admin/official/assets/js/admin/02-admin-supabase-layer.js'
+      - 'panel-admin/official/assets/js/admin/34-admin-recordatorios-inteligentes.js'
+      - 'scripts/admin-manual-reminder-browser.mjs'
+      - 'scripts/admin-transporte.test.mjs'
       - 'scripts/admin-pago-fecha-browser.mjs'
       - 'scripts/admin-pago-seleccion-browser.mjs'
       - 'scripts/admin-pago-mora-periodos-browser.mjs'
@@ -32,6 +38,10 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node --test scripts/admin-transporte.test.mjs
+      - run: node scripts/admin-manual-reminder-browser.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
       - run: node scripts/admin-pago-fecha-browser.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

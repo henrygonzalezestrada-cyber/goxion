@@ -5,10 +5,16 @@ const [input,output]=process.argv.slice(2);
 assert.ok(input&&output,'Private A1 Edge candidate and output required');
 let source=readFileSync(input,'utf8').trimEnd();
 assert.ok(source.includes('rpc="goxion_admin_pago_externo_seleccion_v1"'),'A1 capture delta missing');
+const legalActions='["promocion_adquirir","promocion_asignar","beneficio_crear","pactar_fecha_pago"].includes(action)';
+const acquire='if (action === "promocion_adquirir") {';
+assert.equal(source.split(legalActions).length,2,'Legal guard changed');
+assert.equal(source.split(acquire).length,2,'Acquisition dispatch changed');
+source=source.replace(legalActions,legalActions.replace('["promocion_adquirir"', '["admin_contratar_prepago","promocion_adquirir"'));
+source=source.replace(acquire,'if (action === "promocion_adquirir" || action === "admin_contratar_prepago") {');
 const anchor='      if(data.origen==="admin-servicios-v2"){';
 assert.equal(source.split(anchor).length,2,'Acquisition anchor changed');
 assert.ok(!source.includes('goxion_admin_adquirir_prepago_v1'),'Prepago route already present');
-source=source.replace(anchor,`      if(data.origen==="admin-prepago-v1"){
+source=source.replace(anchor,`      if(action==="admin_contratar_prepago" || data.origen==="admin-prepago-v1"){
         const pattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
         const cliente=String(data.cliente_id||""),promo=String(data.promocion_id||""),key=String(data.operation_id||"");
         const fecha=String(data.fecha_contratacion||""),revision=data.revision;

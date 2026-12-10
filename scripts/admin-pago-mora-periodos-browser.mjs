@@ -13,9 +13,9 @@ const plus=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().
 const due=plus(-3),late=plus(-2),period=due.slice(0,7)+'-01';
 const next=new Date(Date.parse(period+'T12:00:00Z'));next.setUTCMonth(next.getUTCMonth()+1);const successor=next.toISOString().slice(0,10);
 try{
- for(const width of [320,390]){
+ for(const width of [280,320,360,375,390,430,768]){
  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
- const calls=[],writes=[],errors=[];let fail=false,settled=false;
+ const calls=[],writes=[],errors=[];let settled=false,conflict=true,periodClosed=false;
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
  await page.routeWebSocket('**/*',s=>s.close());
@@ -35,11 +35,16 @@ try{
    const fecha=data.fecha_pago,selected=data.periodo||period;calls.push({fecha,periodo:selected});
    const automatic=selected===period?0:500;
    const origin=selected===period?'00000000-0000-4000-8000-000000000011':'00000000-0000-4000-8000-000000000012';
-   return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:selected,modo:'multifecha',modo_captura:'seleccion_v1',fecha_calculo:fecha,total_pendiente_centavos:10000+automatic,periodos_disponibles:[{periodo:period},{periodo:successor}],obligaciones:[
+   if(periodClosed&&data.periodo===successor)return json({ok:false,codigo:'FIN_PERIODO_NO_DISPONIBLE',error:'Ese periodo se cerró.'},409);
+   const added=width===375&&!conflict?[{origen_tipo:'acceso',origen_id:'00000000-0000-4000-8000-000000000013',nombre:'Otro acceso',vencimiento:due,saldo_pendiente_centavos:7000,mora_centavos:0,liquidado:false,admite_abono:true}]:[];
+   return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:selected,modo:'multifecha',modo_captura:'seleccion_v1',fecha_calculo:fecha,total_pendiente_centavos:10000+automatic+(added.length?7000:0),periodos_disponibles:periodClosed?[{periodo:period}]:[{periodo:period},{periodo:successor}],obligaciones:[...added,
     {origen_tipo:'acceso',origen_id:origin,nombre:'Netflix QA',vencimiento:due,saldo_pendiente_centavos:10000+automatic,mora_centavos:automatic,liquidado:false,admite_abono:true,admite_decision_mora:true,mora_maxima_centavos:5000}]}});
   }
   if(action==='admin_registrar_pago_externo_seleccion'){
-   writes.push(data);settled=true;return json({ok:true,resultado:{ok:true}});
+   writes.push(data);
+   if(conflict){conflict=false;return json({ok:false,codigo:'FIN_MORA_DESACTUALIZADA',error:'La mora cambió desde la cotización.'},409)}
+   if(width===320&&!periodClosed){periodClosed=true;return json({ok:false,codigo:'FIN_PERIODO_NO_DISPONIBLE',error:'Ese periodo se cerró.'},409)}
+   settled=true;return json({ok:true,resultado:{ok:true}});
   }
   if(action==='admin_registrar_pago_externo')throw Error('Legacy write must not be called for a selection');
   return json({ok:true,clientes:[],periodos:[],solicitudes:[],estados:[],tratos:[],reportes:[],notificaciones:[],comprobantes:[],resultado:{ok:true}});
@@ -78,9 +83,47 @@ try{
  assert.equal(await cta.isDisabled(),false);
  await dlg.getByText('Quedará pendiente del periodo: $60.00.').waitFor();
  assert.equal(writes.length,0);
- assert.equal(await dlg.evaluate(d=>d.scrollWidth<=window.innerWidth),true);
- await cta.click();await page.waitForFunction(()=>!document.querySelector('#gx-fin-dialog'));
- assert.equal(writes.length,1);assert.equal(writes[0].periodo,successor);assert.equal(writes[0].fecha_pago,today);
+ const layout=await dlg.evaluate(dialog=>{
+  const box=dialog.getBoundingClientRect();
+  const rect=el=>el.getBoundingClientRect();
+  const period=rect(dialog.querySelector('select')),date=rect(dialog.querySelector('[type=date]'));
+  return {overflow:dialog.scrollWidth-dialog.clientWidth,
+   margin:Math.min(box.left,window.innerWidth-box.right),
+   contained:[...dialog.querySelectorAll('input,select,textarea,button')].every(el=>{
+    const b=rect(el);return !b.width||(b.left>=box.left&&b.right<=box.right+1);
+   }),touch:rect(dialog.querySelector('.gx-fin-mora-check')).height,
+   paired:Math.abs(period.top-date.top)<1};
+ });
+ assert.ok(layout.contained&&layout.margin>=11&&layout.overflow<=1);
+ assert.ok(layout.touch>=44);
+ assert.equal(layout.paired,width>=430);
+ await cta.click();
+ await dlg.getByRole('button',{name:'Volver a consultar'}).click();
+ await dlg.getByText('Con tu decisión: $0.00.',{exact:false}).waitFor();
+ assert.equal(await reason.inputValue(),'QA mora condonada');
+ assert.equal(await fee.inputValue(),'0.00');
+ assert.equal(await amount.inputValue(),'40.00');
+ assert.equal(await dlg.getByRole('checkbox',{name:/Confirmo que recibí/}).isChecked(),false);
+ if(width===375)assert.equal(await dlg.getByRole('checkbox',{name:/Otro acceso/}).isChecked(),false);
+ assert.equal(await cta.isDisabled(),true);
+ await dlg.getByRole('checkbox',{name:/Confirmo que recibí/}).check();
+ await cta.click();
+ if(width===320){
+  await dlg.getByRole('button',{name:'Consultar periodos abiertos'}).click();
+  await dlg.getByText('Sin mora para la fecha seleccionada.').waitFor();
+  assert.equal(await selector.isVisible(),false);
+  assert.equal(calls.at(-1).periodo,period);
+  assert.equal(await amount.inputValue(),'100.00');
+  assert.equal(await dlg.getByRole('checkbox',{name:/Confirmo que recibí/}).isChecked(),false);
+  assert.equal(await dlg.getByRole('checkbox',{name:'Decidir mora de Netflix QA'}).isChecked(),false);
+  assert.equal(writes.length,2);
+  await dlg.getByRole('checkbox',{name:/Confirmo que recibí/}).check();
+  await cta.click();
+ }
+ await page.waitForFunction(()=>!document.querySelector('#gx-fin-dialog'));
+ assert.equal(writes.length,width===320?3:2);assert.deepEqual(writes[0],writes[1]);
+ if(width===320){assert.equal(writes[2].periodo,period);assert.notEqual(writes[2].operation_id,writes[1].operation_id);}
+ assert.equal(writes[0].periodo,successor);assert.equal(writes[0].fecha_pago,today);
  assert.deepEqual(writes[0].asignaciones,[{origen_tipo:'acceso',origen_id:'00000000-0000-4000-8000-000000000012',monto_centavos:4000,saldo_esperado_centavos:10500,mora_original_centavos:500,mora_objetivo_centavos:0,motivo_mora:'QA mora condonada'}]);
  assert.deepEqual(errors,[]);console.log('Admin decisión de mora y periodo '+width+'px PASS');
  await page.close();
