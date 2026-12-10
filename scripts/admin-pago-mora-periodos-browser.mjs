@@ -36,7 +36,7 @@ try{
    const automatic=selected===period?0:500;
    const origin=selected===period?'00000000-0000-4000-8000-000000000011':'00000000-0000-4000-8000-000000000012';
    if(periodClosed&&data.periodo===successor)return json({ok:false,codigo:'FIN_PERIODO_NO_DISPONIBLE',error:'Ese periodo se cerró.'},409);
-   const added=width===375&&!conflict?[{origen_tipo:'acceso',origen_id:'00000000-0000-4000-8000-000000000013',nombre:'Otro acceso',vencimiento:due,saldo_pendiente_centavos:7000,mora_centavos:0,liquidado:false,admite_abono:true}]:[];
+   const added=width===375&&!conflict?[{origen_tipo:'prepago',origen_id:origin,nombre:'Paquete adicional',vencimiento:due,saldo_pendiente_centavos:7000,mora_centavos:0,liquidado:false,admite_abono:true}]:[];
    return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:selected,modo:'multifecha',modo_captura:'seleccion_v1',fecha_calculo:fecha,total_pendiente_centavos:10000+automatic+(added.length?7000:0),periodos_disponibles:periodClosed?[{periodo:period}]:[{periodo:period},{periodo:successor}],obligaciones:[...added,
     {origen_tipo:'acceso',origen_id:origin,nombre:'Netflix QA',vencimiento:due,saldo_pendiente_centavos:10000+automatic,mora_centavos:automatic,liquidado:false,admite_abono:true,admite_decision_mora:true,mora_maxima_centavos:5000}]}});
   }
@@ -104,7 +104,7 @@ try{
  assert.equal(await fee.inputValue(),'0.00');
  assert.equal(await amount.inputValue(),'40.00');
  assert.equal(await dlg.getByRole('checkbox',{name:/Confirmo que recibí/}).isChecked(),false);
- if(width===375)assert.equal(await dlg.getByRole('checkbox',{name:/Otro acceso/}).isChecked(),false);
+ if(width===375)assert.equal(await dlg.getByRole('checkbox',{name:/Paquete adicional/}).isChecked(),false);
  assert.equal(await cta.isDisabled(),true);
  await dlg.getByRole('checkbox',{name:/Confirmo que recibí/}).check();
  await cta.click();

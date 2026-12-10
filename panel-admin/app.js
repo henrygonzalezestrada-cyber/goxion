@@ -169,7 +169,7 @@ function gxOrdinaryStatement(e,t){let n=e.statement,a="<h3>Estado de cuenta</h3>
   ...(decisionActiva(f)?{mora_original_centavos:f.row.mora_centavos,mora_objetivo_centavos:objetivo(f),motivo_mora:f.moraMotivo.value.trim()}:{})}));
  const conciliado=()=>!pendiente&&!!cot&&cot.fecha_calculo===dia.value&&(periodo.disabled||!periodo.value||periodo.value===cot.periodo)&&importe.validity.valid&&(!flexible?cents()===cot.total_pendiente_centavos:
   asignaciones().length>0&&decisionesValidas()&&asignaciones().every(a=>{
-   const f=filas.find(f=>f.row.origen_id===a.origen_id),saldo=saldoAplicable(f);
+   const f=filas.find(f=>f.row.origen_tipo===a.origen_tipo&&f.row.origen_id===a.origen_id),saldo=saldoAplicable(f);
    return Number.isSafeInteger(a.monto_centavos)&&a.monto_centavos>0&&a.monto_centavos<=saldo&&(a.monto_centavos===saldo||f.row.admite_abono===true);
   })
   &&asignaciones().reduce((n,a)=>n+a.monto_centavos,0)===cents());
@@ -233,7 +233,7 @@ function gxOrdinaryStatement(e,t){let n=e.statement,a="<h3>Estado de cuenta</h3>
    periodoBorrador=j.periodo;
    cot=j;pendiente=false;const total=j.total_pendiente_centavos;
    const rows=(j.obligaciones||[]).filter(x=>!x.liquidado&&x.saldo_pendiente_centavos>0);
-   flexible=j.modo_captura==="seleccion_v1"&&rows.length>0&&rows.every(x=>["acceso","mensual","prepago"].includes(x.origen_tipo)&&/^[0-9a-f-]{36}$/.test(x.origen_id||"")&&Number.isSafeInteger(x.saldo_pendiente_centavos)&&typeof x.admite_abono==="boolean")&&new Set(rows.map(x=>x.origen_id)).size===rows.length&&rows.reduce((n,x)=>n+x.saldo_pendiente_centavos,0)===total;
+   flexible=j.modo_captura==="seleccion_v1"&&rows.length>0&&rows.every(x=>["acceso","mensual","prepago"].includes(x.origen_tipo)&&/^[0-9a-f-]{36}$/.test(x.origen_id||"")&&Number.isSafeInteger(x.saldo_pendiente_centavos)&&typeof x.admite_abono==="boolean")&&new Set(rows.map(x=>x.origen_tipo+":"+x.origen_id)).size===rows.length&&rows.reduce((n,x)=>n+x.saldo_pendiente_centavos,0)===total;
    if(j.modo_captura&&!flexible)throw Error("El desglose del periodo no coincide con el saldo. Vuelve a consultarlo antes de acreditar.");
    const atraso=rows.reduce((n,x)=>n+(Number.isSafeInteger(x.mora_centavos)?x.mora_centavos:0),0);
    q.p.textContent=E.name+" · Periodo "+j.periodo.slice(0,7)+" · "+Re(total)+" por acreditar. "+(rows.some(x=>x.origen_tipo==="prepago")?"Incluye los paquetes independientes y las obligaciones de ese periodo.":j.modo==="multifecha"?"Incluye las obligaciones pendientes de ese periodo.":"Ciclo mensual.");
