@@ -133,5 +133,11 @@ test("edición K3/K5 oficial conserva el fallback y la cola legal sin invitació
   assert.equal(denied.held(),false);
  }
  assert.equal(fixture({...official,priorSeen:version}).check(),0);
- assert.equal(fixture({...official,mode:"off"}).check(),0);
+ const legacy=fixture({...official,mode:"off"});
+ assert.equal(legacy.version,oldVersion);
+ assert.equal(legacy.status(),"skip");
+ assert.equal(legacy.held(),false);
+ assert.equal(legacy.check(),1);
+ assert.equal(fixture({...official,mode:"off",priorSeen:oldVersion}).check(),0);
+ assert.equal(fixture({...official,mode:"off",estado:"pendiente"}).check(),0);
 });
