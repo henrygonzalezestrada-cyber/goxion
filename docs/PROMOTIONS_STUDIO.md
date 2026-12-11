@@ -23,15 +23,15 @@ Admin no escribe tablas directamente.
 
 La RPC guarda cabecera e items de forma atómica y aumenta `revision` cuando se edita una campaña.
 
-## Precio multi-periodo
+## Paquetes de pago anticipado
 
-Para `precio_fijo` y `combo`, `precio_promocional` representa el total comercial de toda la duración, no el cargo de un solo mes. La validación compara contra `precio base × duracion_periodos`.
+En una promoción de precio fijo o combo con duración en meses, el precio del catálogo es el importe íntegro que el cliente paga al contratar. El Admin candidato usa la misma regla para cualquier plataforma, precio y duración de 1 a 24 meses. La validación comercial compara el total con `precio base × duracion_periodos`.
 
-Al adquirir, GOXION distribuye ese total entre los periodos. Los centavos que no dividan exactamente se corrigen en el último periodo, de modo que la suma cobrada coincida exactamente con el precio anunciado.
+Cada adquisición conserva el precio, la duración pactada y la fecha de activación indicada en Admin. Los meses se cuentan desde esa fecha, incluso si el cliente termina de pagar después. Al acreditar el total, el paquete queda cubierto y su importe exigible permanece en $0 hasta la fecha de renovación. Los demás servicios que tenga la cuenta conservan su propio calendario. Un alta pendiente de pago no acredita un ingreso ni otorga cobertura pagada.
 
-Ejemplo: Prime Video $45 × 3 = $135. Una campaña “3 meses por $100” cobra $33.33, $33.33 y $33.34; ahorro total $35.
+Prime Video cuesta $99 al inicio por tres meses. Si el servicio se activa el 10 de diciembre y el cliente paga el 13, el próximo cobro vence el 10 de marzo. Un combo de $247.85 por cinco meses sigue el mismo calendario con sus propios importes y fechas. Al renovar se cobra el siguiente paquete completo una sola vez.
 
-`porcentaje` y `addon` conservan semántica por periodo.
+Las promociones por porcentaje, los complementos y los precios hasta el fin de campaña mantienen sus condiciones por periodo. El despliegue del nuevo cobro anticipado está pendiente en el PR #257.
 
 ## Duración de la promoción
 

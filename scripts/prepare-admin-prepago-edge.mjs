@@ -11,6 +11,14 @@ assert.equal(source.split(legalActions).length,2,'Legal guard changed');
 assert.equal(source.split(acquire).length,2,'Acquisition dispatch changed');
 source=source.replace(legalActions,legalActions.replace('["promocion_adquirir"', '["admin_contratar_prepago","promocion_adquirir"'));
 source=source.replace(acquire,'if (action === "promocion_adquirir" || action === "admin_contratar_prepago") {');
+const prepaidCode='PREPAGO_REQUIERE_ALTA_DE_PAQUETE';
+const prepaidHint='Esta oferta se paga por adelantado. Ábrela en Agregar servicio y confirma la fecha de activación del servicio.';
+const ordinaryErrors='PROMO_ADMIN_DATOS_INVALIDOS:"Revisa cliente, oferta y periodo.",';
+const legacyError='return json({ok:false,error:acquired.error.message||"No fue posible adquirir la promoción.",operation_id:operationId},409);';
+assert.equal(source.split(ordinaryErrors).length,2,'Ordinary promotion error map changed');
+assert.equal(source.split(legacyError).length,2,'Legacy promotion error response changed');
+source=source.replace(ordinaryErrors,ordinaryErrors+'\n            '+prepaidCode+':'+JSON.stringify(prepaidHint)+',');
+source=source.replace(legacyError,'if(acquired.error.message==="'+prepaidCode+'")return json({ok:false,codigo:"'+prepaidCode+'",error:'+JSON.stringify(prepaidHint)+',operation_id:operationId},409);\n        '+legacyError);
 const anchor='      if(data.origen==="admin-servicios-v2"){';
 assert.equal(source.split(anchor).length,2,'Acquisition anchor changed');
 assert.ok(!source.includes('goxion_admin_adquirir_prepago_v1'),'Prepago route already present');
@@ -20,11 +28,11 @@ source=source.replace(anchor,`      if(action==="admin_contratar_prepago" || dat
         const fecha=String(data.fecha_contratacion||""),revision=data.revision;
         const dateValid=/^\\d{4}-\\d{2}-\\d{2}$/.test(fecha)&&Number.isFinite(Date.parse(fecha))&&new Date(fecha+"T12:00:00Z").toISOString().slice(0,10)===fecha;
         if(!pattern.test(cliente)||!pattern.test(promo)||!pattern.test(key)||!dateValid||!Number.isInteger(revision)||revision<1)
-          return json({ok:false,codigo:"PREPAGO_DATOS_INVALIDOS",error:"Revisa cliente, oferta y fecha real de contratación."},400);
+          return json({ok:false,codigo:"PREPAGO_DATOS_INVALIDOS",error:"Revisa cliente, oferta y fecha de activación del servicio."},400);
         const acquired=await sb.rpc("goxion_admin_adquirir_prepago_v1",{p_cliente_id:cliente,p_promocion_id:promo,p_fecha_contratacion:fecha,p_operation_id:key,p_revision:revision});
         if(acquired.error){
           const messages:Record<string,string>={
-            PREPAGO_DATOS_INVALIDOS:"Revisa cliente, oferta y fecha real de contratación.",
+            PREPAGO_DATOS_INVALIDOS:"Revisa cliente, oferta y fecha de activación del servicio.",
             PREPAGO_OFERTA_DESACTUALIZADA:"La oferta cambió. Actualiza el catálogo.",
             FIN_CLIENTE_NO_HABILITADO:"El cliente requiere revisión antes de contratar.",
             FIN_CLAVE_REUTILIZADA:"La operación pertenece a otra contratación."

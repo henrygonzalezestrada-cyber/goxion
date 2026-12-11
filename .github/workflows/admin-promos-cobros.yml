@@ -7,6 +7,13 @@ on:
       - 'scripts/admin-promos-cobros-browser.mjs'
       - 'scripts/admin-promos-cobros.test.mjs'
       - 'scripts/prepare-admin-prepago-edge.mjs'
+      - 'panel-admin/official/admin.html'
+      - 'panel-admin/official/panel-bridge.js'
+      - 'panel-admin/official/assets/js/admin/03-supabase-v3-writes.js'
+      - 'panel-admin/official/assets/js/admin/29-promotions-studio-v2.js'
+      - 'supabase/qa/prepago_*.sql'
+      - 'supabase/tests/*prepago*.sql'
+      - 'scripts/build-admin-qa-bundle.mjs'
       - '.github/workflows/admin-promos-cobros.yml'
 permissions:
   contents: read
@@ -25,6 +32,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node --test scripts/admin-promos-cobros.test.mjs
+      - run: node scripts/build-admin-qa-bundle.mjs > "$RUNNER_TEMP/admin-qa.sql"
       - run: node scripts/admin-promos-cobros-browser.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

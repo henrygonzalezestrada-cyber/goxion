@@ -213,6 +213,11 @@
                 if (!promo) return alert("❌ La promoción ya no está vigente. Recarga el Admin.");
 
                 try {
+                    if (window.goxionAbrirOfertaEnFicha?.(c._id,promoId)) return;
+                    if (!promo.mecanica || !promo.duracion_tipo ||
+                        (["precio_fijo","combo"].includes(promo.mecanica) && promo.duracion_tipo==="periodos")) {
+                        throw new Error("Abre Agregar servicio en la ficha del cliente para confirmar la fecha y el precio del paquete.");
+                    }
                     if (typeof window.GOXION_FINANCIAL_ACTIONS?.acquirePromotion !== "function") {
                         throw new Error("Motor de promociones no disponible.");
                     }

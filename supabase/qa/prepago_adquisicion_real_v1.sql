@@ -23,7 +23,11 @@ begin
     perform 1 from public.servicios sv where sv.id in(select pi.servicio_id from public.promocion_items pi where pi.promocion_id=p_promocion_id) order by sv.id for update;
   end if;
   v_stock := public.goxion_promocion_disponibilidad(p_promocion_id,case when p_origen='admin:prepago-qa-v1' then null else p_cliente_id end);$s$],
- array['v_elig := public.goxion_promocion_elegibilidad(p_cliente_id,p_promocion_id,now());',$s$v_elig := public.goxion_promocion_elegibilidad(p_cliente_id,p_promocion_id,case when p_origen='admin:prepago-qa-v1' then p_periodo_inicio::timestamp at time zone 'America/Mexico_City' else now() end);$s$],
+ array['v_elig := public.goxion_promocion_elegibilidad(p_cliente_id,p_promocion_id,now());',$s$if p.mecanica in ('precio_fijo','combo') and p.duracion_tipo='periodos'
+    and p_origen is distinct from 'admin:prepago-qa-v1' then
+    raise exception 'PREPAGO_REQUIERE_ALTA_DE_PAQUETE';
+  end if;
+  v_elig := public.goxion_promocion_elegibilidad(p_cliente_id,p_promocion_id,case when p_origen='admin:prepago-qa-v1' then p_periodo_inicio::timestamp at time zone 'America/Mexico_City' else now() end);$s$],
  array['if c.periodo_pendiente is not null and v_period <', $s$if p_origen is distinct from 'admin:prepago-qa-v1' and c.periodo_pendiente is not null and v_period <$s$],
  array['    select x.* into cs', $s$    if p_origen is distinct from 'admin:prepago-qa-v1' then
     select x.* into cs$s$],

@@ -58,6 +58,7 @@ patch('prepago_captura_comun_v1.sql');
 patch('prepago_admin_presentacion_v1.sql');
 fixture('20261208_prepago_captura_comun_reversible.sql');
 fixture('20261208_prepago_admin_presentacion_reversible.sql');
+fixture('20261210_prepago_combo_renovacion_reversible.sql');
 for(const file of ordinary) fixture(file);
 // Keep this marker BEFORE rollback: clients must verify successful rollback too.
 // No PASS claim if any previous assertion raised or the transaction aborted.
