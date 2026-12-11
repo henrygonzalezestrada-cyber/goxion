@@ -31,6 +31,8 @@ Cada adquisición conserva el precio, la duración pactada y la fecha de activac
 
 Prime Video cuesta $99 al inicio por tres meses. Si el servicio se activa el 10 de diciembre y el cliente paga el 13, el próximo cobro vence el 10 de marzo. Un combo de $247.85 por cinco meses sigue el mismo calendario con sus propios importes y fechas. Al renovar se cobra el siguiente paquete completo una sola vez.
 
+Si una captura incluye un paquete y otros servicios, el recibo detalla cuánto se aplicó a cada concepto. El estado de cuenta registra el importe una sola vez.
+
 Las promociones por porcentaje, los complementos y los precios hasta el fin de campaña mantienen sus condiciones por periodo. El despliegue del nuevo cobro anticipado está pendiente en el PR #257.
 
 ## Duración de la promoción

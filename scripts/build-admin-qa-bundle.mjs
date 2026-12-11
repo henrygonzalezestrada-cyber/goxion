@@ -32,10 +32,10 @@ function include(dir,name) {
  assert.ok(!/^\s*\\/m.test(sql),path+' contains psql directives');
  parts.push('-- '+path,sql);
 }
-function fixture(name) {
+function fixture(...names) {
  const sp = 'goxion_fixture_'+(++n);
  parts.push('SAVEPOINT '+sp+';');
- include('tests',name);
+ for(const name of names) include('tests',name);
  parts.push('ROLLBACK TO SAVEPOINT '+sp+';', 'RELEASE SAVEPOINT '+sp+';');
 }
 function patch(name) { include('qa',name); }
@@ -56,7 +56,9 @@ patch('prepago_b2_aislamiento_v1.sql');
 fixture('20261208_prepago_b2_aislamiento_reversible.sql');
 patch('prepago_captura_comun_v1.sql');
 patch('prepago_admin_presentacion_v1.sql');
-fixture('20261208_prepago_captura_comun_reversible.sql');
+patch('prepago_documentos_v1.sql');
+fixture('20261208_prepago_captura_comun_reversible.sql','20261211_prepago_documentos_reversible.sql');
+fixture('20261211_prepago_documentos_b2_reversible.sql');
 fixture('20261208_prepago_admin_presentacion_reversible.sql');
 fixture('20261210_prepago_combo_renovacion_reversible.sql');
 for(const file of ordinary) fixture(file);
