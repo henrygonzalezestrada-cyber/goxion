@@ -131,4 +131,6 @@ El PDF muestra el desglose. Las dos entradas de Index admiten la referencia del 
 
 Las tres pantallas consultan el mismo estado financiero. En Chromium y WebKit, una cuenta de prueba mostró $59 tras abonar $40 a un paquete de $99 y $0 al liquidarlo, con su próxima renovación. Una mensualidad de $50 más el paquete mostró $149. En B2, $40 exigibles y $60 futuros junto al paquete dieron $139 por pagar hoy. El comprobante ordinario admitió los $50 o $40 correspondientes. Las tres pantallas protegieron el saldo ante un desglose inconsistente.
 
+En Ajustes de notificaciones, al desactivar los avisos la sesión conserva el panel abierto para mostrar la confirmación. Se comprobó el cierre de sesión, el panel de información en WebKit y el avance de las dos actividades de la campaña. Las pruebas distinguen la muestra del 10 % en el espejo y el piloto del 20 % en Admin.
+
 Quedan la validación física en iPhone y la publicación coordinada de SQL, Edge y frontend con autorización del propietario.
