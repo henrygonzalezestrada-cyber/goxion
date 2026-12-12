@@ -3,6 +3,8 @@ import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 const admin=readFileSync('panel-admin/app.js','utf8');
+const window={GOXION_CORE:{}};
+runInNewContext(readFileSync('assets/js/core/financial-engine.js','utf8'),{window});
 const extract=(start,end)=>admin.slice(admin.indexOf(start),admin.indexOf(end,admin.indexOf(start)));
 test('two access identities, three charges: only due today takes primary amount',()=>{
  const cx={Xt:x=>Array.isArray(x)?x:[],_e:x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'',Je:x=>x||'',he:x=>x,h:x=>String(x),gxCompactServiceNames:x=>x,ze:(a,b,c)=>JSON.stringify([a,b,c])};
@@ -24,7 +26,7 @@ test('two access identities, three charges: only due today takes primary amount'
 });
 
 test('whole prepaid display preserves the separate ordinary statement and uses canonical package cents',()=>{
- const cx={h:String,he:String,ze:(a,b)=>`${a}: ${b}`};
+ const cx={window,h:String,he:String,ze:(a,b)=>`${a}: ${b}`};
  runInNewContext(extract('function gxOpenBalance(','function gxB2ChargeLabel(')+extract('function gxPrepagoStatement(','function So(')+';this.render=gxPrepagoStatement;',cx);
  const money=n=>'$'+n.toFixed(2);
  const pack={nombre:'Prime Video 3 meses',precio_paquete_centavos:9900,meses_por_paquete:3,exigible_hoy_centavos:9900,fecha_contratacion:'2026-12-08',proximo_cobro:'2026-12-08',cobertura_pagada_hasta:null};
@@ -42,7 +44,7 @@ test('whole prepaid display preserves the separate ordinary statement and uses c
 });
 
 test('un solo ciclo B2 distingue lo exigible hoy del saldo futuro y suma cada paquete una vez',()=>{
- const cx={};
+ const cx={window};
  runInNewContext(extract('function gxOpenBalance(','function gxB2ChargeLabel(')+';this.balance=gxAdminBalance;',cx);
  const client={multi:true,amount:100,statement:{periodos_abiertos:1,total_pendiente_centavos:10000,total_exigible_centavos:4000}};
  const check=(label,amount)=>assert.deepEqual({...cx.balance(client)},{label,amount});

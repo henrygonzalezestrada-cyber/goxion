@@ -51,16 +51,12 @@ function gxOpenBalance(e){
 }
 function gxAdminBalance(client){
  const split=gxOpenBalance(client),statement=client.statement;
- if(statement?.prepagos==null&&statement?.total_con_prepagos_centavos==null)
+ if(!statement||!["prepagos","total_ordinario_centavos","total_prepago_pendiente_centavos","total_con_prepagos_centavos"].some(key=>Object.hasOwn(statement,key)))
   return {label:split?"Exigible hoy":"Saldo",amount:split?split.due/100:client.amount};
- const {total_ordinario_centavos:ordinary,total_prepago_pendiente_centavos:packages,total_con_prepagos_centavos:combined}=statement;
- const valid=centavos=>Number.isSafeInteger(centavos)&&centavos>=0;
- if(![ordinary,packages,combined].every(valid)||client.amount==null||Math.round(client.amount*100)!==ordinary||
-    ordinary+packages!==combined||!Array.isArray(statement.prepagos)||
-    !statement.prepagos.every(row=>valid(row?.exigible_hoy_centavos))||
-    statement.prepagos.reduce((sum,row)=>sum+row.exigible_hoy_centavos,0)!==packages)
-  return {label:"Saldo",amount:null};
- return split?{label:"Exigible hoy",amount:(combined-split.future)/100}:{label:"Saldo combinado",amount:combined/100};
+ const ordinary=client.amount==null?null:Math.round(client.amount*100);
+ const balance=window.GOXION_FINANCIAL?.prepaidBalance?.(statement,ordinary,split?.due??ordinary);
+ if(!balance)return {label:"Saldo",amount:null};
+ return {label:split?"Exigible hoy":"Saldo combinado",amount:balance.due/100};
 }
 function gxB2ChargeLabel(e,r){
  const saved=e.accessNames?.[r.acceso_id],named=[saved?.name,r.servicio,r.nombre].map(Je).find(Boolean);

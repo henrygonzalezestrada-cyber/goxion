@@ -52,6 +52,8 @@
     paid=approved.length?approved.reduce((a,r)=>a+r.cents,0):null;
    }else paid=0;
   }
+  // La acreditación de paquetes sólo consta en los recibos del servidor.
+  if(m.prepaid)pending=m.prepaid.due;
   return valid(pending)?{pending,paid:valid(paid)?paid:null}:null;
  }
  function scopeDates(m){
@@ -64,8 +66,8 @@
   if(!t||!(m.b2&&m.gr.length>1||t.paid>0||m.settled))return '';
   const total=t.paid===null?null:t.paid+t.pending, pct=total?100*t.paid/total:0;
   return '<section class="gx3-period" aria-label="Resumen del periodo"><h2>'+esc(m.q?.periodos_abiertos>1?'Saldo de periodos abiertos':ctx.periodoStr||'Periodo sin confirmar')+'</h2><div class="gx3-period-numbers">'+
-   '<div><span>Acreditado</span><strong class="'+(t.paid>0?'gx3-credit':'')+'">'+(t.paid===null?'—':esc(money(t.paid)))+'</strong></div><div><span>'+ (m.q?.periodos_abiertos>1?'Exigible hoy':'Pendiente') +'</span><strong>'+esc(money(t.pending))+'</strong></div></div>'+
-   (total!==null&&total>0?'<div class="gx3-period-track" role="progressbar" aria-label="Importe acreditado" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+t.paid+'"><i style="width:'+pct.toFixed(3)+'%"></i></div>':'')+
+   '<div><span>'+(m.prepaid?'Pagos ordinarios acreditados':'Acreditado')+'</span><strong class="'+(t.paid>0?'gx3-credit':'')+'">'+(t.paid===null?'—':esc(money(t.paid)))+'</strong></div><div><span>'+ (m.q?.periodos_abiertos>1||(m.b2&&m.prepaid)?'Exigible hoy':'Pendiente') +'</span><strong>'+esc(money(t.pending))+'</strong></div></div>'+
+   (!m.prepaid&&total!==null&&total>0?'<div class="gx3-period-track" role="progressbar" aria-label="Importe acreditado" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+t.paid+'"><i style="width:'+pct.toFixed(3)+'%"></i></div>':'')+
    '</section>';
  }
  const states={pagado:'Acreditado',abono:'Abono acreditado',incompleto:'Pago incompleto',revision:'En revisión',rechazado:'Rechazado'};

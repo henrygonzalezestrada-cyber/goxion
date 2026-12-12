@@ -125,4 +125,10 @@ En el candidato, cada captura confirmada que incluye un paquete tiene un recibo 
 
 En Supabase de pruebas se ejecutaron 15 archivos de prueba dentro de una transacción revertida. Un pago de $189 desglosó $50 de mensualidad, $99 de un paquete y $40 de otro. Quedaron $59 por cobrar en el segundo paquete. También se comprobó el cierre B2 junto con un paquete, la conservación de un recibo anterior, el acceso por cuenta y la exclusión de una captura con partidas inconsistentes. Al finalizar, QA conservó sus dos documentos previos y cero capturas.
 
-El PDF muestra el desglose. Las dos entradas de Index admiten la referencia del recibo en el selector existente. Antes de activar el cobro quedan la comprobación de los saldos en las vistas del cliente, la validación física en iPhone y la publicación coordinada de SQL, Edge y frontend con autorización del propietario.
+El PDF muestra el desglose. Las dos entradas de Index admiten la referencia del recibo en el selector existente.
+
+### Saldos en Admin, Index y Mi Espacio · 12 de diciembre
+
+Las tres pantallas consultan el mismo estado financiero. En Chromium y WebKit, una cuenta de prueba mostró $59 tras abonar $40 a un paquete de $99 y $0 al liquidarlo, con su próxima renovación. Una mensualidad de $50 más el paquete mostró $149. En B2, $40 exigibles y $60 futuros junto al paquete dieron $139 por pagar hoy. El comprobante ordinario admitió los $50 o $40 correspondientes. Las tres pantallas protegieron el saldo ante un desglose inconsistente.
+
+Quedan la validación física en iPhone y la publicación coordinada de SQL, Edge y frontend con autorización del propietario.
