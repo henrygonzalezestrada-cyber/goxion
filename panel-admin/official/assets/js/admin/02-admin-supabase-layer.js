@@ -79,6 +79,13 @@ const n = (v, fallback = 0) => {
                 throw new Error(`admin-datos no devolvió JSON válido.\nRespuesta recibida:\n${text.slice(0, 2000)}`);
             }
 
+            // The reminder needs the current account and its canonical balance.
+            // The reminder owner fetches the selected client's receipts and extensions separately.
+            const model = unwrapRoot(json);
+            if (new URLSearchParams(location.search).get("panel-task") === "reminder" &&
+                model.estado_financiero_fuente === "supabase:goxion_hibrido_contrato_unico_v1" &&
+                Array.isArray(model.estados_financieros)) return json;
+
             try {
                 const pr = await fetch(PERIODOS_URL, {
                     method: "POST",
@@ -323,13 +330,13 @@ const n = (v, fallback = 0) => {
                 ? root.promociones_activas
                 : (Array.isArray(data?.promociones_activas) ? data.promociones_activas : []);
 
-            const clientes = firstArray(
+            const clientes = [
                 root.clientes,
                 root.clients,
                 root.usuarios,
                 data.clientes,
                 data.data?.clientes
-            );
+            ].find(Array.isArray);
 
             const catalogo = firstArray(
                 root.serviciosGlobales,
@@ -364,7 +371,7 @@ const n = (v, fallback = 0) => {
                 periodosCobro.map(x => [String(x?.id || x?.cliente_id || ""), x])
             );
 
-            if (!clientes.length) {
+            if (!clientes) {
                 const keys = Object.keys(root || {});
                 throw new Error("La respuesta de admin-datos llegó, pero no encontré el arreglo de clientes.\nClaves recibidas: " + keys.join(", "));
             }
@@ -587,4 +594,3 @@ document.getElementById("combo-active").checked = configGlobal.combo_upsell;
         };
 
     })();
-    

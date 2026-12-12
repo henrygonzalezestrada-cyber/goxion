@@ -8,7 +8,7 @@
  const month=s=>new Intl.DateTimeFormat('es-MX',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T12:00:00Z'));
  const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100);
  const pulso=n=>window.GX3_PULSO?.markup(n)||'';
- const refValid=s=>typeof s==='string'&&/^(pago|parcial|b2-reporte|b2-abono):[0-9a-f-]{36}$/i.test(s);
+ const refValid=s=>typeof s==='string'&&/^(pago|parcial|b2-reporte|b2-abono|captura):[0-9a-f-]{36}$/i.test(s);
  let state={key:'',ready:false,version:0,catalog:null,loading:false,error:'',selectedStatement:'',selectedReceipt:'',prepared:{},busy:null};
  let current=null,lastBody=null;
  const token=()=>window.GOXION_CORE?.getClientToken()||'';

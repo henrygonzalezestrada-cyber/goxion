@@ -5,6 +5,10 @@ on:
       - 'index.html'
       - 'preview/integracion-b2/index.html'
       - 'assets/js/index/**'
+      - 'assets/js/core/financial-engine.js'
+      - 'preview/mi-espacio-v2/feed-reads.js'
+      - 'preview/mi-espacio-v2/v2-data.js'
+      - 'preview/mi-espacio-v2/official-feed-runtime-k3.js'
       - 'assets/css/index3.css'
       - 'logos/**'
       - 'assets/js/ayuda/01f-catalog-orders.js'
@@ -32,6 +36,9 @@ jobs:
       - run: node scripts/index3-production-contract.mjs
       - run: node scripts/index3-documents-contract.mjs
       - run: node scripts/index-calendario-visual-preflight.mjs
+      - run: node scripts/index3-prepago-saldos-browser.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
       - run: node scripts/index3-production-smoke.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

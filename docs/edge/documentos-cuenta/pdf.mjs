@@ -91,6 +91,10 @@ function cutLines(c,lines,previous=false){
  lines.push({section:previous?'Último corte emitido (no es cierre mensual)':['cierre_b2_conciliado','cierre_global_conciliado'].includes(c.alcance)?'Cierre conciliado':'Desglose del corte verificado'});
  if(c.fecha)lines.push({text:'Fecha de corte consultado: '+day(c.fecha)});
  for(const [k,label] of Object.entries(labels))lines.push({row:label,amount:money(c[k]),muted:true});
+ if(positive(c.saldo_paquetes)&&c.saldo_paquetes>0){
+   lines.push({row:'Saldo ordinario',amount:money(c.saldo_ordinario)});
+   lines.push({row:'Paquetes por cobrar',amount:money(c.saldo_paquetes)});
+ }
  lines.push({row:'Saldo al corte',amount:money(c.saldo)});
  const bars=[];
  if(positive(c.descuentos))bars.push({label:'Descuentos',amount:money(c.descuentos),cents:c.descuentos,color:'0.07 0.43 0.31'});
@@ -108,7 +112,13 @@ export function renderDocument(doc){
  const lines=[];
  if(p.tipo==='receipt'){
    const m=p.movimiento;if(!positive(m?.centavos)||m.centavos===0)throw Error('Movimiento inválido');
-   lines.push({hero:money(m.centavos),caption:m.concepto},{section:'Registro del pago'},{label:'Cuenta',value:p.cuenta},{label:'Folio de cuenta',value:p.folio_cuenta},{label:'Periodo',value:month(p.periodo)},{label:'Fecha registrada',value:day(m.fecha)});
+   lines.push({hero:money(m.centavos),caption:m.partidas?.length===1?'Pago de paquete':m.concepto},{section:'Registro del pago'},{label:'Cuenta',value:p.cuenta},{label:'Folio de cuenta',value:p.folio_cuenta},{label:'Periodo',value:month(p.periodo)},{label:'Fecha registrada',value:day(m.fecha)});
+   if(m.partidas!==undefined){
+     if(!Array.isArray(m.partidas)||!m.partidas.length||m.partidas.some(x=>!x||typeof x.concepto!=='string'||!x.concepto.trim()||!positive(x.centavos)||x.centavos===0)
+        ||m.partidas.reduce((total,x)=>total+x.centavos,0)!==m.centavos)throw Error('Partidas del recibo inválidas');
+     lines.push({section:'Conceptos pagados'});
+     for(const x of m.partidas)lines.push({row:x.concepto,amount:money(x.centavos)});
+   }
    if(positive(m.principal))lines.push({row:'Aplicado a principal',amount:money(m.principal)});
    if(positive(m.mora))lines.push({row:'Aplicado a mora',amount:money(m.mora)});
    lines.push({text:'Este documento acredita el movimiento registrado, no necesariamente el saldo total del periodo.'});

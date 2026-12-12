@@ -14,6 +14,7 @@
     }
   } catch { /* a different-origin parent does not own this workspace */ }
   const connected=()=>root!==null;
+  window.goxionAbrirOfertaEnFicha=(cliente,promocion)=>root?.goxionPanelAbrirOferta?.(ownerFrame,cliente,promocion)===true;
   const notify=kind=>{if(root)root.goxionPanelEvent(kind,ownerFrame)};
   const origin='https://hmpevcwodcgbkviarfic.supabase.co';
   const writeActions=/^(actualizar_|asignar_|desasignar$|generar_|admin_accion$|agregar_|ajustar_|aprobar_|b2_activar_cliente$|b2_aprobar_comprobante$|beneficio_|borrar_|cambiar_|cancelar|crear_|desactivar_|editar_|eliminar_|enviar$|guardar_|liberar_|marcar_|misiones_masivas$|pactar_|preparar_activacion$|promocion_|publicar|quitar_|rechazar_|regenerar_|registrar_|reiniciar_|resolver|sincronizar_|trato_justo_|vincular_|hacer_efectiva$|programar$)/;

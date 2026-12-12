@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
 const bt=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
-const browser=await bt.launch({headless:true,args:bt===chromium?['--no-sandbox']:[]});
+const browser=await bt.launch({headless:true,...(process.env.GOXION_CHROMIUM_PATH&&bt===chromium?{executablePath:process.env.GOXION_CHROMIUM_PATH}:{}),args:bt===chromium?['--no-sandbox']:[]});
 const origin='http://127.0.0.1:8893';
 const server=spawn(process.execPath,['scripts/serve-preview.mjs'],{env:{...process.env,PORT:'8893'},stdio:'ignore'});
 for(let i=0;i<90;i++){try{if((await fetch(origin+'/admin.html')).ok)break}catch{}await new Promise(r=>setTimeout(r,120))}

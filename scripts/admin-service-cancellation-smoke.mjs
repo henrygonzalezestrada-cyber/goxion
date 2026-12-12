@@ -1,4 +1,5 @@
 import { readFileSync as read } from "node:fs";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
 const sql=read("supabase/migrations/202611140003_cancelar_servicio_b2_sin_borrar_historial.sql","utf8");
@@ -36,7 +37,8 @@ assert.match(block,/datos\.confirmado===true/);
 assert.ok(!/\.delete\(\)/.test(block),"El botón no debe borrar físicamente contratos");
 assert.match(block,/FIN-SERVICIO-COMPROMETIDO-409/);
 assert.match(ui,/accion\("quitar_servicio_cliente", \{ id: serviceId, confirmado: true \}\)/);
-assert.match(html,/03-supabase-v3-writes\.js\?v=20261113-b2-safe-cancel/);
+const uiVersion=createHash("sha256").update(ui).digest("hex").slice(0,12);
+assert.ok(html.includes('src="./assets/js/admin/03-supabase-v3-writes.js?v='+uiVersion+'"'),"Admin debe cargar la versión verificada del controlador");
 assert.match(layer,/servicios: servicios\.filter\(x => x\?\.activo !== false\)/);
 assert.match(layer,/servicios_historicos: servicios\.filter\(x => x\?\.activo === false\)/);
 console.log("GOXION · cancelar servicio B2 seguro, historial, acceso y UI PASS");

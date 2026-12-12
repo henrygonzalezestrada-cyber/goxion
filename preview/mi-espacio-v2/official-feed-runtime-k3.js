@@ -77,13 +77,14 @@ async function showClient(view,token){
 }
 function heroState(view){
  const c=view.cliente,review=clean(c.pago_revision_estado),st=clean(c.estado),account=view.estado_cuenta||{};
+ const prepaid=window.GOXION_FINANCIAL?.prepaidBalance?.(account);
  const accountStatus=clean(account.estado||''),b2=view.finanzas_b2?.modo==='b2_multifecha'?view.finanzas_b2.calendario_financiero:null;
  const dateText=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x).slice(8,10)+'/'+String(x).slice(5,7):'';
  const effective=x=>x.prorroga_estado==='aprobada'&&x.fecha_pactada&&Number(x.mora_centavos||0)<=0?x.fecha_pactada:x.vence;
  const pending=b2?.cobrable===true&&Array.isArray(b2.cargos)?b2.cargos.filter(x=>x.pagado!==true&&Number(x.total_centavos)>0&&dateText(effective(x))).sort((a,b)=>effective(a).localeCompare(effective(b))):null;
  const next=pending?.[0],serverDay=String(account.fecha_calculo||''),date=next?effective(next):account.fecha_pactada||account.fecha_corte;
- const when=dateText(date)?'Fecha de pago · '+dateText(date):'Consulta tu estado de cuenta';
- const fresh=clean(c.origen_cliente)==='goxion'&&c.promo_nuevo_elegible===true&&Boolean(String(c.usuario_acceso||'').trim())&&!(view.servicios||[]).length&&!(view.pagos||[]).length;
+ const when=prepaid?.packages>0?(b2?'Exigible hoy · ':'Saldo combinado · ')+data.money(prepaid.due/100):dateText(date)?'Fecha de pago · '+dateText(date):'Consulta tu estado de cuenta';
+ const fresh=!prepaid?.rows.length&&clean(c.origen_cliente)==='goxion'&&c.promo_nuevo_elegible===true&&Boolean(String(c.usuario_acceso||'').trim())&&!(view.servicios||[]).length&&!(view.pagos||[]).length;
  if(fresh)return ['new','Tu espacio está listo','Explora tu primer servicio','calm','spark'];
  if(review.includes('rechaz'))return ['correction','Tu comprobante necesita atención','Revisa la observación','attention','alert'];
  if(review.includes('incomplet'))return ['incomplete','Hay un pago incompleto','Revisa el importe faltante','attention','alert'];
@@ -102,6 +103,11 @@ function heroState(view){
 
  if(continuity?.financialUnavailable(view))return ['sync','Estamos sincronizando tu cuenta','Consulta los datos actualizados en tu estado de cuenta','muted','clock'];
  if((view.servicios||[]).some(x=>['solicitada','aprobada'].includes(clean(x.cancelacion?.estado))))return ['cancellation','Tu cancelación está en proceso','Consulta el seguimiento','review','layers'];
+ if(prepaid?.packages>0)return ['soon','Tienes un saldo pendiente',when,'due','calendar'];
+ if(prepaid?.total===0){
+  const nextPack=prepaid.rows.map(row=>row.proximo_cobro).filter(dateText).sort()[0];
+  if(nextPack)return ['clear','Todo al corriente','Renovación de paquete · '+dateText(nextPack),'calm','check'];
+ }
  if((pending&&pending.length===0)||(!b2&&(account.esta_pagado_periodo===true||st==='pagado')))return ['clear','Todo al corriente',dateText(account.fecha_corte)?when:'Fecha de pago principal · día '+(Number(c.dia_pago)||15),'calm','check'];
  return ['soon','Revisa tu próximo pago',dateText(date)?when:'Fecha principal · día '+(Number(c.dia_pago)||15),'due','calendar'];
 }
@@ -161,7 +167,10 @@ function renderHero(){
  if(prev!==s[0]||path.getAttribute('d')!==shape){if(iconHandle){try{iconHandle.morphTo(shape,'smooth')}catch(_){path.setAttribute('d',shape)}}else path.setAttribute('d',shape);}
  if(!prev||prev!==s[0])updateGreeting(firstName(),s[0]);
  const c=state.view.cliente,account=state.view.estado_cuenta;
- $('gxi-account-info').textContent=account?.publicable===true && Number.isFinite(Number(account.total_actual))
+ const prepaid=window.GOXION_FINANCIAL?.prepaidBalance?.(account);
+ $('gxi-account-info').textContent=account?.publicable===true&&prepaid
+ ?(account.fuente_saldo==='obligaciones_b2'?'Exigible hoy · ':'Saldo combinado · ')+data.money(prepaid.due/100)+'. Paquetes por cobrar · '+data.money(prepaid.packages/100)+'.'
+ :account?.publicable===true && Number.isFinite(Number(account.total_actual))
  ?'Importe confirmado por GOXION: '+data.money(account.total_actual)+'. Fecha principal de pago: día '+(Number(c.dia_pago)||15)+'.'
  :'Consulta tus movimientos registrados. Cuando el estado de cuenta esté conciliado, GOXION confirmará los importes y fechas de pago.';
  card.setAttribute('aria-label',s[1]+'. '+s[2]+'. Estado informativo; utiliza el botón para consultar.');

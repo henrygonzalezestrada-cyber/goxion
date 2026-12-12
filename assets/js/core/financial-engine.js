@@ -15,9 +15,11 @@
         : 'Sesión de cliente no disponible.');
     }
 
-    const response = await core.request('estado-financiero', {
+    const body = { accion: action, datos: data || {} };
+    const reader = !isAdmin && action === 'mi_estado' && window.GOXION_FEED_READS;
+    const response = reader?.request ? await reader.request(core.endpoint('estado-financiero'), body, token) : await core.request('estado-financiero', {
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accion: action, datos: data || {} }),
+      body: JSON.stringify(body),
       token,
       tokenHeader,
       cache: 'no-store',
@@ -28,6 +30,30 @@
       throw new Error(json?.error || 'No fue posible consultar el estado financiero.');
     }
     return json;
+  }
+
+  // Package amounts are returned separately from ordinary payment authorizations.
+  // An absent projection is a legacy account. A contradictory projection needs reconciliation.
+  function prepaidBalance(state, ordinary = state?.total_pendiente_centavos,
+    ordinaryDue = state?.fuente_saldo === 'obligaciones_b2' && state.total_exigible_centavos !== undefined
+      ? state.total_exigible_centavos : ordinary) {
+    if (!state || !['prepagos','total_ordinario_centavos','total_prepago_pendiente_centavos','total_con_prepagos_centavos'].some(key => Object.hasOwn(state,key))) return undefined;
+    const rows = state.prepagos;
+    const packages = state.total_prepago_pendiente_centavos;
+    const total = state.total_con_prepagos_centavos;
+    const cents = value => Number.isSafeInteger(value) && value >= 0;
+    if (![ordinary,ordinaryDue,packages,total].every(cents) || ordinaryDue > ordinary ||
+        state.total_ordinario_centavos !== ordinary || ordinary + packages !== total || !Array.isArray(rows)) return null;
+    const ids = new Set();
+    let sum = 0;
+    for (const row of rows) {
+      if (!cents(row?.exigible_hoy_centavos) || (row.cliente_id && row.cliente_id !== state.cliente_id)) return null;
+      if (row.adquisicion_id && ids.has(row.adquisicion_id)) return null;
+      if (row.adquisicion_id) ids.add(row.adquisicion_id);
+      sum += row.exigible_hoy_centavos;
+    }
+    if (sum !== packages) return null;
+    return {rows, ordinary, packages, total, due: ordinaryDue + packages};
   }
 
   function selectCompatibleState(legacyState, financialState, expectedClientId = "", requireHybrid = false) {
@@ -55,7 +81,7 @@
       financial.contrato_financiero?.modo === 'oficial' &&
       financial.publicable === true &&
       ['obligaciones_b2','global_legacy'].includes(financial.fuente_saldo) &&
-      Number.isSafeInteger(cents) && cents >= 0 &&
+      Number.isSafeInteger(cents) && cents >= 0 && prepaidBalance(financial) !== null &&
       money(financial.total_actual) &&
       Math.abs(Number(financial.total_actual)*100-cents)<0.5 &&
       /^\d{4}-\d{2}/.test(String(financial.periodo || '')) &&
@@ -142,5 +168,6 @@
     adminState,
     adminCompare,
     selectCompatibleState,
+    prepaidBalance,
   });
 })();

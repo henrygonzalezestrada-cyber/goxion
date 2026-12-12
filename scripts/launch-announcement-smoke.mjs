@@ -27,8 +27,8 @@ const paletteColors=paletteButtons.map(button=>button.match(/--swatch:(#[0-9a-f]
 assert.equal(paletteColors.length,5,"la prueba usa el selector de colores real del espejo");
 const official=await readFile(resolve(cwd,"ayuda.html"),"utf8");
 assert.match(official,/<html[^>]+data-gx-release-launch="enabled"/);
-assert.equal((official.match(/release-announcement\.js\?/g)||[]).length,1);
-assert.doesNotMatch(official,/release-announcement-k3\.js/);
+assert.equal((official.match(/release-announcement(?:-k3)?\.js\?/g)||[]).length,1);
+assert.equal((official.match(/release-announcement-k3\.js\?/g)||[]).length,1);
 const intro="/preview/mi-espacio-v2/official-feed-intro.js",introCss="/preview/mi-espacio-v2/official-feed-intro.css";
 const robot="/preview/mi-espacio-v2/goxy-heads-mirror.bundle.js",legal="/assets/js/ayuda/21-legal-v2-documents.js";
 const allowed=new Map([[robot,"text/javascript"],[legal,"text/javascript"],[intro,"text/javascript"],[introCss,"text/css"],[script,"text/javascript"],[candidateScript,"text/javascript"],[css,"text/css"],[logo,"image/png"]]);
@@ -73,7 +73,7 @@ const fixture=(params)=>{
  window.switchTab=name=>{window.routeCalled=name;document.querySelector("#view-dashboard").classList.add("active")};
  document.getElementById("behind").focus();
  if(${scenario==="busy"}){const n=document.createElement("div");n.className="gx-auth-sheet show";document.body.append(n);window.addEventListener("load",()=>setTimeout(()=>n.remove(),850));}
- </script><script src="${robot}"></script><script>window.GOXY_ROBOT.mount(document.getElementById("gxn-goxy-slot"))</script><script src="${edition==="pilot"?candidateScript:script}"></script>${realLegal?'<script src="'+legal+'"></script>':""}${startup?'<script src="'+intro+'"></script><script>window.addEventListener("load",()=>{document.querySelector("#gx-v2-sync").hidden=true;window.dispatchEvent(new Event("goxion:client-ready"));window.dispatchEvent(new Event("goxion:v2-feed:rendered"));'+(['late-legal','very-late-legal'].includes(scenario)?'setTimeout(()=>{window.fixtureState={estado:"aceptado",deferido:false,modalAbierto:false};window.dispatchEvent(new Event("goxion:legal-state"));},'+(scenario==='late-legal'?1250:3500)+');':'')+'})</script>':""}</body></html>`;
+ </script><script src="${robot}"></script><script>window.GOXY_ROBOT.mount(document.getElementById("gxn-goxy-slot"))</script><script src="${edition==="off"?script:candidateScript}"></script>${realLegal?'<script src="'+legal+'"></script>':""}${startup?'<script src="'+intro+'"></script><script>window.addEventListener("load",()=>{document.querySelector("#gx-v2-sync").hidden=true;window.dispatchEvent(new Event("goxion:client-ready"));window.dispatchEvent(new Event("goxion:v2-feed:rendered"));'+(['late-legal','very-late-legal'].includes(scenario)?'setTimeout(()=>{window.fixtureState={estado:"aceptado",deferido:false,modalAbierto:false};window.dispatchEvent(new Event("goxion:legal-state"));},'+(scenario==='late-legal'?1250:3500)+');':'')+'})</script>':""}</body></html>`;
 };
 const server=createServer(async(req,res)=>{
  const u=new URL(req.url,"http://localhost");
