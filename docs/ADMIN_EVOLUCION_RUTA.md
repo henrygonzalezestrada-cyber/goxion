@@ -133,4 +133,6 @@ Las tres pantallas consultan el mismo estado financiero. En Chromium y WebKit, u
 
 En Ajustes de notificaciones, al desactivar los avisos la sesión conserva el panel abierto para mostrar la confirmación. Se comprobó el cierre de sesión, el panel de información en WebKit y el avance de las dos actividades de la campaña. Las pruebas distinguen la muestra del 10 % en el espejo y el piloto del 20 % en Admin.
 
-Quedan la validación física en iPhone y la publicación coordinada de SQL, Edge y frontend con autorización del propietario.
+El propietario confirmó que revisó las escenas de prueba y pidió conservar el diseño de Ayuda e Index. Los importes de paquetes y su renovación utilizan las filas y campos existentes. Con la misma cuenta mensual ficticia, las capturas de Ayuda e Index a 390 × 844 px en WebKit coincidieron píxel por píxel con la versión publicada. Los ajustes de márgenes corresponden a Admin.
+
+La publicación coordinada de SQL, Edge y frontend queda pendiente de autorización del propietario.

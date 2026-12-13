@@ -191,24 +191,27 @@
   }
   return '';
  }
+ function packageService(row){
+  const renewal=row.cobertura_pagada_hasta&&row.proximo_cobro;
+  const extra=row.exigible_hoy_centavos>0?(row.cobertura_pagada_hasta?'Renovación pendiente':'Pago inicial pendiente'):
+   renewal?'Próximo cobro · '+date(renewal):'Sin importe pendiente';
+  return {name:row.nombre||'Paquete',extra,amount:row.exigible_hoy_centavos};
+ }
+ function groupedPayments(m){
+  return (m.choice?.todo&&m.allowed)||(m.b2&&m.gr.length>1&&!m.allowed);
+ }
  function finance(m,extension=""){
   if(m.blocked||(!m.included.length&&!m.prepaid?.rows.length))return '';
-  const packages=m.prepaid?.rows.map(row=>{
-   const renewal=row.cobertura_pagada_hasta&&row.proximo_cobro;
-   const extra=row.exigible_hoy_centavos>0?(row.cobertura_pagada_hasta?'Renovación pendiente':'Pago inicial pendiente'):
-    renewal?'Próximo cobro · '+date(renewal):'Sin importe pendiente';
-   return service({name:row.nombre||'Paquete',extra,amount:row.exigible_hoy_centavos});
-  }).join('');
-  const packageDetails=packages?'<div class="gx3-all-group" aria-label="Paquetes prepagados"><h2>Paquetes prepagados</h2><ul class="gx3-service-list">'+packages+'</ul>'+(m.prepaid.packages>0?'<p class="gx3-tool-note">Soporte puede registrar el pago de tu paquete.</p>':'')+'</div>':'';
-  const ordinaryLabel=m.prepaid?.packages>0&&m.allowed?'<h2>Pago de servicios · '+esc(money(m.cents))+'</h2>':'';
+  const packages=(m.prepaid?.rows||[]).map(packageService);
   const multi=m.b2&&m.gr.length>1;
-  const current=!m.included.length&&!m.gr.length?'':m.choice?.todo&&m.allowed?allGroups(m):
-   (multi&&!m.allowed?'<div class="gx3-dates">'+m.gr.map(g=>dateRow(g,m,m.overview)).join('')+'</div>':lineItems(m.allowed&&m.b2?m.included.concat((m.gr.find(g=>(g.key||g.fecha)===(m.choice?.key||m.when))?.cargos||[]).filter(r=>r.pagado).map(asService)):m.included,m.cents));
+  const items=m.allowed&&m.b2?m.included.concat((m.gr.find(g=>(g.key||g.fecha)===(m.choice?.key||m.when))?.cargos||[]).filter(r=>r.pagado).map(asService)):m.included;
+  const current=groupedPayments(m)?(m.allowed?allGroups(m):'<div class="gx3-dates">'+m.gr.map(g=>dateRow(g,m,m.overview)).join('')+'</div>'):
+   lineItems(items.concat(packages),m.showPackageBalance?m.prepaid.due:m.cents);
   const total=m.allowed&&m.q?.periodos_abiertos>1?'<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="">Ver saldo exigible · '+esc(money(m.q.total_exigible_centavos))+'</button>':m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false&&m.actionable.length>1?
    '<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="'+(m.choice?.todo?'':'todo')+'">'+
    (m.choice?.todo?'Volver al próximo pago':'Seleccionar todo · '+esc(money(m.actionable.reduce((n,g)=>n+g.centavos,0))))+'</button>':'';
   const actions=m.allowed?'<div class="gx3-payment-cluster"><button class="gx3-pay" type="button" id="gx3-proof">'+icon('receipt')+'Ya realicé mi pago</button><button class="gx3-proof" type="button" id="gx3-pay">'+icon('bank')+'Datos para pagar</button></div>':'';
-  return '<section class="gx3-financial gx3-services" aria-label="Estado de cuenta"><div id="gx3-current" class="gx3-current">'+packageDetails+ordinaryLabel+current+(multi&&!m.allowed?'':contextDetails(m))+actions+extension+'</div>'+
+  return '<section class="gx3-financial gx3-services" aria-label="Estado de cuenta"><div id="gx3-current" class="gx3-current">'+current+(multi&&!m.allowed?'':contextDetails(m))+actions+extension+'</div>'+
    otherDates(m)+total+'</section>';
  }
  function tracker(m){
@@ -225,8 +228,12 @@
    '<p class="gx3-step-note">'+esc(phaseCopy)+'</p></section>';
  }
  function other(m,hasPeriod){
+  const packageData=!m.blocked&&groupedPayments(m)?(m.prepaid?.rows||[]).map(row=>{
+   const item=packageService(row);
+   return '<p>'+esc(item.name)+' <strong>'+esc(money(item.amount))+'</strong> · '+esc(item.extra)+'</p>';
+  }).join(''):'';
   return '<details id="gx3-other" class="gx3-details gx3-other gx3-tool-detail"'+(openBlocks.has('gx3-other')?' open':'')+'><summary id="gx3-account-summary"><span>'+icon('info')+'Datos de tu cuenta</span>'+more+'</summary><div>'+
-   (ctx.cliente.folio?'<p>Folio <strong>'+esc(ctx.cliente.folio)+'</strong></p>':'')+(hasPeriod?'':'<p>Periodo <strong>'+esc(ctx.periodoStr||'Por confirmar')+'</strong></p>')+
+   (ctx.cliente.folio?'<p>Folio <strong>'+esc(ctx.cliente.folio)+'</strong></p>':'')+(hasPeriod?'':'<p>Periodo <strong>'+esc(ctx.periodoStr||'Por confirmar')+'</strong></p>')+packageData+
    '<a href="'+official+'">Ir a Mi Espacio</a></div></details>';
  }
  function accountUtilities(m,hasPeriod){
@@ -254,7 +261,7 @@
   const focused=active?.id;
   const selectedFocus=document.activeElement?.dataset?.gx3Select;
   const extras=window.GX3_ACCOUNT_TOOLS?.render(m,ctx)||{};
-  const compactLabel=m.choice?.todo?'Periodo':m.when?((m.label==='Pago vencido'?'Vencido · ':m.label==='Prórroga activa'?'Prórroga · ':m.rejected?'Rechazado · ':'Vence · ')+date(m.when,true)):'Fecha por confirmar';
+  const compactLabel=m.showPackageBalance&&m.allowed?'Servicios · '+money(m.cents):m.choice?.todo?'Periodo':m.when?((m.label==='Pago vencido'?'Vencido · ':m.label==='Prórroga activa'?'Prórroga · ':m.rejected?'Rechazado · ':'Vence · ')+date(m.when,true)):'Fecha por confirmar';
   const owner=String(ctx.cliente.nombre||'Tu cuenta').split(' · ')[0];
   // Long titles and long names retain their own row instead of competing
   // with the close control. The semantic heading exists exactly once.
@@ -264,9 +271,9 @@
   const inlineLabel=showPrice&&owner.length<=14&&title.length<=20;
   const positive=m.settled&&!m.empty&&!m.rejected&&m.readReady;
   const heroLabel=positive?'Nada por aquí, nada por allá.':m.settled&&!m.readReady?'Verificando saldo':title;
-  const capsule=m.showPackageBalance?'Paquetes por cobrar · '+money(m.prepaid.packages):positive?'$0.00 pendientes':m.allowed&&m.when&&!m.choice?.todo?(m.label==='Prórroga activa'?'Acordado · ':m.label==='Pago vencido'?'Venció · ':'Vence · ')+date(m.when):m.dateLine;
+  const capsule=m.showPackageBalance?(m.allowed?'Pago de servicios · '+money(m.cents):'Paquetes por cobrar · '+money(m.prepaid.packages)):positive?'$0.00 pendientes':m.allowed&&m.when&&!m.choice?.todo?(m.label==='Prórroga activa'?'Acordado · ':m.label==='Pago vencido'?'Venció · ':'Vence · ')+date(m.when):m.dateLine;
   const blocks=[
-   ['header','<header class="gx3-top gx3-header" data-inline-label="'+inlineLabel+'"><div class="gx3-head-cover" aria-hidden="true"></div><div class="gx3-header-copy"><div class="gx3-owner"><strong>'+esc(owner)+'</strong></div><div class="gx3-morph-host" aria-hidden="true"></div>'+(m.allowed&&!m.showPackageBalance?'<span class="gx3-compact-label" aria-hidden="true">'+esc(compactLabel)+'</span>':'')+'</div>'+(inlineLabel?'<h1 id="gx3-pay-title" class="gx3-pay-label">'+esc(title)+'</h1>':'')+'<a class="gx3-space gx3-standard-close" id="gx3-exit" href="'+official+'" aria-label="Volver a Mi Espacio">'+icon('close')+'</a></header>'],
+   ['header','<header class="gx3-top gx3-header" data-inline-label="'+inlineLabel+'"><div class="gx3-head-cover" aria-hidden="true"></div><div class="gx3-header-copy"><div class="gx3-owner"><strong>'+esc(owner)+'</strong></div><div class="gx3-morph-host" aria-hidden="true"></div>'+(m.allowed?'<span class="gx3-compact-label" aria-hidden="true">'+esc(compactLabel)+'</span>':'')+'</div>'+(inlineLabel?'<h1 id="gx3-pay-title" class="gx3-pay-label">'+esc(title)+'</h1>':'')+'<a class="gx3-space gx3-standard-close" id="gx3-exit" href="'+official+'" aria-label="Volver a Mi Espacio">'+icon('close')+'</a></header>'],
    ['stage','<div class="gx3-stage" data-positive="'+positive+'" data-has-price="'+showPrice+'" data-inline-label="'+inlineLabel+'"><section class="gx3-hero" aria-labelledby="gx3-pay-title" id="gx3-hero" tabindex="-1"><div class="gx3-hero-copy" aria-live="polite">'+
     (inlineLabel?'':'<h1 id="gx3-pay-title" class="'+(m.allowed?'':'gx3-title-large gx3-anchor-value')+'">'+(positive?'<span class="gx3-positive-phrase">Nada por aquí,<br>nada por allá.</span>':esc(heroLabel))+'</h1>')+
     (showPrice?'<div class="gx3-amount gx3-anchor-value" data-wide="'+(money(displayCents).length>9)+'"><strong>'+esc(money(displayCents))+'</strong><small>MXN</small></div>':'')+

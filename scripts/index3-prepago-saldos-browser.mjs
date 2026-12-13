@@ -81,11 +81,26 @@ async function check(scenario){
    assert.ok(amounts(await adminBalance.innerText()).includes(expected),await adminBalance.innerText());
    assert.ok(amounts(await screen.locator('#gx3-hero').innerText()).includes(expected),await screen.locator('#gx3-hero').innerText());
    assert.ok(amounts(await info.textContent()).includes(expected),await info.textContent());
-   const details=screen.locator('[aria-label="Paquetes prepagados"]');
-   assert.match(await details.innerText(),/Prime Video/);
+   assert.equal(await screen.getByRole('heading',{name:'Paquetes prepagados',exact:true}).count(),0);
+   let details=screen.locator('#gx3-current .gx3-service-list > li').filter({hasText:'Prime Video'});
+   if(!await details.count()){
+    await screen.locator('#gx3-account-summary').click();
+    details=screen.locator('#gx3-other p').filter({hasText:'Prime Video'});
+   }
+   assert.equal(await details.count(),1);
    if(pack)assert.ok(amounts(await meta.innerText()).includes(expected),await meta.innerText());
    else{assert.match(await details.innerText(),/Próximo cobro/);assert.match(await meta.innerText(),/Renovación de paquete/);}
+   if(b2){
+    const range=screen.locator('#gx3-all');
+    await range.click();
+    await screen.locator('#gx3-current .gx3-all-group').first().waitFor();
+    await screen.locator('#gx3-account-summary').click();
+    const accountPackage=screen.locator('#gx3-other p').filter({hasText:'Prime Video'});
+    assert.deepEqual(amounts(await accountPackage.innerText()),[pack]);
+    await range.click();
+   }
    if(ordinary){
+    assert.match(await screen.locator('#gx3-hero .gx3-due').innerText(),/Pago de servicios/);
     await screen.locator('#gx3-proof').click();
     await index.locator('#payment-modal[aria-hidden="false"]').waitFor();
     const sheetAmount=await index.locator('#gx3-proof-amount').innerText();
