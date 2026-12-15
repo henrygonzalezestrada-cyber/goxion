@@ -217,7 +217,7 @@
   const total=m.allowed&&m.q?.periodos_abiertos>1?'<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="">Ver saldo exigible · '+esc(money(m.q.total_exigible_centavos))+'</button>':m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false&&m.actionable.length>1?
    '<button id="gx3-all" class="gx3-select-all" type="button" data-gx3-select="'+(m.choice?.todo?'':'todo')+'">'+
    (m.choice?.todo?'Volver al próximo pago':'Seleccionar todo · '+esc(money(m.actionable.reduce((n,g)=>n+g.centavos,0))))+'</button>':'';
-  const proofLabel=m.showPackageBalance?'Reportar pago de servicios · '+money(m.cents):'Ya realicé mi pago';
+  const proofLabel=m.showPackageBalance?'Reportar pago de servicios':'Ya realicé mi pago';
   const actions=m.allowed?'<div class="gx3-payment-cluster"><button class="gx3-pay" type="button" id="gx3-proof">'+icon('receipt')+esc(proofLabel)+'</button><button class="gx3-proof" type="button" id="gx3-pay">'+icon('bank')+'Datos para pagar</button></div>':'';
   return '<section class="gx3-financial gx3-services" aria-label="Estado de cuenta"><div id="gx3-current" class="gx3-current">'+current+contextDetails(m,detailPackages?packages:[])+actions+extension+'</div>'+
    otherDates(m)+total+'</section>';
@@ -387,7 +387,9 @@
   if(window.scrollY>0)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
  function prepareSheet(m){
-  for(const x of document.querySelectorAll('[data-gx3-scope]'))x.textContent=m.choice?.todo?m.dateLine:(m.when?'Pago del '+date(m.when):'Periodo vigente');
+  const scope=m.choice?.todo?m.dateLine:(m.when?'Pago del '+date(m.when):'Periodo vigente');
+   // The package is included in the overview, never in an ordinary proof authorization.
+   for(const x of document.querySelectorAll('[data-gx3-scope]'))x.textContent=(m.prepaid?.packages>0?'Servicios · ':'')+scope;
   $('#gx3-proof-amount').textContent=money(m.cents);
  }
  function openSheet(kind){
