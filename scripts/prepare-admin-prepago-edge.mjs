@@ -35,7 +35,8 @@ source=source.replace(anchor,`      if(action==="admin_contratar_prepago" || dat
             PREPAGO_DATOS_INVALIDOS:"Revisa cliente, oferta y fecha de activación del servicio.",
             PREPAGO_OFERTA_DESACTUALIZADA:"La oferta cambió. Actualiza el catálogo.",
             FIN_CLIENTE_NO_HABILITADO:"El cliente requiere revisión antes de contratar.",
-            FIN_CLAVE_REUTILIZADA:"La operación pertenece a otra contratación."
+            FIN_CLAVE_REUTILIZADA:"La operación pertenece a otra contratación.",
+            PREPAGO_ACTIVACION_PENDIENTE:"La contratación de paquetes todavía no está habilitada."
           };
           const raw=String(acquired.error.message||"");
           const known=Object.prototype.hasOwnProperty.call(messages,raw);
