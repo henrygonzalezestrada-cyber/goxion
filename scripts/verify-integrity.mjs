@@ -661,12 +661,14 @@ for (const absolute of walk(jsRoot)) {
 }
 
 
-// Promotions Studio multi-periodo: precio fijo/combo representan total de campaña.
+// El precio fijo o combo se cobra completo al contratar el paquete.
 {
   const studioPackage = readFileSync(join(editorRoot, 'assets', 'js', 'admin', '29-promotions-studio-v2.js'), 'utf8');
-  if (!studioPackage.includes("Precio total de la promoción") ||
+  if (!studioPackage.includes("Precio total al contratar") ||
+      !studioPackage.includes("Precio total del combo al contratar") ||
       !studioPackage.includes("normalPeriod*periods") ||
-      !studioPackage.includes("inputPrice/periods")) {
+      !studioPackage.includes("offerTotal=inputPrice") ||
+      studioPackage.includes("inputPrice/periods")) {
     fail('Promotions Studio: se perdió la semántica de precio total multi-periodo.');
   }
 }

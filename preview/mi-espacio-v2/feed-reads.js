@@ -10,7 +10,7 @@ const list=JSON.stringify({accion:'listar',datos:{}});
 const account=JSON.stringify({accion:'mi_estado',datos:{}});
 const allowed=new Map([
  ['mi-espacio',empty],['cancelaciones-cliente',list],['credenciales-cliente',list],
- ['novedades-cliente',list],['estado-cuenta-beta',account],['accesos-cliente-beta',list],
+ ['novedades-cliente',list],['estado-cuenta-beta',account],['estado-financiero',account],['accesos-cliente-beta',list],
  ['estado-financiero-b2-beta',account],['historial-cliente',empty]
 ].map(([name,body])=>[core.endpoint(name),body]));
 const inFlight=new Map();

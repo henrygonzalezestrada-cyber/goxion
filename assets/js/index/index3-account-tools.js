@@ -64,7 +64,7 @@
   if(!t||!(m.b2&&m.gr.length>1||t.paid>0||m.settled))return '';
   const total=t.paid===null?null:t.paid+t.pending, pct=total?100*t.paid/total:0;
   return '<section class="gx3-period" aria-label="Resumen del periodo"><h2>'+esc(m.q?.periodos_abiertos>1?'Saldo de periodos abiertos':ctx.periodoStr||'Periodo sin confirmar')+'</h2><div class="gx3-period-numbers">'+
-   '<div><span>Acreditado</span><strong class="'+(t.paid>0?'gx3-credit':'')+'">'+(t.paid===null?'—':esc(money(t.paid)))+'</strong></div><div><span>'+ (m.q?.periodos_abiertos>1?'Exigible hoy':'Pendiente') +'</span><strong>'+esc(money(t.pending))+'</strong></div></div>'+
+   '<div><span>'+(m.prepaid?.rows.length?'Servicios acreditados':'Acreditado')+'</span><strong class="'+(t.paid>0?'gx3-credit':'')+'">'+(t.paid===null?'—':esc(money(t.paid)))+'</strong></div><div><span>'+ (m.prepaid?.rows.length?(m.q?.periodos_abiertos>1?'Servicios exigibles hoy':'Servicios pendientes'):m.q?.periodos_abiertos>1?'Exigible hoy':'Pendiente') +'</span><strong>'+esc(money(t.pending))+'</strong></div></div>'+
    (total!==null&&total>0?'<div class="gx3-period-track" role="progressbar" aria-label="Importe acreditado" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+t.paid+'"><i style="width:'+pct.toFixed(3)+'%"></i></div>':'')+
    '</section>';
  }

@@ -10,6 +10,11 @@ const sha=b=>createHash('sha256').update(b).digest('hex');assert.notEqual(sha(by
 const xref=Number(bytes.match(/startxref\n(\d+)/)[1]);assert.equal(bytes.slice(xref,xref+4),'xref');
 const textHex=s=>Buffer.from(s,'latin1').toString('hex');
 assert.ok(bytes.includes(textHex('Recibo de pago')));assert.ok(bytes.includes(textHex('Sello: '+doc.sello)));assert.ok(bytes.includes(textHex('$129.00 MXN')));
+const partes=[{concepto:'Mensualidad',centavos:5000},{concepto:'Paquete de prueba',centavos:9900}];
+const pagoMixto={...doc,payload:{...doc.payload,movimiento:{concepto:'Pago de varios conceptos',fecha:'2026-12-08',centavos:14900,partidas:partes}}};
+const mixedPdf=renderDocument(pagoMixto);
+for(const s of ['Conceptos pagados','Mensualidad','Paquete de prueba','$149.00 MXN','$99.00 MXN','$50.00 MXN'])assert.ok(mixedPdf.includes(textHex(s)),s);
+assert.throws(()=>renderDocument({...pagoMixto,payload:{...pagoMixto.payload,movimiento:{...pagoMixto.payload.movimiento,centavos:9900}}}),/Partidas/);
 const partial=renderDocument({...doc,payload:{...doc.payload,tipo:'statement',alcance:'historial_parcial',movimientos:[movement]}});
 assert.ok(partial.includes(textHex('No disponible')));assert.ok(partial.includes(textHex('Historial de movimientos registrados.')));
 const full=renderDocument({...doc,payload:{...doc.payload,tipo:'statement',alcance:'cierre_global_conciliado',movimientos:[movement],corte:{alcance:'cierre_global_conciliado',saldo:0,subtotal:12500,descuentos:500,mora:900,reactivacion:0,promociones:500,desglose:[{concepto:'Servicio',centavos:12500}]}}});

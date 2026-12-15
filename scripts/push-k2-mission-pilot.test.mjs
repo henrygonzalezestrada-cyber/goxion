@@ -54,7 +54,10 @@ test('native round renders without competing preview; no write-enabled client ne
  assert.equal(info.pushPilot,true);assert.equal(info.done,0);assert.equal(info.total,2);assert.equal(info.claimed,false);
  assert.match(source,/if\(mi\.pushPilot&&kind\.startsWith\('push_piloto_'\)\).*openMission\(kind\);return\}\s*if\(!ENABLE_WRITES\)return;/);
  assert.match(readFileSync('assets/js/ayuda/24-push-piloto.js','utf8'),/host\.hasAttribute\("data-gxb-push-pilot"\)/);
- assert.match(readFileSync('admin.html','utf8'),/onclick="gxActivatePushMissionPilot\(\)">Activar en Casone/);
+ const admin=new URL('../admin.html',import.meta.url);
+ const entry=readFileSync(admin,'utf8').match(/\bdata-panel-bundle\b[^>]*\bsrc="([^"]+)"/)?.[1];
+ assert.ok(entry,'Admin debe cargar el panel de operación');
+ assert.match(readFileSync(new URL(entry,admin),'utf8'),/["']admin-ajustes["']\s*,\s*["']activar_mision_push_piloto["']/);
 });
 
 test('legacy beta endpoint also blocks pilot coupon without changing earlier coupon behavior',async()=>{
@@ -96,7 +99,7 @@ test('notification campaign has bell in progress, trophy when ready, check when 
  const source=readFileSync('preview/mi-espacio-v2/official-feed-runtime-k3.js','utf8');
  const fn=source.slice(source.indexOf('function missionInfo('),source.indexOf('function updateMini('));
  const view={cliente:{},gamificacion:{misiones_activas:true,tareas:officialTasks,descuento:10,misiones_version:9,cupon_ciclo:5,cupon_reclamado_ciclo:4,push_campaign:{active:true,claimed:false}},misiones_progreso:[]};
- const render=vm.runInNewContext(fn+';benefitState',{state:{view}});
+ const render=vm.runInNewContext(fn+';benefitState',{state:{view},m1Stage:''});
  assert.equal(render('mission').emoji,'🔔');assert.match(render('mission').note,/10%/);
  view.misiones_progreso=[{misiones_version:9,mision_index:0},{misiones_version:9,mision_index:1}];
  assert.equal(render('mission').emoji,'🏆');assert.equal(render('mission').phase,'ready');

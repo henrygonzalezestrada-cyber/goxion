@@ -5,10 +5,15 @@ on:
       - 'index.html'
       - 'preview/integracion-b2/index.html'
       - 'assets/js/index/**'
+      - 'assets/js/core/financial-engine.js'
+      - 'preview/mi-espacio-v2/feed-reads.js'
+      - 'preview/mi-espacio-v2/v2-data.js'
+      - 'preview/mi-espacio-v2/official-feed-runtime-k3.js'
       - 'assets/css/index3.css'
       - 'logos/**'
       - 'assets/js/ayuda/01f-catalog-orders.js'
       - 'scripts/index3-*.mjs'
+      - 'scripts/fixtures/**'
       - 'docs/edge/documentos-cuenta/**'
       - 'supabase/migrations/*documentos_cuenta*.sql'
       - 'panel-admin/documents-verifier.js'
@@ -32,6 +37,25 @@ jobs:
       - run: node scripts/index3-production-contract.mjs
       - run: node scripts/index3-documents-contract.mjs
       - run: node scripts/index-calendario-visual-preflight.mjs
+      - run: node scripts/index3-prepago-saldos-browser.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .qa-oficial
+          persist-credentials: false
+      - run: node scripts/index3-comparacion-oficial.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
+          GOXION_OFICIAL: .qa-oficial
+          GOXION_EVIDENCIA: ${{ runner.temp }}/cotejo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cotejo-cliente-${{ matrix.browser }}
+          path: ${{ runner.temp }}/cotejo
+          retention-days: 14
       - run: node scripts/index3-production-smoke.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

@@ -11,7 +11,10 @@ export async function mockPanelReads(page, token, handledElsewhere = []) {
     ['listar_todas',{tratos:[]}], ['listar_admin',{estados:[]}],
     ['comparar_admin',{estados:[]}], ['resumen',{solicitudes:[],activaciones:[]}],
     ['listar',{solicitudes:[],notificaciones:[],beneficios:[]}],
-    ['b2_listar_prorrogas',{solicitudes:[]}], ['listar_prorrogas_incumplidas',{clientes:[]}]
+    ['b2_listar_prorrogas',{solicitudes:[]}], ['listar_prorrogas_incumplidas',{clientes:[]}],
+    ['admin-ajustes/obtener_stock_manual',{stock:[]}], ['inventario',{inventario:[]}],
+    ['accesos-admin-beta/modelo',{servicios:[],componentes:[],cuentas:[],accesos:[]}],
+    ['accesos-admin-beta/diagnostico',{summary:{}}]
   ]);
   await page.route('**/functions/v1/**', async route => {
     const request = route.request();
@@ -21,7 +24,7 @@ export async function mockPanelReads(page, token, handledElsewhere = []) {
     if (request.method() === 'OPTIONS') return route.fulfill({status:204,headers});
     if (handledElsewhere.includes(end)) return route.fallback();
     const body = request.postDataJSON() || {};
-    const data = end === 'login-admin' ? {token} : reads.get(end) || reads.get(body.accion);
+    const data = end === 'login-admin' ? {token} : reads.get(end+'/'+body.accion) || reads.get(end) || reads.get(body.accion);
     await route.fulfill({status:data ? 200 : 400, headers, contentType:'application/json',
       body:JSON.stringify(data ? {ok:true,...data} : {ok:false,error:'Operación fuera de esta prueba'})});
   });

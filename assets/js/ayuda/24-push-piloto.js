@@ -195,8 +195,10 @@
   }
   window.GOXION_PUSH_K3=Object.freeze({canInvite,active:()=>active,feedbackItem,answerFeedback,openSettings,openMission});
   async function detach(current,keepEligible=false){
-    const d=saved(),r=reg;generation++;owner="";reg=null;pub=null;active=false;busy=false;preparing=false;missionVersion=0;feedbackBusy=false;save(null);setSurvey(null);
-    if(!keepEligible)eligible=false;render();
+    const d=saved(),r=reg;
+    if(!keepEligible||owner!==current||current!==token()||blocked){owner="";eligible=false;}
+    generation++;reg=null;pub=null;active=false;busy=false;preparing=false;missionVersion=0;feedbackBusy=false;save(null);setSurvey(null);
+    render();
     const tasks=[];
     if(d?.id&&current)tasks.push(api("desactivar",{deviceId:d.id},current,true));
     if(r)tasks.push(r.pushManager.getSubscription().then(s=>s?.unsubscribe()));
@@ -238,7 +240,13 @@
     if(ios&&!installed()){guide=true;guideStep=0;hideInfo();render();return}
     if(busy||!eligible||blocked||!token())return;
     const current=token();
-    if(active){busy=true;render();const done=await detach(current,true);await prepare();notice=done?"Avisos desactivados.":"No pudimos confirmar la desactivación. Revisa los permisos.";render();return}
+    if(active){
+      busy=true;render();const done=await detach(current,true);
+      if(current!==token()||blocked)return;
+      await prepare();
+      if(current===token()&&!blocked){notice=done?"Avisos desactivados.":"No pudimos confirmar la desactivación. Revisa los permisos.";render()}
+      return;
+    }
     if(!reg||!pub||categories.length===0)return;
     const g=generation;busy=true;notice="";render();let sub,id;
     try{

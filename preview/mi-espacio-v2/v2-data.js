@@ -60,7 +60,7 @@
       ['cancelaciones','cancelaciones-cliente',{accion:'listar',datos:{}}],
       ['credenciales_entregas','credenciales-cliente',{accion:'listar',datos:{}}],
       ['novedades_servicio','novedades-cliente',{accion:'listar',datos:{}}],
-      ['estado_cuenta','estado-cuenta-beta',{accion:'mi_estado',datos:{}}],
+      ['estado_cuenta','estado-financiero',{accion:'mi_estado',datos:{}}],
       ['cliente_accesos','accesos-cliente-beta',{accion:'listar',datos:{}}],
       ['finanzas_b2','estado-financiero-b2-beta',{accion:'mi_estado',datos:{}}],
       ['historial','historial-cliente',{}]
@@ -76,7 +76,17 @@
     const accesses=value(4,'accesos');
     const reads=Object.fromEntries(reqs.map((r,i)=>[r[0],extra[i].status==='fulfilled']));
     // El estado de cuenta NO se recalcula desde la suma de servicios.
-    const account=extra[3].status==='fulfilled'?extra[3].value.estado_cuenta||null:null;
+    const financial=extra[3].status==='fulfilled'?extra[3].value.estado_financiero:null;
+    const account=window.GOXION_FINANCIAL?.selectCompatibleState(null,financial,main.cliente.id,true).state||null;
+    reads.estado_cuenta=account?.publicable===true;
+    let b2=extra[5].status==='fulfilled'?extra[5].value:extra[5].reason?.mode==='b2_sin_estado_cobrable'?{modo:'b2_sin_estado_cobrable'}:null;
+    if(account?.prepagos?.length&&account.fuente_saldo==='obligaciones_b2'){
+      const quote=b2?.calendario_financiero;
+      if(!quote?.cobrable||quote.cliente_id!==main.cliente.id||quote.total_pendiente_centavos!==account.total_pendiente_centavos||quote.total_exigible_centavos!==account.total_exigible_centavos){
+        b2={modo:'b2_sin_estado_cobrable'};
+        reads.finanzas_b2=false;
+      }
+    }
     const services=(Array.isArray(main.servicios)?main.servicios:[]).filter(s=>s.activo!==false).map(s=>{
       const id=String(s.id||'');
       const cancellation=cancellations.filter(x=>String(x.cliente_servicio_id||'')===id).sort((a,b)=>Date.parse(b.created_at||b.solicitada_at||0)-Date.parse(a.created_at||a.solicitada_at||0));
@@ -94,7 +104,7 @@
       gamificacion:main.gamificacion||null,misiones_progreso:Array.isArray(main.misiones_progreso)?main.misiones_progreso:[],
       referidos:Array.isArray(main.referidos)?main.referidos:[],
       cancelaciones:cancellations,historial:extra[6].status==='fulfilled'?extra[6].value:null,estado_cuenta:account,catalogo:Array.isArray(main.catalogo)?main.catalogo:[],
-      novedades:news,lecturas:reads,finanzas_b2:extra[5].status==='fulfilled'?extra[5].value:extra[5].reason?.mode==='b2_sin_estado_cobrable'?{modo:'b2_sin_estado_cobrable'}:null,descuentos:Array.isArray(main.descuentos)?main.descuentos:[],loaded_at:new Date().toISOString()
+      novedades:news,lecturas:reads,finanzas_b2:b2,descuentos:Array.isArray(main.descuentos)?main.descuentos:[],loaded_at:new Date().toISOString()
     };
   }
   async function load(){

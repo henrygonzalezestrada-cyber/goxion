@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import {spawn} from 'node:child_process';
+import {readFile} from 'node:fs/promises';
 import {renderDocument} from '../docs/edge/documentos-cuenta/pdf.mjs';
 const browserType=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
 const browser=await browserType.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:browserType===chromium?['--no-sandbox']:[]});
@@ -60,11 +61,13 @@ async function run(mode){
   if(path==='estado-financiero-b2-beta'&&body.accion==='mi_prorroga')return json({ok:true,modo:b2?'b2_multifecha':'global',puede_solicitar:false,fecha_servidor:day});
   if(path==='documentos-cuenta'){
    docs.push(body.accion);
-   if(body.accion==='catalogo')return json({ok:true,cliente_id:id,recibos:[{ref:'pago:'+uuid(7),fecha:day,periodo,centavos:12900,concepto:'Pago registrado'}],periodos:[{periodo,actual:true}]});
+   const pagos=[{ref:'pago:'+uuid(7),fecha:day,periodo,centavos:12900,concepto:'Pago registrado'},
+     {ref:'captura:'+uuid(8),fecha:day,periodo,centavos:14900,concepto:'Pago de varios conceptos',partidas:[{concepto:'Mensualidad',centavos:5000},{concepto:'Paquete',centavos:9900}]}];
+   if(body.accion==='catalogo')return json({ok:true,cliente_id:id,recibos:pagos,periodos:[{periodo,actual:true}]});
    if(body.accion==='emitir'){
     const kind=body.datos.tipo,ref=body.datos.ref;
-    assert.ok((kind==='receipt'&&ref==='pago:'+uuid(7))||(kind==='statement'&&ref===periodo));
-    const movement={ref:'pago:'+uuid(7),fecha:day,periodo,centavos:12900,concepto:'Pago registrado'};
+    assert.ok((kind==='receipt'&&pagos.some(p=>p.ref===ref))||(kind==='statement'&&ref===periodo));
+    const movement=pagos.find(p=>p.ref===ref)||pagos[0];
     const pdf=renderDocument({id:uuid(98),emitido_en:day+'T15:00:00Z',sello:'f'.repeat(64),payload:{tipo:kind,periodo,cuenta:'Cuenta local',folio_cuenta:'CONTROL',movimiento:movement,movimientos:[movement],alcance:'historial_parcial'}});
     return json({ok:true,cliente_id:id,id:uuid(98),pdf_base64:Buffer.from(pdf,'ascii').toString('base64')});
    }
@@ -131,11 +134,18 @@ async function run(mode){
   const statementDownload=page.waitForEvent('download');await page.locator('#gx3-statement').click();
   assert.match((await statementDownload).suggestedFilename(),/GOXION-estado-de-cuenta.*\.pdf$/);
   assert.equal(await page.locator('#gx3-receipt').isDisabled(),true);
-  await page.locator('#gx3-receipt-select').selectOption('pago:'+uuid(7));
+  await page.locator('#gx3-receipt-select').selectOption(b2?'captura:'+uuid(8):'pago:'+uuid(7));
   await page.locator('#gx3-receipt').click();
   await page.getByRole('button',{name:'Descargar recibo',exact:true}).waitFor();
   const receiptDownload=page.waitForEvent('download');await page.locator('#gx3-receipt').click();
-  assert.match((await receiptDownload).suggestedFilename(),/GOXION-recibo.*\.pdf$/);
+  const downloaded=await receiptDownload;
+  assert.match(downloaded.suggestedFilename(),/GOXION-recibo.*\.pdf$/);
+  if(b2){
+   const file=await readFile(await downloaded.path(),'ascii');
+   for(const value of ['Conceptos pagados','$149.00 MXN','$99.00 MXN','$50.00 MXN']){
+    assert.ok(file.includes(Buffer.from(value,'latin1').toString('hex')),value);
+   }
+  }
   assert.deepEqual(docs,['catalogo','emitir','emitir']);
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log(mode+' PASS');await page.close();

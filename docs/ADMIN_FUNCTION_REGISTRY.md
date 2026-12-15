@@ -318,3 +318,90 @@ La opción vigente «Marcar pagado» de la ficha conserva el mismo escritor y fo
 
 ### Admin · promociones vigentes y períodos simultáneos (oficial publicado 7/dic/2026)
 El formulario de altas consume `admin-datos.promociones_activas` con revisión y usa la acción oficial `promocion_adquirir`. El adaptador `goxion_admin_adquirir_promocion_v1` valida identidad de operación, estado legal, revisión y ciclo y delega a `goxion_adquirir_promocion`; no replica reglas comerciales. Edge oficial acciones-financieras v19 y admin-datos v15, PR #255, CI focal y publicación HTTPS PASS. Véase [registro de liberación](GOXION_ADMIN_PROMOCIONES_Y_VENCIMIENTOS_2026-12-07.md). El saldo exigible multi-periodo se presenta separado de las obligaciones futuras, sin alterar contabilidad.
+
+## Evolución operativa Admin · captura flexible y resiliencia (08/dic/2026)
+
+**Candidato, no desplegado.** Mantiene la identidad, jerarquía, navegación y diálogo
+financiero aprobados. Principio: el saldo y la integridad son del motor; la
+decisión sobre la aplicación de un pago real corresponde a Admin.
+
+| Antes | Candidato |
+|---|---|
+| Marcar pagado obliga a pagar todos los cargos del periodo. | Desde el mismo botón, seleccionar acceso(s) y montos; abono o liquidación con saldo restante visible. |
+| Ficha local desactualizada obliga a cerrar e iniciar de nuevo. | La cotización oficial identifica su periodo; se informa el cambio y se confirma el correcto. |
+| Si falla una cotización, hay que cambiar fecha o reabrir. | Reconsultar la misma fecha, conservando referencia e intención de captura. |
+| Una lectura general fallida impide incluso registrar una cotización verificada. | Solo la captura externa puede revalidar en su RPC al confirmar, con sesión válida y conexión. Las demás escrituras mantienen su control actual. |
+| Respuesta de red ambigua. | Reintento con el mismo ID; mientras exista un resultado incierto en esa sesión, se puede recuperar la operación sin generar otra. |
+| Cada ciclo de 30 s invalida todo el detalle aun conectado en tiempo real. | Lectura general conserva su frecuencia; detalle cacheado hasta 90 s si la base coincide. Realtime, actualización manual, mutaciones y fallback sin realtime conservan invalidación. |
+
+La capacidad `modo_captura=seleccion_v1` viene de la cotización oficial; si
+el Edge antiguo aún está activo, se conserva la captura completa anterior
+por compatibilidad. La nueva RPC de selección (service-role únicamente) invoca
+el escritor canónico existente por cada obligación elegida, en **una sola
+transacción**; no crea otro libro financiero ni una ruta paralela de abono.
+La evidencia y fecha efectiva siguen en `goxion_admin_pagos_externos_v1`.
+Valida importe, selección, saldo esperado por cargo, periodo, cliente y
+replay. La ruta anterior se conserva para soporte de clientes activos y
+rollback, no aparece como un segundo formulario en Admin.
+
+**QA ejecutada:** en el proyecto aislado, con las definiciones actuales del
+motor y una transacción revertida: mensual parcial → saldo → cierre;
+B2 abono de un acceso con mora real → otro acceso intacto → liquidación
+múltiple; replay, clave reutilizada con otra evidencia, selección duplicada,
+saldo obsoleto y permisos. Sin dinero real. Smoke de contrato visual,
+recordatorios y parcial atómico pasó. Delta Edge v19 generado contra su
+huella exacta. Prueba de navegador preparada para Chromium/WebKit a
+320/390 px; ejecución local bloqueada por binarios de navegador ausentes,
+pendiente de CI antes de promoción.
+
+**Límites claros:** un abono mensual con mora aún requiere conciliación
+porque el escritor mensual no devuelve atribución exacta de mora parcial;
+no inventar ingresos. La cotización selecciona el periodo cobrable más
+antiguo; selección de otro periodo y decisión explícita de aplicar o
+condonar mora requieren integración posterior con el mismo motor.
+Los reintentos inciertos se conservan en la sesión de Admin, no entre
+cierres de sesión. No se han cambiado permisos de acceso, comprobantes en
+revisión, historial, límites contables ni condiciones legales.
+
+**Orden de evolución restante:** (1) conciliar/decidir mora con motivo
+auditable desde captura, (2) selección de periodos simultáneos B2 y
+aplicación de prepago/promociones al saldo, (3) revisión de suspensiones,
+reactivaciones, bajas y modificaciones de servicios para reemplazar
+bloqueos corregibles por decisiones guiadas, (4) diagnóstico accionable
+y reducción de esperas de recordatorios/operaciones; medir en QA y
+producción después de autorización. No alterar Index ni Ayuda en este bloque.
+
+### Ronda 1 · A2/A3 (08/dic/2026) — candidato #257
+
+Se amplía el mismo diálogo de captura, no se publica aún. A3 elige entre
+periodos realmente abiertos por el motor B2, sin crear ciclos ficticios:
+la cotización y el escritor comparten el periodo explícito. Se conserva la
+ruta por defecto y se revalida la fecha histórica; no se acredita un periodo
+cerrado, no preparado ni retrospectivo sin evidencia.
+
+A2 registra componentes de los nuevos parciales mensuales en la misma fila:
+principal restante, mora restante y mora generada. Se mantiene la tasa
+existente y el tope acumulado, sin generar mora sobre mora en estos parciales.
+El importe de mora realmente cobrado sale de la respuesta canónica y no de
+una estimación del total. Una decisión de Admin por obligación puede subir,
+reducir o condonar la mora hasta el límite comercial vigente, con motivo
+obligatorio; se auditan la mora original y la elegida en la evidencia existente.
+La fecha efectiva sigue determinando puntualidad y no cambia el historial.
+La decisión es parte de la misma transacción de pago, no un descuento ficticio
+ni un segundo ingreso. Los parciales históricos sin componentes comprobables
+no se reconstruyen por inferencia. La condonación autónoma sin ingreso real
+requiere un flujo de ajuste no monetario separado, no un pago de cero.
+
+**QA aislada (ROLLBACK):** A1 regresión, A3 segundo periodo con el anterior
+abierto / cierre del anterior y preservación del abono / periodo inexistente;
+A2 parcial con mora → saldo separado → fecha posterior sin capitalización →
+cierre; decisión de mora puntual, condonación parcial mensual y B2, ajuste
+por acceso, importe fuera del tope, mora obsoleta y replay. Las definiciones
+productivas necesarias para simular el motor actual se cargaron en esa misma
+transacción revertida. Smoke visual, recordatorios y parcial atómico aprobado.
+Delta Edge v19 validado contra huella. CI de Chromium/WebKit preparada para
+los nuevos componentes (320/390 px); no promover antes de resultado.
+
+Las migraciones 202612080002, 003 y 004 dependen de la 001 y del motor de base
+f2c536c. Validar huellas y compatibilidad al integrar la rama de prepago:
+no sobrescribir las modificaciones de uno u otro bloque.

@@ -15,10 +15,10 @@ const context=vm.createContext({window,document:doc,navigator:nav,localStorage:{
 },Response,Date,Map,Set,Promise,setTimeout,clearTimeout,console,fetch:async(url,opts)=>{
  calls.push({url,opts});const code=status,session=opts.headers['X-Client-Token'];
  await sleep(delay);
- const data={ok:code===200,cliente:{id:session},servicios:services,solicitudes:[],entregas:[],novedades:[],accesos:[],estado_cuenta:{estado:'pagado'},historial:[]};
+ const data={ok:code===200,cliente:{id:session},servicios:services,solicitudes:[],entregas:[],novedades:[],accesos:[],estado_financiero:{ok:true,publicable:true,cliente_id:session,estado:'pagado',periodo:'2026-12-01',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',fuente_saldo:'global_legacy',contrato_financiero:{modo:'oficial'},total_actual:0,total_pendiente_centavos:0},historial:[]};
  return new Response(JSON.stringify(data),{status:code});
 }});
-vm.runInContext(source('feed-reads.js'),context);vm.runInContext(source('v2-data.js'),context);
+vm.runInContext(readFileSync('assets/js/core/financial-engine.js','utf8'),context);vm.runInContext(source('feed-reads.js'),context);vm.runInContext(source('v2-data.js'),context);
 const reads=window.GOXION_FEED_READS,data=window.GOXION_V2_DATA,endpoint=window.GOXION_CORE.endpoint;
 const a=reads.request(endpoint('mi-espacio'),{},'A'),b=reads.request(endpoint('mi-espacio'),{},'A');
 const [r1,r2]=await Promise.all([a,b]);assert.equal((await r1.json()).cliente.id,'A');assert.equal((await r2.json()).cliente.id,'A');assert.equal(calls.length,1);
@@ -27,8 +27,8 @@ await Promise.all([reads.request(endpoint('mi-espacio'),{modo:'completar_mision'
 calls=[];await data.restore('A');assert.equal(calls.length,8,'full read with active services');
 services=[];calls=[];const empty=await data.restore('A');assert.equal(calls.length,5,'no card-specific reads for zero active services');assert.equal(empty.servicios.length,0);assert(calls.some(c=>c.url.endsWith('/historial-cliente')));assert(calls.some(c=>c.url.endsWith('/estado-financiero-b2-beta')));
 services=[{id:'s1',nombre:'Netflix',activo:true}];calls=[];
-const legacy=async()=>{await (await reads.request(endpoint('mi-espacio'),{},'A')).json();return Promise.all(['cancelaciones-cliente','credenciales-cliente','novedades-cliente','estado-cuenta-beta','accesos-cliente-beta'].map(name=>reads.request(endpoint(name),{accion:name==='estado-cuenta-beta'?'mi_estado':'listar',datos:{}},'A')))};
-await Promise.all([legacy(),data.restore('A')]);assert.equal(calls.length,8,'six shared reads collapse into one flight each');
+const legacy=async()=>{await (await reads.request(endpoint('mi-espacio'),{},'A')).json();return Promise.all(['cancelaciones-cliente','credenciales-cliente','novedades-cliente','estado-financiero','estado-cuenta-beta','accesos-cliente-beta'].map(name=>reads.request(endpoint(name),{accion:name.startsWith('estado-')?'mi_estado':'listar',datos:{}},'A')))};
+await Promise.all([legacy(),data.restore('A')]);assert.equal(calls.length,9,'six shared reads collapse into one flight each; the legacy comparison is independent');
 let batches=[];reads.subscribe((scope,batch)=>batches.push([...batch]));reads.subscribe(()=>{});
 reads.schedule('client_notifications');reads.schedule('catalog');reads.schedule('account_state');reads.schedule('rewards');reads.schedule('resync');await sleep(210);
 assert.deepEqual(batches,[['account_state','rewards','resync']]);
