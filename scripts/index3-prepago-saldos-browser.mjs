@@ -80,9 +80,11 @@ async function check(scenario){
     await range.click();
    }
    if(ordinary){
-    assert.deepEqual(amounts(await screen.locator('#gx3-proof').innerText()),[ordinaryDue??ordinary]);
+    assert.equal((await screen.locator('#gx3-proof').innerText()).trim(),'Reportar pago de servicios');
+    assert.deepEqual(amounts(await screen.locator('#gx3-proof').innerText()),[],'El CTA no repite un segundo importe');
     await screen.locator('#gx3-proof').click();
     await index.locator('#payment-modal[aria-hidden="false"]').waitFor();
+    assert.match(await index.locator('#payment-modal [data-gx3-scope]').innerText(),/^Servicios · /);
     const sheetAmount=await index.locator('#gx3-proof-amount').innerText();
     assert.equal(Math.round(Number(sheetAmount.replace(/[^0-9.]/g,''))*100),ordinaryDue??ordinary,sheetAmount);
    }else assert.equal(await screen.locator('#gx3-proof').count(),0);
