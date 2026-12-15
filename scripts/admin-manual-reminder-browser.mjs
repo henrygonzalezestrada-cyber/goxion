@@ -1,23 +1,29 @@
 // Uses the real Admin entry but intercepts all external traffic. No live session or sends.
 import assert from 'node:assert/strict';
+import { financialDay as today, financialInstant } from './fixtures/reloj-financiero.mjs';
 import {chromium,webkit} from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 const id='00000000-0000-4000-8000-000000000001';
 const fixture='https://qa-admin.test';
-const period=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit'}).format(new Date());
-const dayOffset=days=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+86400000*days));
+const period=today.slice(0,7);
+const dayOffset=days=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(financialInstant.getTime()+86400000*days));
 const old=dayOffset(-10);
 (async()=>{
 const engine=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
 const browser=await engine.launch({executablePath:engine===chromium?process.env.GX_CHROMIUM_PATH:undefined,headless:true});
 try{
  for(const mode of ['global','b2','no-phone','failure','timeout','review','stale','changed','incomplete','expired']){
-  const page=await browser.newPage({viewport:{width:mode==='no-phone'?320:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  const page=await browser.newPage({viewport:{width:mode==='no-phone'?320:390,height:844},reducedMotion:'reduce',serviceWorkers:'block',timezoneId:'Asia/Tokyo'});
+  if(mode==='timeout')await page.clock.install({time:financialInstant});
+  else await page.clock.setFixedTime(financialInstant);
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
   const reads=[];let outbound=[],frameFail=mode==='failure'||mode==='timeout',invalid=[];
   let globalReadFails=false,reviewReported=false,receiptsStarted;
   const receiptRequest=new Promise(resolve=>{receiptsStarted=resolve});
+  let notifySlowRead,releaseSlowRead;
+  const slowReadStarted=new Promise(resolve=>{notifySlowRead=resolve});
+  const slowResponse=new Promise(resolve=>{releaseSlowRead=resolve});
   const interceptWhatsApp=async r=>{outbound.push(new URL(r.request().url()));return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<!doctype html><meta charset="utf-8"><p>Simulación local de WhatsApp.</p>'});};
   await page.routeWebSocket('**/*',s=>s.close());
   await page.context().route('**/*',async r=>{
@@ -55,7 +61,8 @@ try{
    if(action==='comparar_admin')json={ok:true,estados:[]};
    if(action==='b2_listar_prorrogas'&&isTask&&frameFail){
      if(mode==='timeout'){
-       await new Promise(resolve=>setTimeout(resolve,8000));
+       notifySlowRead();
+       await slowResponse;
        return r.abort().catch(()=>{});
      }
      status=503;json={ok:false,error:'No mostrar trazas del servidor'};}
@@ -86,7 +93,12 @@ try{
   }
   await dialog.locator('[data-feature="reminder"]').first().click({timeout:8000});
   if(mode==='failure'||mode==='timeout'){
+    if(mode==='timeout'){
+      await slowReadStarted;
+      await page.clock.fastForward(6501);
+    }
     await dialog.getByText(mode==='timeout'?'La consulta del cobro tardó demasiado.':'No se pudieron verificar los datos del cobro.',{exact:false}).waitFor({timeout:12500});
+    if(mode==='timeout')releaseSlowRead();
     assert.equal(await dialog.getByRole('link',{name:/WhatsApp/}).count(),0);
     frameFail=false;
     await dialog.getByRole('button',{name:'Volver a consultar'}).click();

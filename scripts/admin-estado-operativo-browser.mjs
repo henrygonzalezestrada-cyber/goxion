@@ -1,5 +1,6 @@
 // Regression of the real Admin UI; synthetic endpoint replies only.
 import assert from 'node:assert/strict';
+import { financialDay as today, financialInstant } from './fixtures/reloj-financiero.mjs';
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
 const bt=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
@@ -8,12 +9,12 @@ const origin='http://127.0.0.1:8893';
 const server=spawn(process.execPath,['scripts/serve-preview.mjs'],{env:{...process.env,PORT:'8893'},stdio:'ignore'});
 for(let i=0;i<90;i++){try{if((await fetch(origin+'/admin.html')).ok)break}catch{}await new Promise(r=>setTimeout(r,120))}
 const id='00000000-0000-4000-8000-000000000001';
-const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const first=today.slice(0,7)+'-01',next=new Date(first+'T12:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
 const second=next.toISOString().slice(0,10);
 try{
  for(const width of [320,390]){
-  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block',timezoneId:'Asia/Tokyo'});
+  await page.clock.setFixedTime(financialInstant);
   const writes=[],errors=[];let period=first,failReads=false,suspended=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});

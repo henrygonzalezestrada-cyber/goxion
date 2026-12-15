@@ -1,5 +1,6 @@
 // Real Admin, synthetic accounts and campaigns, no requests reach production.
 import assert from 'node:assert/strict';
+import { financialDay as today, financialInstant } from './fixtures/reloj-financiero.mjs';
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
 const bt=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
@@ -9,18 +10,18 @@ const server=spawn(process.execPath,['scripts/serve-preview.mjs'],{env:{...proce
 for(let i=0;i<90;i++){try{if((await fetch(origin+'/admin.html')).ok)break}catch{}await new Promise(r=>setTimeout(r,120))}
 const uid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const id=uid(1),regular=uid(2),contract=uid(3),vix=uid(4),prime=uid(5),promo=uid(6);
-const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const day=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const period=today.slice(0,7)+'-01',prev=new Date(Date.parse(period+'T12:00:00Z')-86400000).toISOString().slice(0,7)+'-01';
 const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].map(([d,p,a,c,m],i)=>({cargo_id:uid(20+i),ciclo_id:p===prev?uid(30):uid(31),acceso_id:uid(40+a),cliente_servicio_id:contract,periodo:p,vence:day(d),base_centavos:4900,principal_centavos:4900,total_centavos:c,mora_centavos:m,descuento_centavos:0,descuento_total_centavos:0,pagado:false,ordinal:a,servicio:'Vix Premium (x2)'}));
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
 const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
-const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
+const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(financialInstant.getTime()-86400000).toISOString(),fin:new Date(financialInstant.getTime()+86400000).toISOString(),revision:1};
 const futureOffer={...offer,id:uid(8),nombre:'Combo Estudio',mecanica:'combo',precio_promocional:247.85,duracion_periodos:5,revision:2};
 const campaign={...offer,id:uid(9),nombre:'Tarifa por campaña',duracion_tipo:'hasta_fin_campana'};
 try{
  for(const width of [320,390]){
-  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block',timezoneId:'Asia/Tokyo'});
+  await page.clock.setFixedTime(financialInstant);
   const writes=[],errors=[];let calls=0;let acquiredB2=false,compatible=false;const legacy=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
@@ -33,7 +34,7 @@ try{
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
-   if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[acquiredB2?{...b2,prepagos:[{adquisicion_id:uid(102),nombre:offer.nombre,contratos:[uid(70)],precio_paquete_centavos:9900,meses_por_paquete:3,fecha_contratacion:day(-1),exigible_hoy_centavos:9900,cobertura_pagada_hasta:null,proximo_cobro:day(-1)}],total_prepago_pendiente_centavos:9900,total_con_prepagos_centavos:26560,total_ordinario_centavos:16660}:b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true},...(acquiredB2?[{id:uid(70),cliente_id:id,servicio_id:prime,nombre:'Prime Video',monto:45,activo:true}]:[])],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,futureOffer,campaign,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
+   if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[acquiredB2?{...b2,prepagos:[{adquisicion_id:uid(102),nombre:offer.nombre,contratos:[uid(70)],precio_paquete_centavos:9900,meses_por_paquete:3,fecha_contratacion:day(-1),exigible_hoy_centavos:9900,cobertura_pagada_hasta:null,proximo_cobro:day(-1)}],total_prepago_pendiente_centavos:9900,total_con_prepagos_centavos:26560,total_ordinario_centavos:16660}:b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true},...(acquiredB2?[{id:uid(70),cliente_id:id,servicio_id:prime,nombre:'Prime Video',monto:45,activo:true}]:[])],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,futureOffer,campaign,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(financialInstant.getTime()-100).toISOString()}],notificaciones:[],pagos:[]});
    if(action==='b2_cotizar_ciclo')return json({ok:true,resultado:{ok:true,cargos:rows,comprobante_en_revision:false}});
    if(action==='simular_calendario_beta')return json({ok:true,calendario:{servicios:[]},persistencia:{configuracion:{},accesos:{}}});
    if(action==='promocion_adquirir'){legacy.push(data);return json({ok:true,resultado:{adquisicion:{adquisicion_id:uid(99)}}})}

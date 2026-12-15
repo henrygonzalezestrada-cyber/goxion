@@ -2,6 +2,7 @@ name: GOXION Admin · fecha real de pago
 on:
   pull_request:
     paths:
+      - 'scripts/fixtures/reloj-financiero.mjs'
       - 'admin.html'
       - 'panel-admin/app.js'
       - 'panel-admin/styles.css'

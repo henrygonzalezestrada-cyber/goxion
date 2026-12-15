@@ -2,6 +2,7 @@ name: GOXION Admin · promociones y vencimientos
 on:
   pull_request:
     paths:
+      - 'scripts/fixtures/reloj-financiero.mjs'
       - 'panel-admin/app.js'
       - 'admin.html'
       - 'scripts/admin-promos-cobros-browser.mjs'

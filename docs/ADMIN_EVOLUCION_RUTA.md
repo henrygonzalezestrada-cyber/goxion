@@ -142,3 +142,4 @@ La publicación coordinada de SQL, Edge y frontend queda pendiente de autorizaci
 | Bloque | Verificación | Siguiente paso |
 | --- | --- | --- |
 | Ayuda e Index | Se conservan las cuatro entradas HTML oficiales y sus estilos. El paquete se consulta en la fila de servicio o en Desglose. El comprobante B2 usa el importe de la selección y las prórrogas conservan su fecha. Pasaron los seis casos que cruzan Admin, Index y Mi Espacio en Chromium y WebKit. | Cerrar fechas y promociones. |
+| Fechas y promociones | El reloj de la cuenta y el del formulario comparten el mismo instante. La matriz reproduce las 23:59:59 y las 00:00:01 de Ciudad de México con un dispositivo en Tokio. En cada motor pasaron 25 casos de Admin, incluidos dos anchos para promociones, siete para mora y periodos y diez situaciones de recordatorio. | Cerrar compatibilidad y suite integral. |
