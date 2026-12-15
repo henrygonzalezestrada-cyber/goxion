@@ -1,0 +1,5 @@
+Sustituir únicamente el manejador cliente if(modo==="marcar_pago_revision") de mi-espacio v23 (hash ea626902137e7a5e3e7d7cb10d3eaef7cddb043ca9bf137e6a594ec885c6be49) por:
+
+    if(modo==="marcar_pago_revision"){/* Compatibilidad con Index en caché: la evidencia aún no fue entregada. notificar-goxion confirma y registra la revisión. */return respuesta({ok:true,recepcion_pendiente:true})}
+
+Orden: instalar SQL F0, desplegar helper notificar-goxion v8 con autenticación existente y categoría multipart pagos, luego este cambio. El Admin conserva su propio modo operativo. B2 no se modifica. No revertir uno sin el otro. La tabla de recibos y sus referencias se conservan al hacer rollback.
