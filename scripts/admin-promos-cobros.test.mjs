@@ -53,6 +53,9 @@ test('un solo ciclo B2 distingue lo exigible hoy del saldo futuro y suma cada pa
  check('Exigible hoy',139);
  client.statement.total_exigible_centavos=0;
  check('Exigible hoy',99);
+ delete client.statement.total_exigible_centavos;
+ check('Saldo',null);
+ client.statement.total_exigible_centavos=0;
  client.statement.prepagos[0].exigible_hoy_centavos=3300;
  check('Saldo',null);
 });

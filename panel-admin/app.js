@@ -54,7 +54,8 @@ function gxAdminBalance(client){
  if(!statement||!["prepagos","total_ordinario_centavos","total_prepago_pendiente_centavos","total_con_prepagos_centavos"].some(key=>Object.hasOwn(statement,key)))
   return {label:split?"Exigible hoy":"Saldo",amount:split?split.due/100:client.amount};
  const ordinary=client.amount==null?null:Math.round(client.amount*100);
- const balance=window.GOXION_FINANCIAL?.prepaidBalance?.(statement,ordinary);
+ const due=client.multi?(split?.due??null):ordinary;
+ const balance=window.GOXION_FINANCIAL?.prepaidBalance?.(statement,ordinary,due);
  if(!balance)return {label:"Saldo",amount:null};
  return {label:split?"Exigible hoy":"Saldo combinado",amount:balance.due/100};
 }
