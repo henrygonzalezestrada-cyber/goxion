@@ -82,6 +82,7 @@ async function render(root,account,width,surface,edition) {
       });
       const shell=get(surface==='index'?'#gx3-screen':'#gxi-shell');
       const focus=get('#focus');
+      const bottom=focus?.querySelector(':scope > .focus-bottom');
       const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
       const overflow=[...shell.querySelectorAll('button,summary,a,li,strong,h1,h2,p')].filter(visible).filter(e=>{
         const r=e.getBoundingClientRect();
@@ -92,6 +93,7 @@ async function render(root,account,width,surface,edition) {
         heading:get('#gx3-pay-title')?.textContent||focus?.dataset.state,
         amount:get('#gx3-hero .gx3-amount')?.textContent||'',due:get('#gx3-hero .gx3-due')?.textContent||'',
         state:get('#gx3-screen')?.dataset.readState,focus:get('#focus-meta')?.textContent,
+        bottomExtras:bottom?[...bottom.childNodes].filter(n=>n.nodeType===3?n.textContent.trim():n.nodeType===1&&visible(n)&&!n.matches('.focus-action,.gx-state-bubbles')).map(n=>n.textContent.trim()):[],
         href:get('#gx3-exit')?.getAttribute('href'),action:get('#gx3-proof')?.textContent||'',
         font:document.fonts.check('500 16px Poppins'),
         styles:[...document.querySelectorAll('link[rel="stylesheet"]')].map(e=>new URL(e.href).pathname)};
@@ -137,7 +139,7 @@ async function render(root,account,width,surface,edition) {
       const state=account.invalid?'sync':account.review?'review':account.partial||account.quoteMismatch?'incomplete':account.overdue||account.periods===2?'overdue':
         account.extension?'extension':account.settled||account.pack===0?'clear':'soon';
       assert.equal(details.heading,state);
-      if(account.extension)assert.match(details.focus,new RegExp(future.slice(8)+'/12'));
+      if(account.extension){assert.match(details.focus,new RegExp(future.slice(8)+'/12'));assert.deepEqual(details.bottomExtras,[],'No agregar texto ni bloques bajo el CTA de prórroga');}
     }
     if(account.key==='mensual'){
       await page.emulateMedia({reducedMotion:'no-preference'});
