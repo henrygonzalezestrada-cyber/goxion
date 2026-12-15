@@ -82,8 +82,10 @@ function heroState(view){
  const dateText=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x).slice(8,10)+'/'+String(x).slice(5,7):'';
  const effective=x=>x.prorroga_estado==='aprobada'&&x.fecha_pactada&&Number(x.mora_centavos||0)<=0?x.fecha_pactada:x.vence;
  const pending=b2?.cobrable===true&&Array.isArray(b2.cargos)?b2.cargos.filter(x=>x.pagado!==true&&Number(x.total_centavos)>0&&dateText(effective(x))).sort((a,b)=>effective(a).localeCompare(effective(b))):null;
- const next=pending?.[0],serverDay=String(account.fecha_calculo||''),date=next?effective(next):account.fecha_pactada||account.fecha_corte;
- const when=prepaid?.packages>0?(b2?'Exigible hoy · ':'Saldo combinado · ')+data.money(prepaid.due/100):dateText(date)?'Fecha de pago · '+dateText(date):'Consulta tu estado de cuenta';
+ const agreement=account.prorroga?.acuerdo?.activo?account.prorroga.acuerdo:account.acuerdo_cobro;
+ const agreedDate=agreement?.fecha_pactada||account.fecha_pactada;
+ const next=pending?.[0],serverDay=String(account.fecha_calculo||''),date=next?effective(next):agreedDate||account.fecha_corte;
+ const when=dateText(date)?'Fecha de pago · '+dateText(date):'Consulta tu estado de cuenta';
  const fresh=!prepaid?.rows.length&&clean(c.origen_cliente)==='goxion'&&c.promo_nuevo_elegible===true&&Boolean(String(c.usuario_acceso||'').trim())&&!(view.servicios||[]).length&&!(view.pagos||[]).length;
  if(fresh)return ['new','Tu espacio está listo','Explora tu primer servicio','calm','spark'];
  if(review.includes('rechaz'))return ['correction','Tu comprobante necesita atención','Revisa la observación','attention','alert'];
@@ -91,19 +93,18 @@ function heroState(view){
  if(st.includes('suspend'))return ['suspended','Tu servicio está suspendido','Consulta tu situación','attention','alert'];
  if(c.pago_en_revision===true||review.includes('revision')||account.pago_en_revision===true||b2?.comprobante_en_revision===true)return ['review','Estamos revisando tu comprobante','Ya lo recibimos','review','clock'];
  if(view.finanzas_b2?.modo==='b2_sin_estado_cobrable')return ['incomplete','Tu calendario necesita revisión','Consulta tu estado de cuenta','attention','alert'];
+ if(continuity?.financialUnavailable(view))return ['sync','Estamos sincronizando tu cuenta','Consulta los datos actualizados en tu estado de cuenta','muted','clock'];
  if(next){
   if(Number(next.mora_centavos||0)>0||(serverDay&&effective(next)<serverDay))return ['overdue','Tienes un pago vencido',when,'attention','clock'];
   if(next.prorroga_estado==='aprobada'&&next.fecha_pactada)return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
  }else if(!b2){
-  const agreement=account.acuerdo_cobro;
-  const activeAgreement=account.prorroga_confirmada===true||agreement?.activo===true||(['activo','aprobado','aprobada','vigente'].includes(clean(agreement?.estado))&&!!account.fecha_pactada);
-  if(activeAgreement&&!accountStatus.includes('vencid')&&!accountStatus.includes('incumpl')&&(!serverDay||!account.fecha_pactada||account.fecha_pactada>=serverDay))return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
+  const activeAgreement=account.prorroga_confirmada===true||agreement?.activo===true||(['activo','aprobado','aprobada','vigente'].includes(clean(agreement?.estado))&&!!agreedDate);
+  if(activeAgreement&&!accountStatus.includes('vencid')&&!accountStatus.includes('incumpl')&&(!serverDay||!agreedDate||agreedDate>=serverDay))return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
   if(st.includes('vencid')||accountStatus.includes('vencid')||accountStatus.includes('incumpl'))return ['overdue','Tienes un pago vencido',when,'attention','clock'];
  }
 
- if(continuity?.financialUnavailable(view))return ['sync','Estamos sincronizando tu cuenta','Consulta los datos actualizados en tu estado de cuenta','muted','clock'];
  if((view.servicios||[]).some(x=>['solicitada','aprobada'].includes(clean(x.cancelacion?.estado))))return ['cancellation','Tu cancelación está en proceso','Consulta el seguimiento','review','layers'];
- if(prepaid?.packages>0)return ['soon','Tienes un saldo pendiente',when,'due','calendar'];
+ if(prepaid?.packages>0)return ['soon','Tienes un saldo pendiente',(b2?'Exigible hoy · ':prepaid.ordinary?'Saldo combinado · ':'Por cobrar · ')+data.money(prepaid.due/100),'due','calendar'];
  if(prepaid?.total===0){
   const nextPack=prepaid.rows.map(row=>row.proximo_cobro).filter(dateText).sort()[0];
   if(nextPack)return ['clear','Todo al corriente','Renovación de paquete · '+dateText(nextPack),'calm','check'];
@@ -168,8 +169,8 @@ function renderHero(){
  if(!prev||prev!==s[0])updateGreeting(firstName(),s[0]);
  const c=state.view.cliente,account=state.view.estado_cuenta;
  const prepaid=window.GOXION_FINANCIAL?.prepaidBalance?.(account);
- $('gxi-account-info').textContent=account?.publicable===true&&prepaid
- ?(account.fuente_saldo==='obligaciones_b2'?'Exigible hoy · ':'Saldo combinado · ')+data.money(prepaid.due/100)+'. Paquetes por cobrar · '+data.money(prepaid.packages/100)+'.'
+ $('gxi-account-info').textContent=account?.publicable===true&&prepaid?.rows.length
+ ?(account.fuente_saldo==='obligaciones_b2'?'Exigible hoy · ':'Saldo pendiente · ')+data.money(prepaid.due/100)+'.'+(prepaid.total>prepaid.due?' Saldo con vencimientos futuros · '+data.money(prepaid.total/100)+'.':'')
  :account?.publicable===true && Number.isFinite(Number(account.total_actual))
  ?'Importe confirmado por GOXION: '+data.money(account.total_actual)+'. Fecha principal de pago: día '+(Number(c.dia_pago)||15)+'.'
  :'Consulta tus movimientos registrados. Cuando el estado de cuenta esté conciliado, GOXION confirmará los importes y fechas de pago.';

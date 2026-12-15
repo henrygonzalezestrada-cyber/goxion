@@ -45,6 +45,7 @@
       q.cargos.every(r=>uuid(r.cargo_id)&&uuid(r.acceso_id)&&typeof r.servicio==='string'&&Number.isInteger(r.ordinal)&&
       cents(r.total_centavos)&&typeof r.pagado==='boolean'&&(r.pagado?r.total_centavos===0:iso(r.vence)))&&
       q.cargos.reduce((n,r)=>n+(r.pagado?0:r.total_centavos),0)===e.total_pendiente_centavos&&
+      (!e.prepagos?.length||q.total_exigible_centavos===e.total_exigible_centavos)&&
       String(q.periodo||'').slice(0,7)===String(e.periodo||'').slice(0,7);
     if(valid){store.quote=q;store.mode=mode;store.blocked=false;}
    }catch{}

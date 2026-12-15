@@ -35,7 +35,7 @@
   // Package amounts are returned separately from ordinary payment authorizations.
   // An absent projection is a legacy account. A contradictory projection needs reconciliation.
   function prepaidBalance(state, ordinary = state?.total_pendiente_centavos,
-    ordinaryDue = state?.fuente_saldo === 'obligaciones_b2' && state.total_exigible_centavos !== undefined
+    ordinaryDue = state?.fuente_saldo === 'obligaciones_b2'
       ? state.total_exigible_centavos : ordinary) {
     if (!state || !['prepagos','total_ordinario_centavos','total_prepago_pendiente_centavos','total_con_prepagos_centavos'].some(key => Object.hasOwn(state,key))) return undefined;
     const rows = state.prepagos;

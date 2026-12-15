@@ -13,6 +13,7 @@ on:
       - 'logos/**'
       - 'assets/js/ayuda/01f-catalog-orders.js'
       - 'scripts/index3-*.mjs'
+      - 'scripts/fixtures/**'
       - 'docs/edge/documentos-cuenta/**'
       - 'supabase/migrations/*documentos_cuenta*.sql'
       - 'panel-admin/documents-verifier.js'
@@ -39,6 +40,22 @@ jobs:
       - run: node scripts/index3-prepago-saldos-browser.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .qa-oficial
+          persist-credentials: false
+      - run: node scripts/index3-comparacion-oficial.mjs
+        env:
+          INDEX3_BROWSER: ${{ matrix.browser }}
+          GOXION_OFICIAL: .qa-oficial
+          GOXION_EVIDENCIA: ${{ runner.temp }}/cotejo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cotejo-cliente-${{ matrix.browser }}
+          path: ${{ runner.temp }}/cotejo
+          retention-days: 14
       - run: node scripts/index3-production-smoke.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}

@@ -81,7 +81,7 @@
   if(mode==="todo"&&(!window.GOXION_INDEX3||store.quote?.cobrable===true&&store.quote?.permite_pago_total!==false))return {cargos:list,centavos:list.reduce((s,x)=>s+x.total_centavos,0),fecha:"",todo:true};
   const key=selectedGroup||nextPayment().key;
   const items=list.filter(x=>groupKey(x)===key);
-  if(items.length)return {cargos:items,centavos:items.reduce((s,x)=>s+x.total_centavos,0),fecha:effectiveDue(items[0]),key,todo:false};
+  if(items.length)return {cargos:items,centavos:items.reduce((s,x)=>s+x.total_centavos,0),fecha:effectiveDue(items[0]),key,todo:false,selected:Boolean(selectedGroup)};
   const due=nextPayment();
   return {cargos:due.cargos,centavos:due.centavos,fecha:due.fecha,key:due.key,todo:false};
  }
@@ -90,8 +90,7 @@
   * grupo y se nombra una sola vez. */
  function daysUntil(fecha){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha||"")))return null;
-  const now=new Date();
-  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const today=Date.parse(window.GX3_LIVE.today()+"T00:00:00Z");
   return Math.round((Date.parse(fecha+"T00:00:00Z")-today)/86400000);
  }
  function groupState(g){

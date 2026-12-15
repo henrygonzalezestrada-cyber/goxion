@@ -136,3 +136,9 @@ En Ajustes de notificaciones, al desactivar los avisos la sesión conserva el pa
 El propietario confirmó que revisó las escenas de prueba y pidió conservar el diseño de Ayuda e Index. Los importes de paquetes y su renovación utilizan las filas y campos existentes. Con la misma cuenta mensual ficticia, las capturas de Ayuda e Index a 390 × 844 px en WebKit coincidieron píxel por píxel con la versión publicada. Los ajustes de márgenes corresponden a Admin.
 
 La publicación coordinada de SQL, Edge y frontend queda pendiente de autorización del propietario.
+
+### Cierre del candidato · 13 de diciembre
+
+| Bloque | Verificación | Siguiente paso |
+| --- | --- | --- |
+| Ayuda e Index | Se conservan las cuatro entradas HTML oficiales y sus estilos. El paquete se consulta en la fila de servicio o en Desglose. El comprobante B2 usa el importe de la selección y las prórrogas conservan su fecha. Pasaron los seis casos que cruzan Admin, Index y Mi Espacio en Chromium y WebKit. | Cerrar fechas y promociones. |
