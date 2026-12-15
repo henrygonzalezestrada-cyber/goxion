@@ -73,12 +73,16 @@
     return names.length?names.join(' + '):(p?.servicio?.nombre||'Sin plataforma');
   }
 
+  function monthsOfCoverage(months){
+    return months+(months===1?' mes de cobertura':' meses de cobertura');
+  }
+
   function priceLine(p){
     const type=String(p?.mecanica||'precio_fijo');
     const untilEnd=p?.duracion_tipo==='hasta_fin_campana';
     if(type==='porcentaje')return money(p.descuento_porcentaje)+'% OFF · $'+money(p.precio_promocional_total??p.precio_promocional)+(untilEnd?' / periodo':'');
     if(type==='addon')return 'Complemento +$'+money(p.precio_promocional)+' / periodo';
-    return '$'+money(p.precio_normal_total||p?.servicio?.precio)+' → $'+money(p.precio_promocional_total??p.precio_promocional)+(untilEnd?' / periodo':'');
+    return '$'+money(p.precio_normal_total||p?.servicio?.precio)+' → $'+money(p.precio_promocional_total??p.precio_promocional)+(untilEnd?' / periodo':' al contratar');
   }
 
   window.gxPromoLoad=async function(){
@@ -124,7 +128,7 @@
       const periods=Number(p.duracion_periodos||1);
       const durationText=p.duracion_tipo==='hasta_fin_campana'
         ?'Hasta fin de campaña'
-        :(periods+' periodo'+(periods===1?'':'s'));
+        :(['precio_fijo','combo'].includes(type)?monthsOfCoverage(periods):periods+' periodo'+(periods===1?'':'s'));
       const flags=[
         p.oferta_flash?'Flash':'',
         p.mostrar_contador?'Timer':'',
@@ -356,8 +360,8 @@
     label.textContent=
       mech==='addon'?'Precio adicional por periodo':
       (mech==='combo'
-        ?(untilEnd?'Precio del combo por periodo':'Precio total del combo')
-        :(untilEnd?'Precio promocional por periodo':'Precio total de la promoción'));
+        ?(untilEnd?'Precio del combo por periodo':'Precio total del combo al contratar')
+        :(untilEnd?'Precio promocional por periodo':'Precio total al contratar'));
   }
 
   window.gxPromoDurationChanged=function(){
@@ -408,7 +412,6 @@
     }else if(mech==='precio_fijo'||mech==='combo'){
       normalTotal=normalPeriod*periods;
       offerTotal=inputPrice;
-      offerPeriod=periods>0?inputPrice/periods:inputPrice;
       saving=Math.max(0,normalTotal-offerTotal);
     }else if(mech==='porcentaje'){
       offerPeriod=(normalPeriod>0&&pct>0)?Math.round(normalPeriod*(1-pct/100)*100)/100:0;
@@ -440,7 +443,7 @@
     let price='Define el valor';
     if(x.mech==='porcentaje'&&x.pct>0)price=money(x.pct)+'% OFF · $'+money(x.offerTotal)+(x.mode==='hasta_fin_campana'?' / periodo':'');
     else if(x.mech==='addon'&&x.offerPeriod>0)price='+$'+money(x.offerPeriod)+' / periodo';
-    else if(x.offerTotal>0)price='$'+money(x.offerTotal)+(x.mode==='hasta_fin_campana'?' / periodo':'');
+    else if(x.offerTotal>0)price='$'+money(x.offerTotal)+(x.mode==='hasta_fin_campana'?' / periodo':' al contratar');
 
     card.innerHTML=
       '<span>'+esc(badge||'PROMO')+'</span>'+
@@ -450,10 +453,9 @@
 
     if(facts){
       const audience=AUDIENCES[byId('gx-promo-audience')?.value]||AUDIENCES.todos;
-      const equivalent=x.mode==='periodos'&&(x.mech==='precio_fijo'||x.mech==='combo')&&x.offerTotal>0&&x.periods>1
-        ?' · equiv. $'+money(x.offerPeriod)+'/periodo'
-        :'';
-      const durationText=x.mode==='hasta_fin_campana'?'Hasta finalizar campaña':(x.periods+' periodo'+(x.periods===1?'':'s')+equivalent);
+      const packagePrice=x.mech==='precio_fijo'||x.mech==='combo';
+      const durationText=x.mode==='hasta_fin_campana'?'Hasta finalizar campaña':
+        packagePrice?monthsOfCoverage(x.periods)+' · Siguiente cobro al renovar':x.periods+' periodo'+(x.periods===1?'':'s');
       const savingLabel=x.mode==='hasta_fin_campana'?'Ahorro por periodo':'Ahorro total';
       facts.innerHTML=
         '<div><span>Composición</span><strong>'+esc(names.join(' + ')||'Pendiente')+'</strong></div>'+

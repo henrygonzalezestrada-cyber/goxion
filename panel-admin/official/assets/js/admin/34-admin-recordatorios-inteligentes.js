@@ -83,10 +83,12 @@
        !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))
       throw new Error("No se pudo verificar el cobro de este cliente. Revisa su estado de cuenta.");
     var startToken=adminToken();
-    var list=await adminAction("b2_listar_prorrogas",{cliente_id:id});
+    var [list]=await Promise.all([
+      adminAction("b2_listar_prorrogas",{cliente_id:id}),
+      inspectB2(client,true)
+    ]);
     if(!Array.isArray(list.solicitudes))throw new Error("No se pudieron verificar las prórrogas de este cliente.");
     agreements=list.solicitudes;verified=true;
-    await inspectB2(client,true);
     if(!startToken||startToken!==adminToken())throw new Error("Vuelve a iniciar sesión para preparar el recordatorio.");
     var active=effectiveStatus(client);
     if(active==="unverified")throw new Error("No se pudo confirmar el saldo de este cliente. Vuelve a consultar.");
@@ -108,13 +110,17 @@
       }
       if(status.modo!=="b2_multifecha")throw new Error("No se confirmó el esquema de cobro.");
       b2Modes.set(id,{mode:"unverified"});
+      if(!Array.isArray(status.comprobantes))throw new Error("No se pudieron verificar los comprobantes de este cliente. Vuelve a consultar.");
       var quote=await adminAction("b2_cotizar_ciclo",{cliente_id:id,periodo:period+"-01"});
-      if(!quote.resultado||quote.resultado.ok!==true||!Array.isArray(quote.resultado.cargos))
+      if(!quote.resultado||quote.resultado.ok!==true||!Array.isArray(quote.resultado.cargos)||
+         (quote.resultado.periodo&&String(quote.resultado.periodo).slice(0,7)!==period)||
+         (quote.resultado.cliente_id&&String(quote.resultado.cliente_id)!==id))
         throw new Error("Cotización B2 incompleta.");
       var hasReview=Array.isArray(status.comprobantes)&&status.comprobantes.some(function(row){return row.estado==="reportado";});
       b2Modes.set(id,{mode:"b2",quote:Object.assign({},quote.resultado,{comprobante_en_revision:hasReview||quote.resultado.comprobante_en_revision===true}),period:period});
     }catch(error){
       if(b2Modes.get(id)?.mode!=="global")b2Modes.set(id,{mode:"unverified"});
+      if(singleReminder)throw error;
       console.warn("GOXION · cotización B2 no verificada",String(error?.message||error));
     }
     applyCards();
@@ -199,6 +205,7 @@
   function effectiveStatus(c){
     var ec=c?.estado_cuenta;
     if(!verified||!ec)return "unverified";
+    if(ec.pago_en_revision===true)return "normal";
     var b=b2Modes.get(clientId(c));
     if((/^[0-9a-f-]{36}$/i).test(clientId(c))&&(!b||b.mode==="unverified"))return "unverified";
     if(b?.mode==="b2"){
