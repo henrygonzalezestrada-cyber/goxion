@@ -80,7 +80,7 @@
    return releaseScroll;
  }
 
- let state=null,fetching=false,view=null,activeToken="",confirmKey=null;
+ let state=null,activeToken="",confirmKey=null,latestView=null,latestPrimary="",flight=null,readEpoch=0,lastRead=0,lastSignature="",published="";
  async function action(accion,datos={}){
    const token=localStorage.getItem(core?.STORAGE?.CLIENT_TOKEN||"")||"";
    if(!token||!endpoint)throw Error("Ingresa a Mi Espacio para continuar.");
@@ -92,65 +92,71 @@
    return data;
  }
  let manualDue=null;
+ // Only the smart-card renderer owns the card. No independent CTA or
+ // warning paragraph is injected into its layout.
+ const iso=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
+ const tokenNow=()=>localStorage.getItem(core?.STORAGE?.CLIENT_TOKEN||"")||"";
+ function eligible(v,primary){
+   const c=v?.cliente,a=v?.estado_cuenta,q=v?.finanzas_b2?.calendario_financiero;
+   if(!c?.id||!state||activeToken!==tokenNow()||!activeToken||state.acuerdo?.activo||
+     !document.body.classList.contains("gx-v2-private-visible")||document.hidden||navigator.onLine===false||
+     ["clear","review","suspended","new","sync","correction","incomplete","extension"].includes(primary)||
+     c.pago_en_revision===true||a?.pago_en_revision===true||q?.comprobante_en_revision===true||
+     v.lecturas?.estado_cuenta===false||v.staleReads?.includes?.("estado_cuenta")||
+     a?.publicable!==true||!iso(state.fecha_servidor))return null;
+   let due=state.fecha_original;
+   if(state.modo==="b2_multifecha"){
+     if(v.finanzas_b2?.modo!=="b2_multifecha"||q?.cobrable!==true||!Array.isArray(q.cargos)||
+       (q.cliente_id&&q.cliente_id!==c.id))return null;
+     const rows=q.cargos.filter(r=>r.pagado!==true&&Number(r.total_centavos)>0&&iso(r.vence)&&
+       !(r.prorroga_estado==="aprobada"&&r.fecha_pactada>=state.fecha_servidor));
+     const row=state.puede_solicitar===true?rows.find(r=>String(r.cargo_id)===String(state.cargo_id)):
+       rows.find(r=>r.vence===manualDue);
+     if(!row)return null;
+     due=row.vence;
+   }else if(state.modo==="global"){
+     if(v.finanzas_b2?.modo==="b2_multifecha"||a.esta_pagado_periodo===true||a.estado==="pagado"||
+       !Number.isFinite(Number(a.total_actual))||Number(a.total_actual)<=0)return null;
+   }else return null;
+   if(!iso(due))return null;
+   const automatic=state.puede_solicitar===true&&iso(state.fecha_maxima)&&
+     plus(state.fecha_servidor>due?state.fecha_servidor:due,1)<=state.fecha_maxima;
+   const review=!automatic&&!state.acuerdo&&iso(manualDue)&&manualDue===due&&
+     due<state.fecha_servidor&&state.fecha_servidor<=plus(due,3);
+   if(!automatic&&!review)return null;
+   return {id:"prorroga",kind:"prorroga",name:"Prórroga de pago",
+     title:automatic?"Tienes una prórroga disponible":"Puedes solicitar una prórroga",
+     meta:automatic?"Solicita una nueva fecha de pago":"Sujeta a autorización",
+     detail:"",tone:"caution",priority:75,
+     sig:["prorroga",c.id,state.modo,state.cargo_id||"",due,automatic?"auto":"review"].join("|")};
+ }
  function controls(){
    const card=document.getElementById("focus");
-   const existing=card?.querySelector(".gx-prorroga-entry");
-   const capsule=card?.querySelector("#focus-action");
-   if(!card||!capsule)return;
-   if(!document.body.classList.contains("gx-v2-private-visible")){existing?.remove();return;}
-   if(!state){existing?.remove();card.querySelector(".gx-prorroga-active-warning")?.remove();return;}
-   if(state.acuerdo?.activo){
-     existing?.remove();
-     card.querySelector(".gx-prorroga-active")?.remove();
-     const dateEl=card.querySelector("#dash-date");
-     const agreed=label(state.acuerdo.fecha_pactada);
-     const incumplido=state.fecha_servidor>state.acuerdo.fecha_pactada;
-     const pronostico=state.acuerdo.pronostico_incumplimiento;
-     if(dateEl&&dateEl.textContent!==agreed)dateEl.textContent=agreed;
-     const dateTitle=card.querySelector("#dash-date-label");
-     const dateCaption=incumplido?"Acuerdo vencido":"Nueva fecha de pago";
-     if(dateTitle&&dateTitle.textContent!==dateCaption)
-       dateTitle.textContent=dateCaption;
-     let warning=card.querySelector(".gx-prorroga-active-warning");
-     if(!warning){
-       warning=document.createElement("p");
-       warning.className="gx-prorroga-active-warning";
-       warning.style.cssText="grid-column:1/-1;grid-row:3;font-size:10px;line-height:1.55;opacity:.83;margin:8px 0 0";
-       card.append(warning);
-     }
-     const importe=pronostico&&Number.isSafeInteger(pronostico.total_centavos)?
-       " Si no se registra tu pago, el saldo estimado al primer día de incumplimiento será "+
-       money(pronostico.total_centavos)+" (incluye "+
-       money(pronostico.mora_centavos)+" de mora).":"";
-     const warningText=incumplido?
-       "La fecha pactada del "+agreed+" ya pasó. Este servicio está sujeto a retiro "+
-       "después de verificar los pagos y comprobantes pendientes."+importe:
-       "Paga a más tardar el "+agreed+". Si incumples, desde el "+
-       label(plus(state.acuerdo.fecha_pactada,1))+
-       " este acceso puede retirarse tras verificar pagos y comprobantes."+importe;
-     if(warning.textContent!==warningText)warning.textContent=warningText;
-     const badge=card.querySelector("#dash-badge");
-     const badgeMarkup=incumplido?
-       '<div class="time-badge gx-prorroga-state">⚠️ Acuerdo vencido</div>':
-       '<div class="time-badge badge-ok gx-prorroga-state">🤝 Acuerdo pactado</div>';
-     if(badge&&badge.innerHTML!==badgeMarkup)badge.innerHTML=badgeMarkup;
-     return;
+   card?.querySelectorAll(".gx-prorroga-entry,.gx-prorroga-active,.gx-prorroga-active-warning").forEach(el=>el.remove());
+   const item=eligible(latestView,latestPrimary);
+   const signature=JSON.stringify(item);
+   if(signature===published)return;
+   published=signature;
+   window.dispatchEvent(new Event("goxion:prorroga-estado"));
+ }
+ function sync(v,primary){
+   latestView=v;latestPrimary=primary;
+   const token=tokenNow(),c=v?.cliente,a=v?.estado_cuenta,q=v?.finanzas_b2?.calendario_financiero;
+   const signature=JSON.stringify([token,c?.id,c?.estado,c?.pago_en_revision,c?.pago_revision_updated_at,
+     a?.periodo,a?.estado,a?.total_actual,a?.esta_pagado_periodo,a?.fecha_corte,a?.fecha_pactada,
+     q?.cargos?.map(r=>[r.cargo_id,r.pagado,r.total_centavos,r.vence,r.fecha_pactada]),primary]);
+   if(signature!==lastSignature){
+     lastSignature=signature;readEpoch++;state=null;manualDue=null;lastRead=0;controls();
    }
-   card.querySelector(".gx-prorroga-active")?.remove();
-   card.querySelector(".gx-prorroga-active-warning")?.remove();
-   const automatic=state.puede_solicitar===true;
-   // Los días 1-3 son elegibles desde el backend; la revisión queda como contingencia.
-   const review=!automatic&&!state.acuerdo&&
-     /^\d{4}-\d{2}-\d{2}$/.test(String(manualDue||""))&&
-     manualDue<state.fecha_servidor&&state.fecha_servidor<=plus(manualDue,3);
-   if(!automatic&&!review){existing?.remove();return;}
-   const btn=existing||document.createElement("button");
-   btn.type="button";
-   btn.className="gx-prorroga-entry";
-   const caption=automatic?"¿No puedes realizar tu pago hoy?":"Solicitar prórroga de pago";
-   if(btn.textContent!==caption)btn.textContent=caption;
-   btn.onclick=review?openReviewDialog:openDialog;
-   if(!existing){btn.style.cssText="flex:1 1 auto;min-width:0;width:auto;margin:0;font-size:10px;line-height:1.3;white-space:normal;padding:8px 10px";capsule.insertAdjacentElement("beforebegin",btn);}
+   if(token&&c?.id&&!document.hidden&&navigator.onLine!==false&&Date.now()-lastRead>20000)void refresh();
+ }
+ async function open(){
+   // Never open a stale offer; quote again using the current session.
+   const token=tokenNow();
+   await refresh(true);
+   if(token!==tokenNow()||!eligible(latestView,latestPrimary))return;
+   if(state.puede_solicitar===true)await openDialog();
+   else await openReviewDialog();
  }
  async function openReviewDialog(){
    if(!state||!manualDue||!state.fecha_servidor||
@@ -219,12 +225,19 @@
    try{dialog.showModal();dialog.focus({preventScroll:true})}
    catch(error){unlock();dialog.remove();throw error}
  }
- async function refresh(){
-   if(fetching)return;
-   const token=demo?"demo":localStorage.getItem(core?.STORAGE?.CLIENT_TOKEN||"")||"";
-   if(token===activeToken&&state)return;
-   if(!token){state=null;manualDue=null;activeToken="";controls();return;}
-   fetching=true;
+ async function refresh(force=false){
+   const token=tokenNow();
+   if(!token||!latestView?.cliente?.id){state=null;manualDue=null;activeToken="";controls();return;}
+   if(flight){
+     await flight.promise;
+     if(token!==tokenNow())return;
+     if(force||lastRead===0)return refresh(false);
+     return;
+   }
+   if(!force&&Date.now()-lastRead<20000)return;
+   const epoch=readEpoch,request={token,epoch,promise:null};
+   flight=request;
+   request.promise=(async()=>{
    try{
      const current=await action("mi_prorroga");
      let overdue=null;
@@ -253,15 +266,17 @@
          console.warn("GOXION: no se confirmó vencimiento B2",String(error).slice(0,120));
        }
      }
-     if(token!==localStorage.getItem(core?.STORAGE?.CLIENT_TOKEN||""))return;
-     state=current;
-     manualDue=overdue;
-     activeToken=token;
-     controls();
+
+     if(token!==tokenNow()||epoch!==readEpoch)return;
+     state=current;manualDue=overdue;activeToken=token;lastRead=Date.now();controls();
    }catch(error){
+     if(token!==tokenNow()||epoch!==readEpoch)return;
      console.warn("GOXION prórroga:",error.message);
-     state=null;manualDue=null;activeToken="";controls();
-   }finally{fetching=false;}
+     state=null;manualDue=null;activeToken="";lastRead=Date.now();controls();
+   }
+   })().finally(()=>{if(flight===request)flight=null});
+   await request.promise;
+   if(token===tokenNow()&&epoch!==readEpoch&&latestView?.cliente?.id)void refresh();
  }
  function renderQuote(dialog,quote){
    dialog.querySelector("[data-gx-protected]").textContent=money(quote.importe_pactado_centavos);
@@ -383,8 +398,8 @@
        controls();status.textContent="Acuerdo activado correctamente.";
        dialog.close();
        document.dispatchEvent(new CustomEvent("goxion:prorroga-activada",{detail:{demo}}));
-       activeToken="";
-       refresh().catch(e=>console.warn("Actualización de prórroga:",String(e).slice(0,100)));
+       lastRead=0;
+       refresh(true).catch(e=>console.warn("Actualización de prórroga:",String(e).slice(0,100)));
      }catch(e){status.textContent=e.message;btn.disabled=false;}
    });
    // Montar bloqueo ANTES de abrir el modal para impedir el salto de scroll.
@@ -397,18 +412,14 @@
      await update();
    }catch(e){unlock();dialog.remove();throw e;}
  }
- const observer=new MutationObserver(()=>{const el=document.getElementById("focus");
-   if(el&&el!==view){view=el;activeToken="";refresh();}
-   else if(el){controls();}
- });
- observer.observe(document.documentElement,{childList:true,subtree:true});
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refresh);
- else refresh();
  document.addEventListener("visibilitychange",()=>{
-   if(!document.hidden){activeToken="";refresh();}
+   if(!document.hidden){lastRead=0;void refresh(true)}else controls();
  });
- window.addEventListener("goxion:client-ready",()=>{activeToken="";void refresh()});
- window.addEventListener("goxion:v2-feed:rendered",()=>{activeToken="";void refresh()});
- window.addEventListener("goxion:client-logout",()=>{state=null;manualDue=null;activeToken="";controls()});
- window.GOXION_PRORROGA={refresh:()=>{activeToken="";return refresh();},demo};
+ window.addEventListener("offline",controls);
+ window.addEventListener("online",()=>{lastRead=0;void refresh(true)});
+ window.addEventListener("goxion:client-logout",()=>{
+   readEpoch++;state=null;manualDue=null;activeToken="";latestView=null;latestPrimary="";
+   lastRead=0;lastSignature="";controls();
+ });
+ window.GOXION_PRORROGA={refresh:()=>refresh(true),sync,presentation:eligible,open,demo};
 })();

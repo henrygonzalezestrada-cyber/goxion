@@ -81,7 +81,9 @@ function heroState(view){
  const dateText=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x).slice(8,10)+'/'+String(x).slice(5,7):'';
  const effective=x=>x.prorroga_estado==='aprobada'&&x.fecha_pactada&&Number(x.mora_centavos||0)<=0?x.fecha_pactada:x.vence;
  const pending=b2?.cobrable===true&&Array.isArray(b2.cargos)?b2.cargos.filter(x=>x.pagado!==true&&Number(x.total_centavos)>0&&dateText(effective(x))).sort((a,b)=>effective(a).localeCompare(effective(b))):null;
- const next=pending?.[0],serverDay=String(account.fecha_calculo||''),date=next?effective(next):account.fecha_pactada||account.fecha_corte;
+ const agreement=account.prorroga?.acuerdo?.activo?account.prorroga.acuerdo:account.acuerdo_cobro;
+ const agreedDate=agreement?.fecha_pactada||account.fecha_pactada;
+ const next=pending?.[0],serverDay=String(account.fecha_calculo||''),date=next?effective(next):agreedDate||account.fecha_corte;
  const when=dateText(date)?'Fecha de pago · '+dateText(date):'Consulta tu estado de cuenta';
  const fresh=clean(c.origen_cliente)==='goxion'&&c.promo_nuevo_elegible===true&&Boolean(String(c.usuario_acceso||'').trim())&&!(view.servicios||[]).length&&!(view.pagos||[]).length;
  if(fresh)return ['new','Tu espacio está listo','Explora tu primer servicio','calm','spark'];
@@ -94,9 +96,8 @@ function heroState(view){
   if(Number(next.mora_centavos||0)>0||(serverDay&&effective(next)<serverDay))return ['overdue','Tienes un pago vencido',when,'attention','clock'];
   if(next.prorroga_estado==='aprobada'&&next.fecha_pactada)return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
  }else if(!b2){
-  const agreement=account.acuerdo_cobro;
-  const activeAgreement=account.prorroga_confirmada===true||agreement?.activo===true||(['activo','aprobado','aprobada','vigente'].includes(clean(agreement?.estado))&&!!account.fecha_pactada);
-  if(activeAgreement&&!accountStatus.includes('vencid')&&!accountStatus.includes('incumpl')&&(!serverDay||!account.fecha_pactada||account.fecha_pactada>=serverDay))return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
+  const activeAgreement=account.prorroga_confirmada===true||agreement?.activo===true||(['activo','aprobado','aprobada','vigente'].includes(clean(agreement?.estado))&&!!agreedDate);
+  if(activeAgreement&&!accountStatus.includes('vencid')&&!accountStatus.includes('incumpl')&&(!serverDay||!agreedDate||agreedDate>=serverDay))return ['extension','Tu nueva fecha está registrada',when,'agreement','calendar'];
   if(st.includes('vencid')||accountStatus.includes('vencid')||accountStatus.includes('incumpl'))return ['overdue','Tienes un pago vencido',when,'attention','clock'];
  }
 
@@ -165,6 +166,7 @@ function renderHero(){
  ?'Importe confirmado por GOXION: '+data.money(account.total_actual)+'. Fecha principal de pago: día '+(Number(c.dia_pago)||15)+'.'
  :'Consulta tus movimientos registrados. Cuando el estado de cuenta esté conciliado, GOXION confirmará los importes y fechas de pago.';
  card.setAttribute('aria-label',s[1]+'. '+s[2]+'. Estado informativo; utiliza el botón para consultar.');
+ window.GOXION_PRORROGA?.sync?.(state.view,s[0]);
  heroStates?.update(state.view,s[0]);
 }
 $('focus-action').addEventListener('click',event=>{
