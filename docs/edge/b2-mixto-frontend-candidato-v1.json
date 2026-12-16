@@ -1,0 +1,163 @@
+{
+  "baseline_main": "fa1a40778a8713508b946cb4a974bc354587acaa",
+  "files": [
+    {
+      "path": "assets/js/index/index3-ui.js",
+      "baseline_blob": "12c02ffd02b56401a7d3808446e61f96becb65ef",
+      "edits": [
+        [
+          " function checkedMixed(",
+          " function checkedPeriodScopes(e,cliente,b2,balance,q){\n  const plan=e?.plan_pago_prepagos;\n  const uuid=x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x||''));\n  const month=x=>/^\\d{4}-(0[1-9]|1[0-2])(?:-\\d{2})?$/.test(String(x||''))?String(x).slice(0,7)+'-01':null;\n  const pos=x=>Number.isSafeInteger(x)&&x>0;\n  if(e?.plan_pago_prepagos_habilitado!==true||e.cliente_id!==cliente.id||!balance||balance.packages<=0||\n   plan?.ok!==true||plan.solo_cotizacion!==true||plan.modo!==(b2?'b2':'mensual')||\n   plan.total_exigible_centavos!==balance.due||plan.prepago_exigible_centavos!==balance.packages||\n   plan.ordinario_exigible_centavos!==balance.due-balance.packages||!Array.isArray(plan.periodos))return [];\n  const expected=new Map(),today=String(e.fecha_calculo||'');\n  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(today))return [];\n  for(const r of balance.rows.filter(x=>x.exigible_hoy_centavos>0)){\n   if(!uuid(r.adquisicion_id)||!month(r.proximo_cobro)||expected.has('prepago|'+r.adquisicion_id))return [];\n   expected.set('prepago|'+r.adquisicion_id,{periodo:month(r.proximo_cobro),cents:r.exigible_hoy_centavos});\n  }\n  if(b2){\n   if(!Array.isArray(q?.cargos)||q.total_exigible_centavos!==plan.ordinario_exigible_centavos)return [];\n   for(const r of q.cargos){\n    const due=r.prorroga_estado==='aprobada'&&r.fecha_pactada&&r.mora_centavos<=0?r.fecha_pactada:r.vence;\n    if(r.pagado===true||!pos(r.total_centavos)||due>today)continue;\n    if(!uuid(r.cargo_id)||!uuid(r.ciclo_id)||!month(r.periodo)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(due||''))||expected.has('acceso|'+r.cargo_id))return [];\n    expected.set('acceso|'+r.cargo_id,{periodo:month(r.periodo),cents:r.total_centavos,ciclo:r.ciclo_id});\n   }\n  }else if(balance.ordinary>0){\n   if(!uuid(cliente.id)||!month(e.periodo))return [];\n   expected.set('mensual|'+cliente.id,{periodo:month(e.periodo),cents:balance.ordinary});\n  }\n  const periods=new Set(),scopes=[];\n  let sum=0,packSum=0;\n  for(const group of plan.periodos){\n   if(!group||group.solo_cotizacion!==true||month(group.periodo)!==group.periodo||periods.has(group.periodo)||\n    !pos(group.monto_centavos)||!Array.isArray(group.seleccion)||!group.seleccion.length||group.seleccion.length>80)return [];\n   periods.add(group.periodo);\n   let total=0,packages=0;const cycles=new Set(),seleccion=[];\n   for(const item of group.seleccion){\n    const key=item.origen_tipo+'|'+item.origen_id,real=expected.get(key);\n    if(!real||real.periodo!==group.periodo||!pos(item.monto_centavos)||real.cents!==item.monto_centavos)return [];\n    expected.delete(key);total+=real.cents;\n    if(item.origen_tipo==='prepago')packages+=real.cents;\n    if(real.ciclo)cycles.add(real.ciclo);\n    seleccion.push({origen_tipo:item.origen_tipo,origen_id:item.origen_id,monto_centavos:item.monto_centavos});\n   }\n   if(total!==group.monto_centavos||packages!==group.prepago_centavos||total-packages!==group.ordinario_centavos||cycles.size>1)return [];\n   sum+=total;packSum+=packages;\n   if(packages>0)scopes.push({periodo:group.periodo,monto_centavos:total,seleccion,ruta:b2?'b2':'mensual',ciclo_id:cycles.size?[...cycles][0]:null});\n  }\n  if(expected.size||sum!==balance.due||packSum!==balance.packages)return [];\n  return scopes.sort((a,b)=>a.periodo.localeCompare(b.periodo));\n }\n let mixedPeriod=null;\n function mixedPaymentScope(){const m=renderModel();return m?.allowed&&readReady()?m.mixed:null;}\n function checkedMixed(",
+          1
+        ],
+        [
+          " const api=window.GOXION_INDEX3={paymentModel:null,mount,redraw,reported,beginRead,failRead,readReady,mixedProofScope};",
+          " const api=window.GOXION_INDEX3={paymentModel:null,mount,redraw,reported,beginRead,failRead,readReady,mixedProofScope,mixedPaymentScope};",
+          1
+        ],
+        [
+          "  const mixed=checkedMixed(e,cliente,b2,prepaid);",
+          "  const scopes=checkedPeriodScopes(e,cliente,b2,prepaid,q);\n  const mixed=scopes.length?(mixedPeriod==='native'?null:scopes.find(x=>x.periodo===mixedPeriod)||scopes[0]):checkedMixed(e,cliente,b2,prepaid);",
+          1
+        ],
+        [
+          "let choice=!blocked&&b2?api.paymentModel.choice():null;",
+          "let choice=!blocked&&b2&&!mixed?.ruta?api.paymentModel.choice():null;",
+          1
+        ],
+        [
+          "const packageDate=mixed&&prepaid.ordinary===0?",
+          "const packageDate=mixed&&!mixed.ruta&&prepaid.ordinary===0?",
+          1
+        ],
+        [
+          "(b2?Boolean(choice&&(when||choice.todo)):(e.codigo===",
+          "(mixed?.ruta?(mixed.ruta==='b2'?b2&&store?.f3===true:!b2&&store?.mode==='global_legacy'):b2?Boolean(choice&&(when||choice.todo)):(e.codigo===",
+          1
+        ],
+        [
+          "mixed?(prepaid.ordinary?'Saldo combinado':'Saldo de paquetes')",
+          "mixed?(mixed.seleccion.some(x=>x.origen_tipo!=='prepago')?'Saldo combinado':'Saldo de paquetes')",
+          1
+        ],
+        [
+          "    overview?actionable.filter",
+          "    mixed?.ruta?'Periodo · '+mixed.periodo.slice(0,7):overview?actionable.filter",
+          1
+        ],
+        [
+          "  const proofPhase=pendingReview?",
+          "  if(mixed?.ruta){\n   included.splice(0,included.length,...mixed.seleccion.map(x=>{\n    const r=x.origen_tipo==='prepago'?prepaid.rows.find(y=>y.adquisicion_id===x.origen_id):q?.cargos?.find(y=>y.cargo_id===x.origen_id);\n    return {name:r?.nombre||r?.servicio||(x.origen_tipo==='mensual'?'Servicios del periodo':'Paquete'),extra:r?.ordinal>1?'Perfil '+r.ordinal:'',amount:x.monto_centavos};\n   }));\n  }\n  const proofPhase=pendingReview?",
+          1
+        ],
+        [
+          "  return {mixed,prepaid,b2,q,gr,choice,overview,when,",
+          "  return {mixed,scopes,prepaid,b2,q,gr,choice,overview,when,",
+          1
+        ],
+        [
+          "  if(m.blocked||!m.included.length)return '';",
+          "  if(m.blocked||(!m.included.length&&!m.scopes?.length))return '';",
+          1
+        ],
+        [
+          "  const current=m.choice?.todo&&m.allowed?allGroups(m):",
+          "  const current=m.mixed?.ruta?lineItems(m.included,m.cents):m.choice?.todo&&m.allowed?allGroups(m):",
+          1
+        ],
+        [
+          "  const total=m.allowed&&m.q?.periodos_abiertos>1?",
+          "  const total=!m.mixed?.ruta&&m.allowed&&m.q?.periodos_abiertos>1?",
+          1
+        ],
+        [
+          ":m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false",
+          ":!m.mixed?.ruta&&m.allowed&&m.q?.cobrable===true&&m.q?.permite_pago_total!==false",
+          1
+        ],
+        [
+          "   otherDates(m)+total+'</section>';",
+          "   (m.mixed?.ruta?'':otherDates(m))+total+(m.pendingReview||m.suspended?'':(m.scopes||[]).filter(x=>x.periodo!==m.mixed?.periodo).map(x=>'<button class=\"gx3-select-all\" type=\"button\" data-gx3-mixed-period=\"'+esc(x.periodo)+'\">Elegir periodo '+esc(x.periodo.slice(0,7))+' · '+esc(money(x.monto_centavos))+'</button>').join('')+(m.b2&&m.mixed?.ruta&&m.gr.some(g=>g.centavos>0)?'<button class=\"gx3-select-all\" type=\"button\" data-gx3-mixed-period=\"native\">Ver otros pagos de servicios</button>':''))+'</section>';",
+          1
+        ],
+        [
+          "  if(m.blocked||m.empty)return '';",
+          "  if(m.blocked||m.empty||m.mixed?.ruta)return '';",
+          1
+        ],
+        [
+          "  ctx=input;mounted=true;refreshing=false;",
+          "  if(ctx?.cliente?.id!==input?.cliente?.id)mixedPeriod=null;\n  ctx=input;mounted=true;refreshing=false;",
+          1
+        ],
+        [
+          "  const args=[ctx.clienteKey,ctx.periodoStr,",
+          "  const args=[ctx.clienteKey,m.mixed?.ruta?m.mixed.periodo:ctx.periodoStr,",
+          1
+        ],
+        [
+          "  if(el.matches('[data-gx3-select]'))return select(el.dataset.gx3Select);",
+          "  if(el.matches('[data-gx3-mixed-period]')){const m=renderModel(),p=el.dataset.gx3MixedPeriod;if(readReady()&&!lastModal&&!m?.pendingReview&&(m?.scopes?.some(x=>x.periodo===p)||p==='native'&&m?.b2)){mixedPeriod=p;redraw();$('#gx3-proof')?.focus({preventScroll:true});}return;}\n  if(el.matches('[data-gx3-select]'))return select(el.dataset.gx3Select);",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "assets/js/index/index3-b2.js",
+      "baseline_blob": "cea476e387791e6b19d8180c46f5657d49d985f0",
+      "edits": [
+        [
+          "   if(!store.quote)return originalModal.apply(this,arguments);",
+          "   const scope=window.GOXION_INDEX3.mixedPaymentScope?.();\n   if(scope?.ruta==='b2')return originalModal.call(this,key,scope.periodo,(scope.monto_centavos/100).toFixed(2),folio,nombre);\n   if(!store.quote)return originalModal.apply(this,arguments);",
+          1
+        ],
+        [
+          "   if(store.quote){\n    const val=choice();",
+          "   const scope=window.GOXION_INDEX3.mixedPaymentScope?.();\n   if(scope?.ruta==='b2'){try{pagoActualInfo.monto=(scope.monto_centavos/100).toFixed(2)}catch(_){}return originalBank.apply(this,arguments);}\n   if(store.quote){\n    const val=choice();",
+          1
+        ],
+        [
+          "   if(!store.quote){\n    if(window.GOXION_INDEX3&&store.mode==='global_legacy'&&!store.blocked){\n     const mixed=window.GOXION_INDEX3.mixedProofScope?.();",
+          "   {\n    const mixed=window.GOXION_INDEX3.mixedProofScope?.();\n    if(mixed!==null&&mixed!==undefined||!store.quote&&window.GOXION_INDEX3&&store.mode==='global_legacy'&&!store.blocked){",
+          1
+        ],
+        [
+          "       const fd=new FormData();fd.set(\"categoria\",\"pagos\");fd.set(\"file\",file,file.name);fd.set(\"alcance_mixto\",JSON.stringify(mixed));\n       const r=await fetch(core.endpoint(\"notificar-goxion\"),",
+          "       const fd=new FormData();fd.set(\"alcance_mixto\",JSON.stringify(mixed));\n       let endpoint=\"notificar-goxion\";\n       if(mixed.ruta===\"b2\"){\n        endpoint=\"comprobantes-b2-beta\";\n        const sig=JSON.stringify([mixed,file.name,file.size,file.lastModified]);\n        let op=store.mixedReportOperation;if(!op||op.signature!==sig)op={signature:sig,id:crypto.randomUUID()};\n        store.mixedReportOperation=op;\n        fd.set(\"ciclo_id\",mixed.ciclo_id||\"\");fd.set(\"monto_centavos\",String(mixed.monto_centavos));fd.set(\"cargo_ids\",JSON.stringify(mixed.seleccion.filter(x=>x.origen_tipo===\"acceso\").map(x=>x.origen_id)));fd.set(\"clave_idempotencia\",op.id);fd.set(\"archivo\",file);\n       }else{fd.set(\"categoria\",\"pagos\");fd.set(\"file\",file,file.name);}\n       const r=await fetch(core.endpoint(endpoint),",
+          1
+        ],
+        [
+          "       window.gxSetPaymentSubmitState?.(\"success\");window.GOXION_INDEX3.reported();",
+          "       if(mixed.ruta===\"b2\"&&store.quote){store.quote.comprobante_en_revision=true;window.GOXION_INDEX3.redraw();}\n       window.gxSetPaymentSubmitState?.(\"success\");window.GOXION_INDEX3.reported();",
+          1
+        ],
+        [
+          "     return originalSubmit?.apply(this,arguments);\n    }return;\n   }",
+          "     return originalSubmit?.apply(this,arguments);\n    }if(!store.quote)return;\n   }",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "panel-admin/app.js",
+      "baseline_blob": "e718dae6102aaafcb557ade370fd04a4d5a7e222",
+      "edits": [
+        [
+          "![\"mensual\",\"prepago\"].includes(x.origen_tipo))||base.reduce",
+          "!(row.origen===\"b2\"?[\"acceso\",\"prepago\"]:[\"mensual\",\"prepago\"]).includes(x.origen_tipo))||base.reduce",
+          1
+        ],
+        [
+          "  const fields=base.map((x,i)=>",
+          "  let evidence=\"\";if(row.origen===\"b2\"){const url=new URL(row.evidencia_url||\"\");if(url.origin!==\"https://hmpevcwodcgbkviarfic.supabase.co\"||!url.pathname.startsWith(\"/storage/v1/object/sign/goxion-b2-evidencias/\"))throw Error(\"Evidencia privada inválida.\");evidence='<p><a class=\"button\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"'+h(url.href)+'\">Ver comprobante</a></p>';}\n  const fields=base.map((x,i)=>",
+          1
+        ],
+        [
+          "h(notice.sub)+'</p><p>Comprueba el depósito recibido.",
+          "h(notice.sub)+'</p>'+evidence+'<p>Comprueba el depósito recibido.",
+          1
+        ]
+      ]
+    }
+  ]
+}
