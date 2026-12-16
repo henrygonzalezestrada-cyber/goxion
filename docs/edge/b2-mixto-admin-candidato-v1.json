@@ -1,0 +1,17 @@
+{
+  "function_slug": "acciones-financieras",
+  "baseline_version": 23,
+  "baseline_hash": "02d2441c3f858c53497b9994bbbad57f0fff4329d63a5c86239c6e68e5ca6b39",
+  "edits": [
+    [
+      "        if(error)throw error;\n        if(!row||row.estado!==\"confirmado\"||!(Number(row.alcance_snapshot?.prepago_centavos)>0))",
+      "        if(error)throw error;\n        if(!row){\n          const b=await sb.from(\"goxion_b2_comprobantes\").select(\"id,cliente_id,periodo,estado,monto_reportado_centavos,alcance_mixto_snapshot,aprobado_operation_id,resultado,evidencia_ref\").eq(\"cliente_id\",cliente).eq(\"id\",reporte).maybeSingle();\n          if(b.error)throw b.error;\n          const r=b.data;\n          if(!r||![\"reportado\",\"aprobado\"].includes(r.estado)||!(Number(r.alcance_mixto_snapshot?.prepago_centavos)>0))\n            return json({ok:false,error:\"No hay comprobante de paquete disponible.\"},409);\n          const signed=await sb.storage.from(\"goxion-b2-evidencias\").createSignedUrl(r.evidencia_ref,120);\n          if(signed.error||!signed.data?.signedUrl)return json({ok:false,error:\"No se pudo consultar la evidencia privada.\"},409);\n          return json({ok:true,accion:action,resultado:{ok:true,reporte_id:r.id,cliente_id:r.cliente_id,periodo:r.periodo,\n           monto_centavos:r.monto_reportado_centavos,alcance:r.alcance_mixto_snapshot,acreditado:r.estado===\"aprobado\",\n           resultado_aprobacion:r.resultado,origen:\"b2\",evidencia_url:signed.data.signedUrl},operation_id:operationId});\n        }\n        if(!row||row.estado!==\"confirmado\"||!(Number(row.alcance_snapshot?.prepago_centavos)>0))",
+      1
+    ],
+    [
+      "      const result=await sb.rpc(\"goxion_admin_aprobar_comprobante_mensual_mixto_v1\",{",
+      "      const b=await sb.from(\"goxion_b2_comprobantes\").select(\"id,alcance_mixto_snapshot\").eq(\"cliente_id\",cliente).eq(\"id\",reporte).maybeSingle();\n      if(b.error)throw b.error;\n      const writer=b.data?.alcance_mixto_snapshot?\"goxion_b2_aprobar_comprobante_mixto_v1\":\"goxion_admin_aprobar_comprobante_mensual_mixto_v1\";\n      const result=await sb.rpc(writer,{",
+      1
+    ]
+  ]
+}

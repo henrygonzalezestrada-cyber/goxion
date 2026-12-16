@@ -1,0 +1,12 @@
+{
+  "function_slug": "estado-financiero",
+  "baseline_version": 17,
+  "baseline_hash": "c983a6560102633d770a84b30d3788fa789bc668447873986415f29d9237b547",
+  "edits": [
+    [
+      "return {...base,plan_pago_prepagos:plan};",
+      "const gate=await sb.rpc(\"goxion_b2_mixto_habilitado_v1\");\n      return {...base,plan_pago_prepagos:plan,plan_pago_prepagos_habilitado:!gate.error&&gate.data===true};",
+      1
+    ]
+  ]
+}

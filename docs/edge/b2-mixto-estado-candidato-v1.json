@@ -1,0 +1,12 @@
+{
+  "function_slug": "estado-financiero-b2-beta",
+  "baseline_version": 14,
+  "baseline_hash": "c549463ff45db4fe5f282784ec3b1b562adefc4cf379eee981bdd66de392482e",
+  "edits": [
+    [
+      "sb.from(\"goxion_b2_comprobantes\").select(\"id,estado\")\n            .eq(\"cliente_id\",clientId).in(\"ciclo_id\",cycleIds)\n            .eq(\"estado\",\"reportado\").limit(1)",
+      "sb.from(\"goxion_b2_comprobantes\").select(\"id,estado\")\n            .eq(\"cliente_id\",clientId).eq(\"estado\",\"reportado\").or(\"ciclo_id.in.(\"+cycleIds.join(\",\")+\"),alcance_mixto_snapshot.not.is.null\").limit(1)",
+      1
+    ]
+  ]
+}

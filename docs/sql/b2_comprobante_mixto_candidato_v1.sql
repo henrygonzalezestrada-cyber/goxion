@@ -189,6 +189,12 @@ end $f$;
 revoke all on function public.goxion_b2_aprobar_comprobante_mixto_v1(uuid,uuid,uuid,bigint,date,text,boolean,jsonb) from public,anon,authenticated;
 grant execute on function public.goxion_b2_aprobar_comprobante_mixto_v1(uuid,uuid,uuid,bigint,date,text,boolean,jsonb) to service_role;
 
+create function public.goxion_b2_mixto_habilitado_v1() returns boolean language sql stable security invoker set search_path='' as $f$
+ select goxion_motor.prepago_habilitado_v1()
+$f$;
+revoke all on function public.goxion_b2_mixto_habilitado_v1() from public,anon,authenticated;
+grant execute on function public.goxion_b2_mixto_habilitado_v1() to service_role;
+
 -- Guard both historical native approvals after their ownership lock.
 -- Source anchors are verified against the official definitions. Fail the
 -- migration if a later change has moved the anchors.
