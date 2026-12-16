@@ -155,8 +155,9 @@
    latestView=v;latestPrimary=primary;
    const token=tokenNow(),c=v?.cliente,a=v?.estado_cuenta,q=v?.finanzas_b2?.calendario_financiero;
    const signature=JSON.stringify([token,c?.id,c?.estado,c?.pago_en_revision,c?.pago_revision_updated_at,
-     a?.periodo,a?.estado,a?.total_actual,a?.esta_pagado_periodo,a?.fecha_corte,a?.fecha_pactada,
-     q?.cargos?.map(r=>[r.cargo_id,r.pagado,r.total_centavos,r.vence,r.fecha_pactada]),primary]);
+     a?.periodo,a?.estado,a?.publicable,a?.total_actual,a?.esta_pagado_periodo,a?.pago_en_revision,a?.fecha_corte,a?.fecha_pactada,
+     v?.lecturas?.estado_cuenta,v?.staleReads?.includes?.("estado_cuenta"),v?.finanzas_b2?.modo,q?.cobrable,q?.comprobante_en_revision,
+     Array.isArray(q?.cargos)?q.cargos.map(r=>[r.cargo_id,r.pagado,r.total_centavos,r.vence,r.fecha_pactada,r.prorroga_estado]):null,primary]);
    if(signature!==lastSignature){
      lastSignature=signature;readEpoch++;state=null;manualDue=null;lastRead=0;controls();
    }
