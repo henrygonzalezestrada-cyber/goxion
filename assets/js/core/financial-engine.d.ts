@@ -5,6 +5,10 @@ declare global {
     GOXION_FINANCIAL: {
       readonly MODE: 'shadow' | 'official' | string;
       readonly CONTRACT_VERSION: string;
+      prepaidBalance(state: GoxionFinancialState, ordinary?: number, ordinaryDue?: number): {
+        rows: Array<{nombre?: string; exigible_hoy_centavos: number; proximo_cobro?: string; cobertura_pagada_hasta?: string | null; contratos?: string[]}>;
+        ordinary: number; packages: number; total: number; due: number;
+      } | null | undefined;
       clientState(): Promise<GoxionFinancialState | null>;
       adminState(clienteId: string): Promise<GoxionFinancialState | null>;
       selectCompatibleState(
