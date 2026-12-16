@@ -1,0 +1,47 @@
+{
+  "function_slug": "comprobantes-b2-beta",
+  "baseline_version": 7,
+  "baseline_hash": "ef065bfc8722bd615499cae4c138e11807cbe89cbfe7bbb8c4ba911e4cbe17fb",
+  "edits": [
+    [
+      "  const ids=JSON.parse(String(data.get(\"cargo_ids\")||\"[]\"));",
+      "  const ids=JSON.parse(String(data.get(\"cargo_ids\")||\"[]\"));\n  const mixedRaw=data.get(\"alcance_mixto\");\n  let scope:any=null;\n  if(mixedRaw!==null){\n   if(typeof mixedRaw!==\"string\"||mixedRaw.length>30000)return reply({ok:false,error:\"Alcance inválido\"},400);\n   scope=JSON.parse(mixedRaw);\n   if(!scope||!/^\\d{4}-(0[1-9]|1[0-2])-01$/.test(String(scope.periodo||\"\"))||\n    scope.monto_centavos!==amount||!Array.isArray(scope.seleccion)||scope.seleccion.length<1||scope.seleccion.length>80||\n    scope.seleccion.some((r:any)=>!r||![\"acceso\",\"prepago\"].includes(r.origen_tipo)||!uuid.test(String(r.origen_id||\"\")))||\n    !scope.seleccion.some((r:any)=>r.origen_tipo===\"prepago\")||\n    new Set(scope.seleccion.map((r:any)=>r.origen_tipo+\"|\"+String(r.origen_id).toLowerCase())).size!==scope.seleccion.length)\n     return reply({ok:false,error:\"Alcance inválido\"},400);\n   const accessIds=scope.seleccion.filter((r:any)=>r.origen_tipo===\"acceso\").map((r:any)=>String(r.origen_id).toLowerCase()).sort();\n   if(!Array.isArray(ids)||JSON.stringify(ids.map((r:any)=>String(r).toLowerCase()).sort())!==JSON.stringify(accessIds)||\n    (accessIds.length?!uuid.test(cycleId):Boolean(cycleId)))return reply({ok:false,error:\"Ciclo o cargos incompatibles\"},400);\n   scope={periodo:scope.periodo,monto_centavos:amount,seleccion:scope.seleccion.map((r:any)=>({origen_tipo:r.origen_tipo,origen_id:String(r.origen_id).toLowerCase()}))};\n  }",
+      1
+    ],
+    [
+      "  if(!uuid.test(cycleId)||!uuid.test(opId)||",
+      "  if((!scope&&!uuid.test(cycleId))||!uuid.test(opId)||",
+      1
+    ],
+    [
+      "!Array.isArray(ids)||ids.length<1||ids.length>80||",
+      "!Array.isArray(ids)||(!scope&&ids.length<1)||ids.length>80||",
+      1
+    ],
+    [
+      "  const path=clientId+\"/\"+fileName;",
+      "  const path=clientId+\"/\"+fileName;\n  const registrarMixto=()=>sb.rpc(\"goxion_b2_registrar_comprobante_mixto_v1\",{p_cliente:clientId,p_periodo:scope.periodo,p_ciclo:cycleId||null,p_monto_centavos:amount,p_seleccion:scope.seleccion,p_evidencia_ref:path,p_hash:sha,p_operacion:opId});",
+      1
+    ],
+    [
+      "sb.rpc(\"goxion_b2_registrar_comprobante_seguro\",{\n    p_cliente_id:clientId,p_ciclo_id:cycleId,p_monto_centavos:amount,\n    p_evidencia_ref:path,p_operation_id:opId,p_cargo_ids:requestedIds\n   })",
+      "(scope?registrarMixto():sb.rpc(\"goxion_b2_registrar_comprobante_seguro\",{\n    p_cliente_id:clientId,p_ciclo_id:cycleId,p_monto_centavos:amount,\n    p_evidencia_ref:path,p_operation_id:opId,p_cargo_ids:requestedIds\n   }))",
+      1
+    ],
+    [
+      "sb.rpc(\"goxion_b2_registrar_comprobante_seguro\",{\n   p_cliente_id:clientId,p_ciclo_id:cycleId,p_monto_centavos:amount,\n   p_evidencia_ref:path,p_operation_id:opId,p_cargo_ids:requestedIds\n  })",
+      "(scope?registrarMixto():sb.rpc(\"goxion_b2_registrar_comprobante_seguro\",{\n   p_cliente_id:clientId,p_ciclo_id:cycleId,p_monto_centavos:amount,\n   p_evidencia_ref:path,p_operation_id:opId,p_cargo_ids:requestedIds\n  }))",
+      1
+    ],
+    [
+      "  const cycle=await sb.from(\"goxion_b2_ciclos\")",
+      "  if(scope){\n   const gate=await sb.rpc(\"goxion_b2_mixto_habilitado_v1\");\n   if(gate.error||gate.data!==true)return reply({ok:false,error:\"Paquetes no habilitados\",codigo:\"PREPAGO_ACTIVACION_PENDIENTE\"},409);\n   const quoted=await sb.rpc(\"goxion_cotizar_alcance_comprobante_v1\",{p_cliente:clientId,p_periodo:scope.periodo,p_seleccion:scope.seleccion});\n   if(quoted.error||quoted.data?.ok!==true||quoted.data?.cliente_id!==clientId||quoted.data?.periodo!==scope.periodo||\n     quoted.data?.monto_centavos!==amount||!(Number(quoted.data?.prepago_centavos)>0))return reply({ok:false,error:\"Alcance desactualizado\"},409);\n   if(cycleId){\n    const c=await sb.from(\"goxion_b2_ciclos\").select(\"id,estado,periodo\").eq(\"cliente_id\",clientId).eq(\"id\",cycleId).maybeSingle();\n    if(c.error||c.data?.estado!==\"pendiente\"||c.data?.periodo!==scope.periodo)return reply({ok:false,error:\"Ciclo no disponible\"},409);\n   }\n  }else{\n  const cycle=await sb.from(\"goxion_b2_ciclos\")",
+      1
+    ],
+    [
+      "  const uploaded=await sb.storage.from(BUCKET).upload(path,bytes,{",
+      "  }\n  const uploaded=await sb.storage.from(BUCKET).upload(path,bytes,{",
+      1
+    ]
+  ]
+}
