@@ -1,0 +1,6 @@
+[
+  [
+    "      return res({ok:true,estado_cuenta:await estado(String(p.cliente_id))});",
+    "      const clienteId=String(p.cliente_id);\n      // Keep the legacy shape for every account without a package. Package\n      // accounts read the same canonical projection already used by Index.\n      const pack=await sb.from(\"promocion_adquisiciones\").select(\"id\").eq(\"cliente_id\",clienteId)\n        .eq(\"estado\",\"activa\").contains(\"condiciones_snapshot\",{modelo_cobro:\"prepago_v1\"}).limit(1);\n      if(pack.error)throw pack.error;\n      if(pack.data?.length){\n        const h=await sb.rpc(\"goxion_hibrido_contrato_unico_v1\",{p_cliente_id:clienteId});\n        if(h.error||h.data?.ok!==true||h.data?.publicable!==true||h.data?.cliente_id!==clienteId||\n          !Array.isArray(h.data?.prepagos)||!h.data.prepagos.length)\n          return res({ok:false,error:\"El saldo de tus paquetes requiere conciliación.\"},409);\n        return res({ok:true,estado_cuenta:h.data});\n      }\n      return res({ok:true,estado_cuenta:await estado(clienteId)});"
+  ]
+]
