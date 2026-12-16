@@ -98,12 +98,24 @@
  const tokenNow=()=>localStorage.getItem(core?.STORAGE?.CLIENT_TOKEN||"")||"";
  function eligible(v,primary){
    const c=v?.cliente,a=v?.estado_cuenta,q=v?.finanzas_b2?.calendario_financiero;
-   if(!c?.id||!state||activeToken!==tokenNow()||!activeToken||state.acuerdo?.activo||
+   if(!c?.id||!state||activeToken!==tokenNow()||!activeToken||
      !document.body.classList.contains("gx-v2-private-visible")||document.hidden||navigator.onLine===false||
-     ["clear","review","suspended","new","sync","correction","incomplete","extension"].includes(primary)||
+     ["clear","review","suspended","new","sync","correction","incomplete"].includes(primary)||
      c.pago_en_revision===true||a?.pago_en_revision===true||q?.comprobante_en_revision===true||
      v.lecturas?.estado_cuenta===false||v.staleReads?.includes?.("estado_cuenta")||
      a?.publicable!==true||!iso(state.fecha_servidor))return null;
+   if(state.acuerdo?.activo&&iso(state.acuerdo.fecha_pactada)){
+     const agreed=state.acuerdo.fecha_pactada,late=state.fecha_servidor>agreed;
+     const valid=state.modo==="global"?a.esta_pagado_periodo!==true&&a.estado!=="pagado"&&Number(a.total_actual)>0:
+       state.modo==="b2_multifecha"&&v.finanzas_b2?.modo==="b2_multifecha"&&q?.cobrable===true&&Array.isArray(q.cargos)&&
+       (!q.cliente_id||q.cliente_id===c.id)&&q.cargos.some(r=>r.pagado!==true&&Number(r.total_centavos)>0&&r.fecha_pactada===agreed);
+     if(!valid)return null;
+     const forecast=state.acuerdo.pronostico_incumplimiento;
+     const risk=forecast&&Number.isSafeInteger(forecast.total_centavos)&&Number.isSafeInteger(forecast.mora_centavos)?
+       " Saldo estimado al incumplir: "+money(forecast.total_centavos)+" (mora: "+money(forecast.mora_centavos)+").":"";
+     return {id:"prorroga-acuerdo",kind:"prorroga-acuerdo",name:"Acuerdo de pago",title:late?"Acuerdo vencido":"Tu prórroga está activa",meta:"Fecha acordada · "+label(agreed),detail:(late?"El acceso puede retirarse tras verificar pagos pendientes.":"Paga antes de que termine el día acordado. Después, el acceso puede retirarse tras verificar los pagos.")+risk,tone:late?"alert":"caution",priority:74,sig:["acuerdo",c.id,agreed,late,risk].join("|")};
+   }
+   if(primary==="extension")return null;
    let due=state.fecha_original;
    if(state.modo==="b2_multifecha"){
      if(v.finanzas_b2?.modo!=="b2_multifecha"||q?.cobrable!==true||!Array.isArray(q.cargos)||
@@ -127,7 +139,7 @@
    return {id:"prorroga",kind:"prorroga",name:"Prórroga de pago",
      title:automatic?"Tienes una prórroga disponible":"Puedes solicitar una prórroga",
      meta:automatic?"Solicita una nueva fecha de pago":"Sujeta a autorización",
-     detail:"",tone:"caution",priority:75,
+     detail:"",tone:"caution",priority:75,requestMode:automatic?"auto":"review",
      sig:["prorroga",c.id,state.modo,state.cargo_id||"",due,automatic?"auto":"review"].join("|")};
  }
  function controls(){
@@ -154,8 +166,9 @@
    // Never open a stale offer; quote again using the current session.
    const token=tokenNow();
    await refresh(true);
-   if(token!==tokenNow()||!eligible(latestView,latestPrimary))return;
-   if(state.puede_solicitar===true)await openDialog();
+   const item=eligible(latestView,latestPrimary);
+   if(token!==tokenNow()||item?.kind!=="prorroga")return;
+   if(item.requestMode==="auto")await openDialog();
    else await openReviewDialog();
  }
  async function openReviewDialog(){
@@ -167,8 +180,9 @@
    dialog.id="gx-prorroga-dialog";
    dialog.setAttribute("aria-labelledby","gx-prorroga-title");
    dialog.tabIndex=-1;
-   const first=plus(state.fecha_servidor,1);
-   const last=plus(manualDue,10);
+   const offer=state,due=manualDue,session=tokenNow(),epoch=readEpoch;
+   const first=plus(offer.fecha_servidor,1);
+   const last=plus(due,10);
    dialog.innerHTML='<div class="gx-prorroga-sheet">'+
      '<div class="gx-prorroga-kicker">SOLICITUD DE PRÓRROGA</div>'+
      '<button class="gx-prorroga-close" type="button" data-gx-close aria-label="Cerrar">'+
@@ -184,7 +198,7 @@
      '<button class="gx-prorroga-activate" type="button" data-gx-submit>Enviar solicitud para revisión</button>'+
      '<div class="gx-prorroga-result" role="status" aria-live="polite"></div></div>';
    document.body.appendChild(dialog);
-   dialog.querySelector("[data-gx-old]").textContent=label(manualDue);
+   dialog.querySelector("[data-gx-old]").textContent=label(due);
    const day=dialog.querySelector("[data-gx-day]");
    const reason=dialog.querySelector("[data-gx-reason]");
    const btn=dialog.querySelector("[data-gx-submit]");
@@ -192,12 +206,13 @@
    dialog.querySelector("[data-gx-close]").addEventListener("click",()=>dialog.close());
    dialog.addEventListener("close",()=>{releaseScroll?.();dialog.remove()});
    btn.addEventListener("click",async()=>{
+     if(session!==tokenNow()||epoch!==readEpoch||eligible(latestView,latestPrimary)?.requestMode!=="review"){result.textContent="Tu estado de pago cambió. Cierra y vuelve a consultar.";return;}
      const chosen=String(day.value||"");
      const parsed=new Date(chosen+"T00:00:00Z");
      if(!/^\d{4}-\d{2}-\d{2}$/.test(chosen)||
        !Number.isFinite(parsed.getTime())||
-       parsed.toISOString().slice(0,10)!==chosen||chosen<=state.fecha_servidor||
-       chosen>plus(manualDue,10)||state.fecha_servidor>plus(manualDue,3)){
+       parsed.toISOString().slice(0,10)!==chosen||chosen<=offer.fecha_servidor||
+       chosen>plus(due,10)||offer.fecha_servidor>plus(due,3)){
        result.textContent="Selecciona una fecha futura, como máximo diez días después del vencimiento original.";return;
      }
      if(typeof window.notificarAdmin!=="function"){
@@ -207,13 +222,13 @@
      result.textContent="Enviando tu solicitud…";
      const motivo=String(reason.value||"").replace(/[<>\r\n]/g," ").trim().slice(0,180);
      const mensaje="El cliente solicita revisión de una prórroga de pago (dentro de los tres días posteriores al vencimiento).\n"+
-       "Vencimiento original: "+manualDue+"\n"+
+       "Vencimiento original: "+due+"\n"+
        "Nueva fecha propuesta: "+chosen+"\n"+
        "Motivo: "+(motivo||"No indicado")+"\n"+
        "Pendiente de autorización. NO modificar pagos ni vencimientos automáticamente.";
      try{
        await window.notificarAdmin("soporte","📅 Prórroga de pago · Por revisar",
-         mensaje,"00f2fe","PRORROGA-"+manualDue);
+         mensaje,"00f2fe","PRORROGA-"+due);
        btn.textContent="Solicitud enviada";
        result.textContent="Recibimos tu solicitud. Revisaremos la fecha propuesta y te confirmaremos si fue autorizada.";
      }catch(error){
@@ -294,8 +309,10 @@
    const dialog=document.createElement("dialog");dialog.className="gx-prorroga-dialog";
    dialog.id="gx-prorroga-dialog";dialog.setAttribute("aria-labelledby","gx-prorroga-title");
    dialog.tabIndex=-1;
-   const minAvailable=state.fecha_servidor>state.fecha_original?
-     plus(state.fecha_servidor,1):plus(state.fecha_original,1);
+   const offer=state,session=tokenNow(),epoch=readEpoch;
+   const stillValid=()=>session===tokenNow()&&epoch===readEpoch&&eligible(latestView,latestPrimary)?.requestMode==="auto";
+   const minAvailable=offer.fecha_servidor>offer.fecha_original?
+     plus(offer.fecha_servidor,1):plus(offer.fecha_original,1);
    const init=minAvailable;
    dialog.innerHTML='<div class="gx-prorroga-sheet">'+
      '<div class="gx-prorroga-kicker">FLEXIBILIDAD GOXION</div>'+
@@ -304,7 +321,7 @@
      '<h2 id="gx-prorroga-title">Un poco más de tiempo.</h2>'+
      '<p>Elige cuándo pagar. No habrá mora si cumples el acuerdo, pero la prórroga interrumpe tu racha y el descuento de lealtad.</p>'+
      '<label class="gx-prorroga-field"><span>Nueva fecha de pago</span><input type="date" data-gx-day min="'+
-       minAvailable+'" max="'+state.fecha_maxima+'" value="'+init+'" aria-describedby="gx-prorroga-date-error"></label>'+
+       minAvailable+'" max="'+offer.fecha_maxima+'" value="'+init+'" aria-describedby="gx-prorroga-date-error"></label>'+
      '<span id="gx-prorroga-date-error" class="gx-prorroga-date-error" role="alert" aria-live="polite" hidden></span>'+
      '<div class="gx-prorroga-line"><span>Fecha original</span><strong data-gx-old></strong></div>'+
      '<div class="gx-prorroga-line"><span>Acuerdo propuesto</span><strong data-gx-new></strong></div>'+
@@ -327,7 +344,7 @@
    let quote=null,requestSerial=0;
    const dateError=dialog.querySelector("#gx-prorroga-date-error");
    const minDate=minAvailable;
-   const maxDate=state.fecha_maxima;
+   const maxDate=offer.fecha_maxima;
    const validDate=value=>{
      if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
      const parsed=new Date(value+"T00:00:00Z");
@@ -353,6 +370,7 @@
    const update=async()=>{
      const thisRequest=++requestSerial;
      btn.disabled=true;quote=null;
+     if(!stillValid()){status.textContent="Tu estado de pago cambió. Cierra y vuelve a consultar.";return;}
      if(!validDate(day.value)){
        status.textContent="";
        showDateError("Elige una fecha entre el "+label(minDate)+
@@ -363,8 +381,8 @@
      status.textContent="Calculando importe…";
      try{
        const data=await action("cotizar_prorroga_auto",{
-         cargo_id:state.cargo_id,fecha_pactada:day.value});
-       if(thisRequest!==requestSerial||!validDate(day.value))return;
+         cargo_id:offer.cargo_id,fecha_pactada:day.value});
+       if(thisRequest!==requestSerial||!stillValid()||!validDate(day.value))return;
        quote=data.cotizacion;
        if(quote.fecha_pactada!==day.value)throw Error("La fecha calculada cambió. Vuelve a elegirla.");
        renderQuote(dialog,quote);
@@ -380,6 +398,7 @@
    day.addEventListener("change",update);
    confirm.addEventListener("change",()=>btn.disabled=!confirm.checked||!quote||!validDate(day.value));
    btn.addEventListener("click",async()=>{
+     if(!stillValid()){btn.disabled=true;status.textContent="Tu estado de pago cambió. Cierra y vuelve a consultar.";return;}
      if(!quote||!confirm.checked||!validDate(day.value)||
        quote.fecha_pactada!==day.value){
        await update();return;
@@ -388,11 +407,13 @@
      if(!confirmKey)confirmKey=crypto.randomUUID();
      try{
        const result=await action("activar_prorroga_auto",{
-        cargo_id:state.cargo_id,fecha_pactada:quote.fecha_pactada,
+        cargo_id:offer.cargo_id,fecha_pactada:quote.fecha_pactada,
         clave_idempotencia:confirmKey,acepta_condiciones:true,confirma_importe:true});
        if(result.aprobacion!=="automatica"||result.estado!=="activo")
          throw Error("No pudimos confirmar el acuerdo.");
-       state={...state,puede_solicitar:false,acuerdo:{
+       if(session!==tokenNow()){dialog.close();return;}
+       readEpoch++;
+       state={...offer,puede_solicitar:false,acuerdo:{
          activo:true,estado:"activo",fecha_original:quote.fecha_original,
          fecha_pactada:quote.fecha_pactada}};
        controls();status.textContent="Acuerdo activado correctamente.";
