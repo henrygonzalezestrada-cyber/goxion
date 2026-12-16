@@ -1,0 +1,14 @@
+[
+  [
+    "async function enviarComprobanteMensual(sb:any,cli:any,file:FormDataEntryValue|null,url:string){",
+    "// F3: exact delta against notificar-goxion v8. The existing monthly path is unchanged.\n// In the multipart pagos branch, call this decoder ONLY if alcance_mixto is present.\nfunction alcanceMixto(form:FormData){\n  const raw=form.get(\"alcance_mixto\");\n  if(typeof raw!==\"string\"||raw.length>32768)return null;\n  let s:any;try{s=JSON.parse(raw)}catch{return null}\n  if(!s||typeof s!==\"object\"||!/^\\d{4}-(0[1-9]|1[0-2])-01$/.test(String(s.periodo||\"\"))||\n    !Number.isSafeInteger(s.monto_centavos)||s.monto_centavos<1||s.monto_centavos>1000000000||\n    !Array.isArray(s.seleccion)||s.seleccion.length<1||s.seleccion.length>100||\n    s.seleccion.some((a:any)=>!a||![\"mensual\",\"prepago\"].includes(a.origen_tipo)||\n      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(a.origen_id||\"\"))))return null;\n  return {periodo:s.periodo,monto_centavos:s.monto_centavos,seleccion:s.seleccion.map((a:any)=>({origen_tipo:a.origen_tipo,origen_id:a.origen_id}))};\n}\n\nasync function enviarComprobanteMensual(sb:any,cli:any,file:FormDataEntryValue|null,url:string,scope:any=null){"
+  ],
+  [
+    "const ini=await sb.rpc(\"goxion_comprobante_mensual_iniciar_v1\",{p_cliente:cli.id,p_hash:hash});",
+    "const ini=scope?await sb.rpc(\"goxion_comprobante_mensual_iniciar_mixto_v1\",{p_cliente:cli.id,p_hash:hash,p_periodo:scope.periodo,p_seleccion:scope.seleccion,p_monto_centavos:scope.monto_centavos}):await sb.rpc(\"goxion_comprobante_mensual_iniciar_v1\",{p_cliente:cli.id,p_hash:hash});"
+  ],
+  [
+    "if(cat===\"pagos\")return await enviarComprobanteMensual(sb,cli,form.get(\"file\"),url);",
+    "if(cat===\"pagos\"){if(form.has(\"alcance_mixto\")){const scope=alcanceMixto(form);if(!scope)return respuesta({ok:false,codigo:\"COMPROBANTE_ALCANCE_INVALIDO\",error:\"Revisa los conceptos del pago.\"},400);return await enviarComprobanteMensual(sb,cli,form.get(\"file\"),url,scope)}return await enviarComprobanteMensual(sb,cli,form.get(\"file\"),url);}"
+  ]
+]
