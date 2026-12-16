@@ -53,16 +53,46 @@
  const renderedBlocks=new Map();
  let readState='loading',lastVerified=0;
  const readReady=()=>readState==='ready'&&navigator.onLine!==false;
- const api=window.GOXION_INDEX3={paymentModel:null,mount,redraw,reported,beginRead,failRead,readReady};
+ const api=window.GOXION_INDEX3={paymentModel:null,mount,redraw,reported,beginRead,failRead,readReady,mixedProofScope};
 
+ // A combined payment is only presented when the server supplies an exact
+ // payable scope. Never add package amounts to an ordinary proof locally.
+ function checkedMixed(e,client,b2,balance){
+  const a=e?.alcance_pago_mixto;
+  if(b2||!balance||balance.packages<=0||!a||e.cliente_id!==client.id||
+     !/^\d{4}-(0[1-9]|1[0-2])-01$/.test(String(a.periodo||''))||
+     a.monto_centavos!==balance.due||!Array.isArray(a.seleccion)||!a.seleccion.length)return null;
+  const seen=new Set(),ids=new Map(balance.rows.filter(r=>r.exigible_hoy_centavos>0).map(r=>[r.adquisicion_id,r.exigible_hoy_centavos]));
+  let ordinary=0,packages=0;
+  for(const x of a.seleccion){
+   const k=x.origen_tipo+'|'+x.origen_id;
+   if(seen.has(k)||!Number.isSafeInteger(x.monto_centavos)||x.monto_centavos<=0||
+      !/^[0-9a-f-]{36}$/i.test(String(x.origen_id||'')))return null;
+   seen.add(k);
+   if(x.origen_tipo==='mensual'){if(x.origen_id!==client.id)return null;ordinary+=x.monto_centavos}
+   else if(x.origen_tipo==='prepago'){if(ids.get(x.origen_id)!==x.monto_centavos)return null;ids.delete(x.origen_id);packages+=x.monto_centavos}
+   else return null;
+  }
+  if(ids.size||ordinary!==balance.ordinary||packages!==balance.packages||ordinary+packages!==a.monto_centavos)return null;
+  return {periodo:a.periodo,monto_centavos:a.monto_centavos,seleccion:a.seleccion.map(x=>({origen_tipo:x.origen_tipo,origen_id:x.origen_id,monto_centavos:x.monto_centavos}))};
+ }
+ function mixedProofScope(){
+  const m=renderModel();
+  if(!m?.mixed&&!proofScope.startsWith('mixed:'))return null;
+  if(!m?.mixed||!m.allowed||!readReady()||lastModal!=='proof'||m.scope!==proofScope)return false;
+  return m.mixed;
+ }
  function renderModel(){
   if(!ctx)return null;
   const {estado:e,cliente}=ctx;
   const store=window.GOXION_B2_PREVIEW;
   const b2=e?.fuente_saldo==='obligaciones_b2'||store?.blocked||Boolean(store?.quote);
   const q=store?.quote;
+  const prepaid=window.GOXION_FINANCIAL?.prepaidBalance?.(e);
+  const mixed=checkedMixed(e,cliente,b2,prepaid);
+  const packageDue=Boolean(prepaid?.packages>0);
   const suspended=e?.estado==='suspendido'||cliente.estado==='suspendido';
-  const blocked=['failed','offline'].includes(readState)||ctx.blocked||!e?.ok||e.publicable!==true||(b2&&(!q?.ok||q.cobrable!==true||store?.blocked||!api.paymentModel));
+  const blocked=['failed','offline'].includes(readState)||ctx.blocked||prepaid===null||!e?.ok||e.publicable!==true||(b2&&(!q?.ok||q.cobrable!==true||store?.blocked||!api.paymentModel));
   const pendingReview=e?.pago_en_revision===true||q?.comprobante_en_revision===true||cliente.pago_en_revision===true;
   const rejected=!pendingReview&&cliente.pago_revision_estado==='rechazado';
   let choice=!blocked&&b2?api.paymentModel.choice():null;
@@ -70,26 +100,30 @@
   const actionable=gr.filter(g=>g.centavos>0&&/^\d{4}-\d{2}-\d{2}$/.test(g.fecha));
   if(choice?.centavos>0&&!choice.todo&&!/^\d{4}-\d{2}-\d{2}$/.test(choice.fecha))choice=null;
   const overview=Boolean(!blocked&&!pendingReview&&!suspended&&choice?.overview);
-  const cents=blocked?null:b2?(overview?q.total_exigible_centavos:choice?.centavos??null):Number(e.total_pendiente_centavos);
+  const cents=blocked?null:mixed?mixed.monto_centavos:b2?(overview?q.total_exigible_centavos:choice?.centavos??null):Number(e.total_pendiente_centavos);
   const periodSettled=b2?gr.length>0&&gr.every(g=>Number.isSafeInteger(g.centavos)&&g.centavos===0):Number.isSafeInteger(e.total_pendiente_centavos)&&e.total_pendiente_centavos===0;
-  const settled=!blocked&&!suspended&&!pendingReview&&periodSettled;
-  const empty=!cliente.servicios?.length;
-  const when=choice?.fecha||(!b2?e?.prorroga?.acuerdo?.activo&&e.prorroga.acuerdo.fecha_pactada?e.prorroga.acuerdo.fecha_pactada:e?.fecha_corte||e?.fecha_vencimiento||e?.vence||null:null);
+  const settled=!blocked&&!suspended&&!pendingReview&&periodSettled&&!packageDue;
+  const empty=!cliente.servicios?.length&&!prepaid?.rows.length;
+  const packageDate=mixed&&prepaid.ordinary===0?prepaid.rows.filter(r=>r.exigible_hoy_centavos>0&&r.proximo_cobro).map(r=>r.proximo_cobro).sort()[0]:null;
+  const when=packageDate||choice?.fecha||(!b2?e?.prorroga?.acuerdo?.activo&&e.prorroga.acuerdo.fecha_pactada?e.prorroga.acuerdo.fecha_pactada:e?.fecha_corte||e?.fecha_vencimiento||e?.vence||null:null);
   const isPartial=e?.pago_incompleto===true||Boolean(choice?.cargos.some(x=>x.abono_pagado_centavos>0));
   const late=Boolean(overview&&actionable.some(g=>g.fecha<window.GX3_LIVE.today()))||Boolean(choice?.cargos.some(x=>x.mora_centavos>0))||Boolean(when&&when<window.GX3_LIVE.today())||(!b2&&e?.estado==='vencido'&&!e?.prorroga?.acuerdo?.activo);
   const extended=Boolean(choice?.cargos.some(x=>x.prorroga_estado==='aprobada'&&x.fecha_pactada&&x.mora_centavos<=0)||(!b2&&e?.prorroga?.acuerdo?.activo&&when>=window.GX3_LIVE.today()));
   const allowed=!blocked&&!settled&&!suspended&&!pendingReview&&!empty&&Number.isSafeInteger(cents)&&cents>0&&
-   (b2?Boolean(choice&&(when||choice.todo)):(e.codigo==='GLOBAL_VERIFICADO'&&e.fuente_saldo==='global_legacy'&&store?.mode==='global_legacy'&&e.esta_pagado_periodo!==true));
+   (b2?Boolean(choice&&(when||choice.todo)):(e.codigo==='GLOBAL_VERIFICADO'&&e.fuente_saldo==='global_legacy'&&store?.mode==='global_legacy'&&(mixed||(!packageDue&&e.esta_pagado_periodo!==true))));
   const nextDate=b2?api.paymentModel?.nextPayment()?.fecha:null;
   const isOther=Boolean(b2&&choice&&!choice.todo&&when&&nextDate&&when!==nextDate);
-  const label=blocked?'Saldo sin verificar':pendingReview?'Comprobante en revisión':suspended?'Cuenta suspendida':empty?'Sin servicios':settled?'Al corriente':overview?'Saldo exigible':choice?.todo?'Total del periodo':rejected?'Comprobante rechazado':late?'Pago vencido':isPartial?'Saldo pendiente':extended?'Prórroga activa':isOther?'Pago seleccionado':'Próximo pago';
+  const label=blocked?'Saldo sin verificar':pendingReview?'Comprobante en revisión':suspended?'Cuenta suspendida':empty?'Sin servicios':settled?'Al corriente':mixed?(prepaid.ordinary?'Saldo combinado':'Saldo de paquetes'):packageDue&&!b2?'Saldo pendiente':overview?'Saldo exigible':choice?.todo?'Total del periodo':rejected?'Comprobante rechazado':late?'Pago vencido':isPartial?'Saldo pendiente':extended?'Prórroga activa':isOther?'Pago seleccionado':'Próximo pago';
   const tone=blocked||pendingReview?'wait':suspended?'danger':empty?'neutral':settled?'good':late||rejected?'danger':extended?'extension':'neutral';
   const dateLine=blocked?'No realices un pago hasta verificar el importe.':pendingReview?'':suspended?'Consulta con Soporte antes de pagar.':empty||settled?'':
     overview?actionable.filter(g=>g.fecha<=window.GX3_LIVE.today()).length+' vencimientos exigibles':choice?.todo?actionable.length+' vencimientos':when?(late?'Venció el ':extended?'Fecha acordada: ':'Vence el ')+date(when):'Fecha por confirmar';
-  const included=(allowed&&choice?.cargos?.length?choice.cargos.map(row=>({name:row.servicio,extra:row.ordinal>1?'Perfil '+row.ordinal:'',amount:row.total_centavos})):(cliente.servicios||[]).map(s=>({name:s.nombre,extra:'',amount:allowed&&!b2&&Number.isFinite(s.monto)?Math.round(s.monto*100):null,base:!b2&&Array.isArray(e?.desglose)&&e.desglose.some(r=>r.tipo!=='subtotal'&&r.tipo!=='total')})));
+  const packageContracts=new Set(prepaid?.rows.flatMap(r=>r.contratos||[])||[]);
+  const ordinaryServices=(cliente.servicios||[]).filter(s=>!packageContracts.has(s.id));
+  const included=(allowed&&choice?.cargos?.length?choice.cargos.map(row=>({name:row.servicio,extra:row.ordinal>1?'Perfil '+row.ordinal:'',amount:row.total_centavos})):ordinaryServices.map(s=>({name:s.nombre,extra:'',amount:allowed&&!b2&&Number.isFinite(s.monto)?Math.round(s.monto*100):null,base:!b2&&Array.isArray(e?.desglose)&&e.desglose.some(r=>r.tipo!=='subtotal'&&r.tipo!=='total')})));
+  if(prepaid?.rows.length&&!b2)for(const row of prepaid.rows){const next=row.proximo_cobro;included.push({name:row.nombre||'Paquete',extra:row.exigible_hoy_centavos>0?(row.exigible_hoy_centavos<row.precio_paquete_centavos?'Saldo tras abono':'Paquete pendiente'):(next?'Próximo cobro · '+date(next):'Sin saldo pendiente'),amount:row.exigible_hoy_centavos})}
   const proofPhase=pendingReview?'review':rejected||isPartial&&cliente.pago_revision_estado==='incompleto'?'correction':settled&&cliente.pago_revision_estado==='aprobado'?'approved':null;
-  return {b2,q,gr,choice,overview,when,pendingReview,blocked,rejected,suspended,settled,empty,allowed,label,tone,dateLine,included,cents,actionable,
-   proofPhase,isPartial,readReady:readReady(),scope:[cents,choice?.todo,when,...(choice?.cargos||[]).map(x=>x.cargo_id)].join('|')};
+  return {mixed,prepaid,b2,q,gr,choice,overview,when,pendingReview,blocked,rejected,suspended,settled,empty,allowed,label,tone,dateLine,included,cents,actionable,
+   proofPhase,isPartial,readReady:readReady(),scope:mixed?'mixed:'+JSON.stringify(mixed):[cents,choice?.todo,when,...(choice?.cargos||[]).map(x=>x.cargo_id)].join('|')};
  }
  function service(s,showPrice=true){
   return '<li>'+logo(s.name)+'<div><strong>'+esc(s.name)+'</strong>'+(s.extra?'<small>'+esc(s.extra)+'</small>':'')+'</div>'+
@@ -132,7 +166,7 @@
   }else if(Array.isArray(ctx.estado.desglose)){
    const original=ctx.estado.desglose;
    if(original.every(r=>r.tipo==='subtotal'||r.tipo==='total'))return '';
-   parts='<dl class="gx3-money-list">'+original.map(row=>'<div><dt>'+esc(row.concepto)+'</dt><dd>'+esc(money(Math.round(Number(row.monto)*100)))+'</dd></div>').join('')+'</dl>';
+   parts='<dl class="gx3-money-list">'+original.map(row=>'<div><dt>'+esc(m.mixed&&row.tipo==='total'?'Subtotal de servicios':row.concepto)+'</dt><dd>'+esc(money(Math.round(Number(row.monto)*100)))+'</dd></div>').join('')+(m.mixed?'<div><dt>Paquetes</dt><dd>'+esc(money(m.prepaid.packages))+'</dd></div><div><dt>Total seleccionado</dt><dd>'+esc(money(m.cents))+'</dd></div>':'')+'</dl>';
   }
   if(!parts)return '';
   return '<details id="gx3-breakdown" class="gx3-details"'+(openBlocks.has('gx3-breakdown')?' open':'')+'><summary>'+'Desglose'+more+'</summary>'+parts+'</details>';
@@ -354,7 +388,7 @@
   if(window.scrollY>0)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
  function prepareSheet(m){
-  for(const x of document.querySelectorAll('[data-gx3-scope]'))x.textContent=m.choice?.todo?m.dateLine:(m.when?'Pago del '+date(m.when):'Periodo vigente');
+  for(const x of document.querySelectorAll('[data-gx3-scope]'))x.textContent=m.mixed?'Periodo '+m.mixed.periodo.slice(0,7):m.choice?.todo?m.dateLine:(m.when?'Pago del '+date(m.when):'Periodo vigente');
   $('#gx3-proof-amount').textContent=money(m.cents);
  }
  function openSheet(kind){

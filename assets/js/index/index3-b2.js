@@ -184,7 +184,27 @@
    if(store.blocked){
     window.mostrarToastPago?.("El saldo B2 aún no está conciliado.",true);return;
    }
-   if(!store.quote){if(window.GOXION_INDEX3&&store.mode==='global_legacy'&&!store.blocked)return originalSubmit?.apply(this,arguments);return;}
+   if(!store.quote){
+    if(window.GOXION_INDEX3&&store.mode==='global_legacy'&&!store.blocked){
+     const mixed=window.GOXION_INDEX3.mixedProofScope?.();
+     if(mixed===false){window.mostrarToastPago?.("El importe cambió. Cierra y revisa tu estado de cuenta.",true);return}
+     if(mixed){
+      const file=document.getElementById("file-input")?.files?.[0],core=window.GOXION_CORE,token=core?.getClientToken?.();
+      if(!file||!token){window.mostrarToastPago?.("Selecciona un comprobante y verifica tu sesión.",true);return}
+      if(store.submitting)return;store.submitting=true;window.gxSetPaymentSubmitState?.("loading");
+      try{
+       const fd=new FormData();fd.set("categoria","pagos");fd.set("file",file,file.name);fd.set("alcance_mixto",JSON.stringify(mixed));
+       const r=await fetch(core.endpoint("notificar-goxion"),{method:"POST",headers:{"X-Client-Token":token},body:fd,cache:"no-store"});
+       const j=await r.json().catch(()=>({}));
+       if(!r.ok||j.ok!==true||!j.reporte_id||j.acreditado===true)throw Error(j.error||"No se confirmó el comprobante.");
+       window.gxSetPaymentSubmitState?.("success");window.GOXION_INDEX3.reported();
+      }catch(error){window.gxSetPaymentSubmitState?.("error");window.mostrarToastPago?.(error.message||"No se confirmó el comprobante.",true)}
+      finally{store.submitting=false}
+      return;
+     }
+     return originalSubmit?.apply(this,arguments);
+    }return;
+   }
    const val=choice();
    const input=document.getElementById("file-input");
    if(!input?.files?.length){
