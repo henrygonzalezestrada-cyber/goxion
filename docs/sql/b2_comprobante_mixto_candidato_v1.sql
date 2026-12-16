@@ -10,11 +10,11 @@ alter table public.goxion_b2_comprobantes
  add column archivo_mixto_sha256 text;
 alter table public.goxion_b2_comprobantes add constraint gx_b2_mixto_snapshot_valido
  check ((alcance_mixto_snapshot is null and archivo_mixto_sha256 is null)
- or (jsonb_typeof(alcance_mixto_snapshot)='object' and archivo_mixto_sha256 ~ '^[0-9a-f]{64}$'
+ or (alcance_mixto_snapshot is not null and archivo_mixto_sha256 is not null and jsonb_typeof(alcance_mixto_snapshot)='object' and archivo_mixto_sha256 ~ '^[0-9a-f]{64}$'
  and alcance_mixto_snapshot->>'periodo'=periodo::text
  and alcance_mixto_snapshot->>'cliente_id'=cliente_id::text
  and (alcance_mixto_snapshot->>'monto_centavos')::bigint=monto_reportado_centavos
- and (alcance_mixto_snapshot->>'prepago_centavos')::bigint>0));
+ and coalesce((alcance_mixto_snapshot->>'prepago_centavos')::bigint,0)>0) is true);
 create unique index gx_b2_mixto_archivo_unico on public.goxion_b2_comprobantes(cliente_id,archivo_mixto_sha256)
  where archivo_mixto_sha256 is not null;
 -- A package-only scope may have no B2 cycle for its own billing month.
@@ -160,6 +160,7 @@ begin
  end if;
  if not goxion_motor.prepago_habilitado_v1() then raise exception 'PREPAGO_ACTIVACION_PENDIENTE';end if;
  if r.estado is distinct from 'reportado' or c.estado='suspendido' or c.pago_en_revision is distinct from true
+ or c.pago_revision_estado is distinct from 'revision' or c.pago_revision_updated_at is distinct from r.creado_en
  or exists(select 1 from public.goxion_b2_comprobantes where cliente_id=p_cliente and id<>r.id and estado in ('reportado','procesando_mixto'))
  or exists(select 1 from public.goxion_comprobantes_mensuales_envios_v1 where cliente_id=p_cliente and estado in ('enviando','incierto'))
  or coalesce((public.goxion_legal_estado_acceso(p_cliente)->>'bloquea_operaciones')::boolean,false)
@@ -217,15 +218,19 @@ begin
  if length(d)-length(replace(d,a,''))<>length(a) then raise exception 'B2_MIXTO_ANCLA_ABONO';end if;
  execute replace(d,a,b);
  d:=pg_get_functiondef('goxion_motor.aprobar_con_efectos_v1(uuid,date,text,uuid,uuid,bigint,bigint,date,boolean,text,text)'::regprocedure);
- a:='from public.clientes where id=p_cliente_id for update;';
- -- The same string can occur in the B2 branch. Require exact baseline count
- -- at deployment; insert after both client locks and leave existing checks.
- if (length(d)-length(replace(d,a,'')))/length(a)<>2 then raise exception 'B2_MIXTO_ANCLA_MOTOR';end if;
+ a:=$a$if not found then
+raise exception 'MOTOR_V1_CLIENTE_INEXISTENTE';
+end if;$a$;
  b:=a||E'\n if exists(select 1 from public.goxion_b2_comprobantes where cliente_id=p_cliente_id and alcance_mixto_snapshot is not null and estado=''reportado'') then raise exception ''COMPROBANTE_MIXTO_REQUIERE_ASIGNACION'';end if;';
- -- DO NOT insert before NOT FOUND checks: an EXISTS condition can affect
- -- control flow; insert after the explicit client validation instead.
- a:='if not found or v_cliente.estado=''suspendido'' then raise exception ''Cliente suspendido o inexistente'';end if;';
- b:=a||E'\n if exists(select 1 from public.goxion_b2_comprobantes where cliente_id=p_cliente_id and alcance_mixto_snapshot is not null and estado=''reportado'') then raise exception ''COMPROBANTE_MIXTO_REQUIERE_ASIGNACION'';end if;';
- if length(d)-length(replace(d,a,''))<>length(a) then raise exception 'B2_MIXTO_ANCLA_MOTOR_B2';end if;
+ if length(d)-length(replace(d,a,''))<>length(a) then raise exception 'B2_MIXTO_ANCLA_MOTOR';end if;
+ execute replace(d,a,b);
+
+ -- A B2-owned review is NOT an additional global debt. Only distinguish
+ -- the flag when this exact exclusive mixed report created it; unrelated
+ -- global reviews and all old transition conflicts remain protected.
+ d:=pg_get_functiondef('public.goxion_hibrido_plan_transicion_v1(uuid,date)'::regprocedure);
+ a:='v_revision:=coalesce(v_cliente.pago_en_revision,false);';
+ b:=a||E'\n if v_revision and (select count(*) from public.goxion_b2_comprobantes where cliente_id=p_cliente_id and estado=''reportado'')=1 and exists(select 1 from public.goxion_b2_comprobantes r join public.clientes c on c.id=r.cliente_id where r.cliente_id=p_cliente_id and r.estado=''reportado'' and r.alcance_mixto_snapshot is not null and c.pago_revision_estado=''revision'' and c.pago_revision_updated_at=r.creado_en) then v_revision:=false;end if;';
+ if length(d)-length(replace(d,a,''))<>length(a) then raise exception 'B2_MIXTO_ANCLA_TRANSICION';end if;
  execute replace(d,a,b);
 end $patch$;
