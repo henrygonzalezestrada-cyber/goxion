@@ -531,8 +531,8 @@ async function gxRevisarComprobanteB2Seleccion(client){
   ve('<h2 id="dialog-title">Verificar pago anterior</h2><p>'+h(pesos(pending.monto_centavos))+' · '+h(he(pending.fecha_pago))+'</p><p id="gx-b2-review-status" role="status">Reintenta la misma operación para evitar duplicar el pago.</p><button class="button" id="gx-b2-review-retry">Reintentar confirmación</button>');
   I("#gx-b2-review-retry").onclick=()=>send(pending);return;
  }
- ve('<h2 id="dialog-title">Revisar pago por servicio</h2><p>'+h(client.name)+' · Conserva las fechas independientes.</p><form id="gx-b2-review-form"><label class="field">Fecha real del depósito<input type="date" id="gx-b2-review-date" max="'+h(today)+'" value="'+h(today)+'" required></label><p id="gx-b2-review-status" role="status"></p><div id="gx-b2-review-rows"></div><button type="button" class="button" id="gx-b2-review-evidence" disabled>Ver comprobante privado</button><div id="gx-b2-review-image"></div><label class="field">Importe recibido (MXN)<input id="gx-b2-review-received" type="number" min=".01" step=".01" inputmode="decimal" required></label><label class="field">Referencia y motivo de la distribución<input id="gx-b2-review-note" minlength="10" maxlength="190" required placeholder="Ej. depósito verificado; cubre Disney por adelantado"></label><p id="gx-b2-review-summary" role="status"></p><label class="gx-fin-check"><input id="gx-b2-review-confirm" type="checkbox" required><span>Confirmo que revisé la evidencia y que el importe recibido coincide con los servicios seleccionados.</span></label><button class="button accent detail-action" id="gx-b2-review-submit" type="submit" disabled>Acreditar pago</button></form>');
- const form=I("#gx-b2-review-form"),date=I("#gx-b2-review-date"),status=I("#gx-b2-review-status"),received=I("#gx-b2-review-received"),note=I("#gx-b2-review-note"),summary=I("#gx-b2-review-summary"),confirmBox=I("#gx-b2-review-confirm"),submit=I("#gx-b2-review-submit"),evidenceBtn=I("#gx-b2-review-evidence"),imageBox=I("#gx-b2-review-image"),list=I("#gx-b2-review-rows");
+ ve('<h2 id="dialog-title">Revisar pago por servicio</h2><p>'+h(client.name)+' · Conserva las fechas independientes.</p><form id="gx-b2-review-form"><label class="field">Fecha real del depósito<input type="date" id="gx-b2-review-date" max="'+h(today)+'" value="'+h(today)+'" required></label><p id="gx-b2-review-status" role="status"></p><div id="gx-b2-review-rows"></div><button type="button" class="button" id="gx-b2-review-evidence" disabled>Ver comprobante privado</button><div id="gx-b2-review-image"></div><label class="gx-fin-check"><input id="gx-b2-review-bank" type="checkbox"><span>Verifiqué el depósito directamente en mi banco.</span></label><label class="field">Importe recibido (MXN)<input id="gx-b2-review-received" type="number" min=".01" step=".01" inputmode="decimal" required></label><label class="field">Referencia y motivo de la distribución<input id="gx-b2-review-note" minlength="10" maxlength="140" required placeholder="Ej. depósito verificado; cubre Disney por adelantado"><small>Escribe una referencia o motivo de al menos 10 caracteres.</small></label><p id="gx-b2-review-summary" role="status"></p><label class="gx-fin-check"><input id="gx-b2-review-confirm" type="checkbox" required><span>Confirmo que verifiqué el depósito y que el importe recibido coincide con los servicios seleccionados.</span></label><p id="gx-b2-review-validation" role="status"></p><button class="button accent detail-action" id="gx-b2-review-submit" type="submit" disabled>Acreditar pago</button></form>');
+ const form=I("#gx-b2-review-form"),date=I("#gx-b2-review-date"),status=I("#gx-b2-review-status"),received=I("#gx-b2-review-received"),note=I("#gx-b2-review-note"),summary=I("#gx-b2-review-summary"),confirmBox=I("#gx-b2-review-confirm"),submit=I("#gx-b2-review-submit"),evidenceBtn=I("#gx-b2-review-evidence"),imageBox=I("#gx-b2-review-image"),list=I("#gx-b2-review-rows"),bank=I("#gx-b2-review-bank"),validation=I("#gx-b2-review-validation");
  const selected=()=>rows.filter(f=>f.check.checked);
  const decided=f=>f.waive?.checked===true&&f.check.checked;
  const target=f=>decided(f)?cents(f.mora.value):Number(f.row.mora_centavos||0);
@@ -549,11 +549,16 @@ async function gxRevisarComprobanteB2Seleccion(client){
   const adjusted=quote?quote.total_pendiente_centavos+chosen.reduce((n,f)=>n+applicable(f)-f.row.saldo_pendiente_centavos,0):0;
   summary.textContent=!quote?"":!chosen.length?"Selecciona únicamente lo que pagó el cliente.":("Mora automática: "+pesos(natural)+(natural!==mora?" · Mora aplicada: "+pesos(mora):"")+" · Seleccionado: "+pesos(sum)+". Quedará del periodo: "+pesos(Math.max(0,adjusted-sum))+(cents(received.value)!==sum?" · El depósito y la distribución no coinciden.":""));
   submit.textContent=sum>0?"Acreditar "+pesos(sum):"Acreditar pago";
-  submit.disabled=busy||!quote||!viewed||!valid||cents(received.value)!==sum||!form.checkValidity()||!confirmBox.checked;
+  const verified=viewed||bank.checked,reasonOK=note.value.trim().length>=10&&note.value.trim().length<=140;
+  confirmBox.disabled=!verified||busy;
+  if(!verified)confirmBox.checked=false;
+  const blocker=!quote?"Consulta el saldo para continuar.":!chosen.length?"Selecciona los servicios que pagó.":!valid?"Revisa los importes y los motivos de ajuste de mora.":received.value===""||cents(received.value)!==sum?"El importe recibido debe coincidir con el seleccionado.":!verified?"Visualiza el comprobante o verifica el depósito en tu banco.":!reasonOK?"Escribe una referencia o motivo de al menos 10 caracteres.":!confirmBox.checked?"Confirma que verificaste el depósito.":!form.checkValidity()?"Revisa los campos pendientes.":"";
+  validation.textContent=busy?"":blocker;
+  submit.disabled=busy||Boolean(blocker);
  }
  async function load(){
   const my=++ticket,prior=new Map(rows.map(f=>[f.row.origen_id,{checked:f.check.checked,amount:f.amount.value,full:cents(f.amount.value)===applicable(f)}]));
-  quote=null;viewed=false;rows=[];list.replaceChildren();imageBox.replaceChildren();evidenceBtn.disabled=true;confirmBox.checked=false;submit.disabled=true;form.setAttribute("aria-busy","true");
+  quote=null;viewed=false;bank.checked=false;rows=[];list.replaceChildren();imageBox.replaceChildren();evidenceBtn.disabled=true;confirmBox.checked=false;submit.disabled=true;form.setAttribute("aria-busy","true");
   status.textContent="Calculando saldos y mora para la fecha real…";const bar=document.createElement("progress");bar.className="gx-admin-operation-progress";bar.setAttribute("aria-label","Consultando comprobante");status.append(bar);
   if(!date.value||!date.validity.valid){status.textContent="Selecciona una fecha válida.";form.removeAttribute("aria-busy");return}
   try{
@@ -585,16 +590,28 @@ async function gxRevisarComprobanteB2Seleccion(client){
   }catch(error){if(current()&&my===ticket){status.textContent=error.message;summary.textContent="";quote=null;submit.disabled=true}}
   finally{if(current()&&my===ticket)form.removeAttribute("aria-busy")}
  }
- evidenceBtn.onclick=()=>{
-  if(!quote)return;viewed=false;confirmBox.checked=false;imageBox.replaceChildren();update();
-  try{const url=new URL(quote.evidencia_url);if(url.origin!==new URL(Ns).origin||!url.pathname.startsWith("/storage/v1/object/sign/goxion-b2-evidencias/"))throw Error("Evidencia privada inválida.");
-   const img=document.createElement("img");img.alt="Comprobante privado";img.style.cssText="display:block;width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:8px 0";img.onload=()=>{if(current()&&img.isConnected){viewed=true;update()}};img.onerror=()=>{viewed=false;status.textContent="La evidencia caducó o no cargó. Vuelve a consultar la fecha.";update()};img.src=url.href;imageBox.append(img);
-  }catch(error){status.textContent=error.message}
+ evidenceBtn.onclick=async()=>{
+  if(!quote||busy)return;const q=quote,active=()=>current()&&quote===q;
+  viewed=false;confirmBox.checked=false;imageBox.replaceChildren();update();evidenceBtn.disabled=true;
+  const state=document.createElement("p");state.setAttribute("role","status");state.textContent="Abriendo comprobante privado…";imageBox.append(state);
+  try{
+   const response=await ae(mt,"b2_ver_evidencia",{cliente_id:client.id,reporte_id:q.reporte_id});
+   if(!active())return;
+   const url=new URL(response.url);if(response.ok!==true||url.origin!==new URL(Ns).origin||!url.pathname.startsWith("/storage/v1/object/sign/goxion-b2-evidencias/"))throw Error("Evidencia privada inválida.");
+   const link=document.createElement("a");link.className="text-link";link.textContent="Abrir archivo en otra pestaña";link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.referrerPolicy="no-referrer";
+   const img=document.createElement("img");img.alt="Comprobante privado";img.referrerPolicy="no-referrer";img.style.cssText="display:block;width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:8px 0";
+   imageBox.append(img,link);
+   img.onload=()=>{if(active()&&img.isConnected){viewed=true;state.textContent="Comprobante disponible.";update()}};
+   img.onerror=()=>{if(active()&&img.isConnected){img.remove();viewed=false;state.textContent="No se pudo visualizar el archivo. Puedes volver a abrirlo o verificar el depósito en tu banco.";update()}};
+   img.src=url.href;
+  }catch(error){if(active()){viewed=false;state.textContent="No se pudo abrir el comprobante privado. Reintenta o verifica el depósito directamente en tu banco.";update()}}
+  finally{if(active())evidenceBtn.disabled=false}
  };
+ bank.onchange=()=>update();
  date.onchange=()=>void load();received.oninput=()=>update();note.oninput=()=>update();confirmBox.onchange=()=>update(false);
  form.onsubmit=event=>{
   event.preventDefault();update(false);if(submit.disabled||!quote)return;
-  const payload={cliente_id:client.id,reporte_id:quote.reporte_id,fecha_pago:date.value,monto_centavos:cents(received.value),evidencia_nota:note.value.trim(),asignaciones:allocations(),confirmado:true,operation_id:crypto.randomUUID()};
+  const payload={cliente_id:client.id,reporte_id:quote.reporte_id,fecha_pago:date.value,monto_centavos:cents(received.value),evidencia_nota:(bank.checked?"Verificación bancaria directa: ":"Comprobante visualizado: ")+note.value.trim(),asignaciones:allocations(),confirmado:true,operation_id:crypto.randomUUID()};
   try{sessionStorage.setItem(storageKey,JSON.stringify(payload))}catch{status.textContent="No se pudo guardar la referencia de operación. Libera espacio y vuelve a confirmar.";return}
   pending=payload;void send(payload);
  };
