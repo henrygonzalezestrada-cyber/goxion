@@ -14,3 +14,10 @@ B2: selección de obligaciones en revisión de comprobante, importe recibido, fe
 
 ## Cierre operativo
 La activación comercial de prepagos permanece deshabilitada. Antes de abrirla, comprobar publicación HTTPS, sesión Admin y carga de comprobante real desde navegador/iPhone. Las pruebas sintéticas no certifican esa experiencia de extremo a extremo. La fecha efectiva determina la mora en el flujo nuevo; el selector de puntualidad del flujo mensual heredado no se sustituye en esta entrega. El operador debe verificar depósito e importe antes de confirmar cualquier pago. No se efectuó ninguna acreditación de Alondra.
+
+## Actualización de aceptación — 2026-12-17
+- Admin: sincronización automática silenciosa; indicador de carga en acciones explícitas; resolución del régimen B2 aun con saldo por conciliar; renovación de enlaces de evidencia privada; selección compacta, importe calculado, nota opcional, una confirmación explícita y ajustes de mora/abonos bajo demanda.
+- Código de referencia: 9cb657b510aa3faa76c96e5fd175595bca891f47. Pruebas simuladas del formulario simplificado: 12/12. El titular confirma que funciona en su dispositivo.
+- Verificación de producción del 17/12: 1 comprobante aprobado mediante admin:b2-seleccion-v1, 0 reportes pendientes, 0 atascados, 0 comprobantes mixtos, 0 prepagos; interruptor comercial cerrado. No se ha acreditado ningún pago por parte del asistente.
+- Publicación: GOXION · Integrity (49997146649): in_progress/pendiente; GOXION Index 3 · publicación verificada (49997146677): completed/success.
+- La aceptación de Admin no prueba la carga nueva de archivos desde Index: no se detectó un nuevo comprobante B2 con archivo en la fecha de verificación. Activación comercial y cierre integral sujetos a esa comprobación; no repetir certificación contable ni agregar fases.
