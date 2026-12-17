@@ -531,7 +531,7 @@ async function gxRevisarComprobanteB2Seleccion(client){
   ve('<h2 id="dialog-title">Verificar pago anterior</h2><p>'+h(pesos(pending.monto_centavos))+' · '+h(he(pending.fecha_pago))+'</p><p id="gx-b2-review-status" role="status">Reintenta la misma operación para evitar duplicar el pago.</p><button class="button" id="gx-b2-review-retry">Reintentar confirmación</button>');
   I("#gx-b2-review-retry").onclick=()=>send(pending);return;
  }
- ve('<h2 id="dialog-title">Acreditar pago</h2><p>' +h(client.name)+' · '+h(client.folio||'')+'</p><form id="gx-b2-review-form" class="gx-b2-simple"><label class="field">Fecha real del depósito<input type="date" id="gx-b2-review-date" max="'+h(today)+'" value="'+h(today)+'" required></label><p id="gx-b2-review-status" role="status"></p><div class="gx-b2-selection-title">¿Qué servicios pagó?</div><div id="gx-b2-review-rows"></div><button type="button" class="text-link gx-b2-proof-link" id="gx-b2-review-evidence" disabled>Ver comprobante</button><div id="gx-b2-review-image"></div><p id="gx-b2-review-summary" role="status"></p><details class="gx-b2-note"><summary>Agregar nota (opcional)</summary><label class="field"><input id="gx-b2-review-note" maxlength="140" aria-label="Nota opcional" placeholder="Referencia o comentario"></label></details><label class="gx-fin-check gx-b2-confirm"><input id="gx-b2-review-confirm" type="checkbox" required><span id="gx-b2-review-confirm-label">Confirmo el importe recibido.</span></label><p id="gx-b2-review-validation" role="status"></p><button class="button accent detail-action" id="gx-b2-review-submit" type="submit" disabled>Acreditar pago</button></form>');
+ ve('<h2 id="dialog-title">Acreditar pago</h2><p>' +h(client.name)+' · '+h(client.folio||'')+'</p><form id="gx-b2-review-form" class="gx-b2-simple"><label class="field">Fecha real del depósito<input type="date" id="gx-b2-review-date" max="'+h(today)+'" value="'+h(today)+'" required></label><p id="gx-b2-review-status" role="status"></p><div class="gx-b2-selection-title">¿Qué servicios pagó?</div><div id="gx-b2-review-rows"></div><button type="button" class="text-link gx-b2-proof-link" id="gx-b2-review-evidence" disabled>Ver comprobante</button><div id="gx-b2-review-image"></div><p id="gx-b2-review-summary" role="status"></p><details class="gx-b2-note"><summary>Agregar nota (opcional)</summary><label class="field"><input id="gx-b2-review-note" maxlength="130" aria-label="Nota opcional" placeholder="Referencia o comentario"></label></details><label class="gx-fin-check gx-b2-confirm"><input id="gx-b2-review-confirm" type="checkbox" required><span id="gx-b2-review-confirm-label">Confirmo el importe recibido.</span></label><p id="gx-b2-review-validation" role="status"></p><button class="button accent detail-action" id="gx-b2-review-submit" type="submit" disabled>Acreditar pago</button></form>');
  const form=I("#gx-b2-review-form"),date=I("#gx-b2-review-date"),status=I("#gx-b2-review-status"),note=I("#gx-b2-review-note"),summary=I("#gx-b2-review-summary"),confirmBox=I("#gx-b2-review-confirm"),submit=I("#gx-b2-review-submit"),evidenceBtn=I("#gx-b2-review-evidence"),imageBox=I("#gx-b2-review-image"),list=I("#gx-b2-review-rows"),confirmLabel=I("#gx-b2-review-confirm-label"),validation=I("#gx-b2-review-validation");
  const selected=()=>rows.filter(f=>f.check.checked);
  const decided=f=>f.waive?.checked===true&&f.check.checked;
@@ -541,17 +541,17 @@ async function gxRevisarComprobanteB2Seleccion(client){
  function update(reset=true){
   if(reset)confirmBox.checked=false;
   for(const f of rows){
-   f.details.hidden=!f.check.checked;f.amount.disabled=!f.check.checked;f.amount.required=f.check.checked;
+   f.details.hidden=!f.check.checked;f.price.textContent=pesos(f.check.checked?cents(f.amount.value):f.row.saldo_pendiente_centavos);f.amount.disabled=!f.check.checked;f.amount.required=f.check.checked;
    if(f.waive){f.waive.disabled=!f.check.checked;f.adjust.hidden=!decided(f);f.mora.disabled=f.adjust.hidden;f.reason.disabled=f.adjust.hidden;f.reason.required=!f.adjust.hidden}
   }
   const chosen=selected(),a=allocations(),sum=a.reduce((n,x)=>n+x.monto_centavos,0),valid=chosen.length>0&&chosen.every(f=>Number.isSafeInteger(cents(f.amount.value))&&cents(f.amount.value)>0&&cents(f.amount.value)<=applicable(f)&&(!decided(f)||f.mora.value!==""&&Number.isSafeInteger(target(f))&&target(f)>=0&&target(f)<=f.row.mora_maxima_centavos&&f.reason.value.trim().length>=3));
   const natural=chosen.reduce((n,f)=>n+Number(f.row.mora_centavos||0),0),mora=chosen.reduce((n,f)=>n+target(f),0);
   const adjusted=quote?quote.total_pendiente_centavos+chosen.reduce((n,f)=>n+applicable(f)-f.row.saldo_pendiente_centavos,0):0;
-  summary.textContent=!quote?"":!chosen.length?"Selecciona únicamente lo que pagó el cliente.":("Mora automática: "+pesos(natural)+(natural!==mora?" · Mora aplicada: "+pesos(mora):"")+" · Seleccionado: "+pesos(sum)+". Quedará del periodo: "+pesos(Math.max(0,adjusted-sum)));
+  summary.textContent=!quote?"":!chosen.length?"Selecciona únicamente lo que pagó el cliente.":("Total a acreditar: "+pesos(sum)+" · Mora: "+pesos(mora)+" · Saldo restante: "+pesos(Math.max(0,adjusted-sum)));
   submit.textContent=sum>0?"Acreditar "+pesos(sum):"Acreditar pago";
   confirmLabel.textContent=sum>0?"Confirmo que verifiqué el depósito de "+pesos(sum)+(viewed?".":" en mi banco."):"Confirma el importe recibido.";
   confirmBox.disabled=!quote||!valid||busy;
-  const blocker=!quote?"Consulta el saldo para continuar.":!chosen.length?"Selecciona los servicios que pagó.":!valid?"Revisa los importes y los motivos de ajuste de mora.":!confirmBox.checked?"":!form.checkValidity()?"Revisa los campos pendientes.":"";
+  const blocker=!quote?"Consulta el saldo para continuar.":!chosen.length?"Selecciona los servicios que pagó.":!valid?"Revisa los importes y los motivos de ajuste de mora.":!confirmBox.checked?"":note.value.trim().length>130||!form.checkValidity()?"Revisa los campos pendientes.":"";
   validation.textContent=busy?"":blocker;
   submit.disabled=busy||Boolean(blocker)||!confirmBox.checked;
  }
@@ -576,7 +576,7 @@ async function gxRevisarComprobanteB2Seleccion(client){
     label.append(check,span,price);
     const amount=document.createElement("input");amount.type="number";amount.min=".01";amount.max=(row.saldo_pendiente_centavos/100).toFixed(2);amount.step=".01";amount.value=old?.full?amount.max:old?.amount??amount.max;amount.setAttribute("aria-label","Importe a acreditar en "+name);
     const details=document.createElement("details"),disclosure=document.createElement("summary"),amountLabel=document.createElement("label");details.className="gx-b2-adjust";disclosure.textContent="Ajustar importe o mora";amountLabel.className="field";amountLabel.textContent="Importe a acreditar";amountLabel.append(amount);details.append(disclosure,amountLabel);box.append(label,details);list.append(box);
-    const f={row,check,amount,details};rows.push(f);
+    const f={row,check,amount,details,price};rows.push(f);
     if(row.admite_decision_mora===true&&Number.isSafeInteger(row.mora_centavos)&&Number.isSafeInteger(row.mora_maxima_centavos)){
      const dl=document.createElement("label"),waive=document.createElement("input"),txt=document.createElement("span");dl.className="gx-fin-check gx-fin-mora-check";waive.type="checkbox";txt.textContent="Decidir mora de "+name;dl.append(waive,txt);
      const adjust=document.createElement("div");adjust.className="gx-fin-mora-fields";adjust.hidden=true;
