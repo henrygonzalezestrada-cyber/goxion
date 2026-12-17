@@ -21,3 +21,11 @@ La activación comercial de prepagos permanece deshabilitada. Antes de abrirla, 
 - Verificación de producción del 17/12: 1 comprobante aprobado mediante admin:b2-seleccion-v1, 0 reportes pendientes, 0 atascados, 0 comprobantes mixtos, 0 prepagos; interruptor comercial cerrado. No se ha acreditado ningún pago por parte del asistente.
 - Publicación: GOXION · Integrity (49997146649): in_progress/pendiente; GOXION Index 3 · publicación verificada (49997146677): completed/success.
 - La aceptación de Admin no prueba la carga nueva de archivos desde Index: no se detectó un nuevo comprobante B2 con archivo en la fecha de verificación. Activación comercial y cierre integral sujetos a esa comprobación; no repetir certificación contable ni agregar fases.
+
+## Cierre definitivo — 2026-12-17
+- El titular confirmó la prueba de envío de comprobantes desde el espacio cliente y de acreditación en Admin. Aceptación operativa aportada por el titular; no se observó directamente una sesión autenticada ni una compra mixta real de producción.
+- Auditorías de la versión 9cb657b510aa3faa76c96e5fd175595bca891f47: Integrity 49997146649 SUCCESS; publicación Index 49997146677 SUCCESS.
+- Activación oficial: migración goxion_activar_prepagos_certificados_20261217 ejecutada con éxito. prepago_habilitado_v1() y goxion_b2_mixto_habilitado_v1() devuelven true. Edge activos: comprobantes-b2-beta v8, acciones-financieras v24, estado-financiero-b2-beta v15, estado-financiero v18.
+- Antes y después de la activación: 66 pagos, 4 comprobantes B2, 5 pagos externos, 29 operaciones contables, 1 adquisición existente, 0 adquisiciones con modelo prepago_v1 y 0 comprobantes atascados. Sin alteración de datos por la activación ni costes nuevos. No se adquirieron paquetes ni se acreditaron pagos en nombre del titular.
+- Reversión comercial: restablecer select false en goxion_motor.prepago_habilitado_v1(), previa revisión de obligaciones nuevas; no eliminar adquisiciones, recibos ni movimientos. Respaldo de código indicado arriba.
+- Ruta cerrada: 1 sincronización QA; 2 certificación financiera; 3 publicación y activación; 4 documentación. La primera adquisición real de un nuevo prepago no se ha observado aún; no equivale a un fallo ni exige reabrir la certificación. Mantener el selector heredado mensual, diseño y políticas existentes fuera del alcance de esta entrega.
