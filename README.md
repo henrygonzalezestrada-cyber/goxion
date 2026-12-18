@@ -10,13 +10,23 @@ Aplicación web de GOXION para clientes, soporte y administración.
 
 Sitio oficial: https://henrygonzalezestrada-cyber.github.io/goxion/
 
-## Estado actual y punto de partida de cualquier chat
+## Qué está en producción y dónde probar
 
-**GOXION B2 fue integrado con activación individual, calendario por perfil, próximo pago destacado y notificaciones.** El cierre F0–F5 y las lecciones aprendidas se documentan en:
+Referencia revisada el 18 de diciembre de 2026 sobre `cd62b38` (PR #259). La oficial es la versión **publicada** de `main`. Para decidir si un cambio ya llegó, comprobar el commit de la publicación de Pages y la aceptación de ese recorrido. Un PR antiguo abierto, un nombre con «preview» o un documento de una entrega anterior no determina ese estado.
 
-**[Estado oficial, lecciones y continuidad (14/oct/2026)](docs/GOXION_ESTADO_Y_LECCIONES_2026-10-14.md)**.
+| Página | Entrada oficial y dependencias que hay que preservar | Lugar de trabajo |
+|---|---|---|
+| Admin | `admin.html` carga `panel-admin/app.js`, sus estilos y módulos de `panel-admin/official/`. La ficha construye rutas bajo esa última base para el calendario (`preview/calendario-financiero/index.html`), comunicaciones y el controlador de operaciones. Finanzas usa `panel-admin/documents-verifier.js`. | Trabajar sobre el mismo `admin.html` de la revisión publicada en la rama del cambio. Usar sus pruebas de fecha real y promociones. Los prototipos visuales antiguos no son el punto de partida. |
+| Ayuda / Mi Espacio | `ayuda.html` carga la tarjeta inteligente desde `preview/mi-espacio-v2/` (datos, `hero-states-k3.js`, `official-feed-prorroga.js` y runtime). Goxy utiliza `preview/goxion-ai/` y recursos de identidad y cabezas en `preview/mi-espacio-v2/`. La prórroga también usa estilos de `preview/ayuda-prorroga/` y `preview/integracion-b2/`. | Reutilizar `ayuda-espejo-feed-v2.html` para el trabajo visual. Comparte recursos con la oficial: ensayar cambios a esos recursos en la rama, antes de integrarlos en main. Para aceptación con datos de prueba usar `ayuda-aceptacion-v2.html` y verificar el entorno conectado. |
+| Index | `index.html`, `assets/js/index/`, `assets/js/core/`, estilos y logos. `index3-b2.js` carga el adaptador de `preview/integracion-b2/` en ejecución. El control de publicación también verifica la entrada B2. | Trabajar sobre el Index vigente de la rama. Las rutas existentes `index-aceptacion-v2.html` e `index-b2-aceptacion-v2.html` sirven para aceptación mensual y B2. Comprobar su paridad en el recorrido afectado antes de usar el resultado como evidencia de la oficial. |
 
-**Antes de proponer nuevas fases o replicar componentes**, consultar ese reporte y `AGENTS.md`. Las hojas de ruta con fecha anterior conservan el valor histórico, pero no describen necesariamente la versión vigente. La rama `main` es producción; activar B2 para una cuenta requiere confirmación individual desde su calendario de Admin, no solo guardar fechas.
+**Un solo candidato por cambio.** Reutilizar el espejo o la rama en curso y estas mismas entradas. Registrar juntos el PR, el commit publicado, qué pasó en QA y qué comprobó el titular. Los respaldos y demos anteriores quedan como histórico. Mantener la regla de una interfaz adaptable y un solo motor por procedimiento de Admin.
+
+**Cómo retirar un archivo.** Partir de las tres entradas y seguir scripts, CSS, imports cargados bajo demanda, iframes y sus rutas base, trabajadores push, manifiestos y enlaces. Revisar también aceptación, CI, licencias y accesos externos antes de retirarlo. Esta tabla identifica dependencias críticas, no acredita desuso de archivos omitidos. En un cambio de rutas, verificar tarjeta y Goxy en Ayuda, los dos calendarios en Index y las herramientas de la ficha en Admin antes de retirar la ruta anterior.
+
+**Aceptación del 18 de diciembre.** El titular probó multifechas con un cliente y confirmó que Admin finaliza más rápido. Ambos puntos están cerrados. Se difiere para otro cambio la elección de fecha al agregar un servicio (usar la fecha de alta o seleccionar otra).
+
+Para el historial B2, consultar [el cierre de octubre](docs/GOXION_ESTADO_Y_LECCIONES_2026-10-14.md). La [entrega adaptable de diciembre](docs/GOXION_ADMIN_ACREDITACION_ADAPTABLE_2026-12-18.md) documenta el flujo actual.
 
 ## Contratos de continuidad visual y financiera
 
@@ -62,7 +72,7 @@ npm run serve:preview
 
 ## Nota de mantenimiento
 
-Los archivos HTML de betas y respaldos históricos no viven en la raíz de producción. Si se necesita recuperar alguno, permanece disponible en el historial de Git y en las ramas de respaldo.
+La raíz contiene entradas oficiales, el espejo de Ayuda y páginas de aceptación. Sus funciones están identificadas en la tabla anterior. Para recuperar versiones anteriores, consultar el historial y las ramas de respaldo.
 
 ## Mapa de funciones (obligatorio antes de desarrollar)
 
