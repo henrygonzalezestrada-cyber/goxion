@@ -18,7 +18,8 @@
   const notify=kind=>{if(root)root.goxionPanelEvent(kind,ownerFrame)};
   const origin='https://hmpevcwodcgbkviarfic.supabase.co';
   const writeActions=/^(actualizar_|asignar_|desasignar$|generar_|admin_accion$|agregar_|ajustar_|aprobar_|b2_activar_cliente$|b2_aprobar_comprobante$|beneficio_|borrar_|cambiar_|cancelar|crear_|desactivar_|editar_|eliminar_|enviar$|guardar_|liberar_|marcar_|misiones_masivas$|pactar_|preparar_activacion$|promocion_|publicar|quitar_|rechazar_|regenerar_|registrar_|reiniciar_|resolver|sincronizar_|trato_justo_|vincular_|hacer_efectiva$|programar$)/;
-  let dirty=false,requiredB2='',charge='',clientKey='',lastOpen=null,refreshing=false;
+  let dirty=false,requiredB2='',charge='',clientKey='',lastOpen=null,refreshing=false,firstOpen=true;
+  const pendingWrites=new Set();
   window.goxionPanelRequiresB2=()=>Boolean(requiredB2);
   window.goxionPanelReviewCharge=()=>charge;
   window.addEventListener('input',e=>{if(e.isTrusted)dirty=true;},true);
@@ -32,12 +33,17 @@
     const writing=api && String(init.method||'GET').toUpperCase()==='POST' && payload.accion && writeActions.test(payload.accion);
     if(writing&&requiredB2&&(target.pathname.split('/').pop()!=='acciones-financieras-b2-beta'||payload.accion!=='b2_aprobar_comprobante'||payload.datos?.cliente_id!==requiredB2))throw new Error('Esta revisión solo permite acreditar el comprobante B2 verificado.');
     if(writing&&connected()&&(!navigator.onLine||!root.goxionPanelWritable(ownerFrame)))throw new Error('Actualiza la conexión antes de guardar.');
-    const response=await originalFetch(url,init);
-    if(api&&response.status===401)notify('expired');
-    if(writing&&response.ok){
-      response.clone().json().then(result=>{if(result?.ok===true && result?.resultado?.ok!==false){dirty=false;notify('saved');}}).catch(()=>{});
-    }
-    return response;
+    const writeKey=writing?target.pathname+"\n"+String(init.body||""):"";
+    if(writing&&pendingWrites.has(writeKey))throw new Error('Esta operación ya se está procesando.');
+    if(writing)pendingWrites.add(writeKey);
+    try{
+      const response=await originalFetch(url,init);
+      if(api&&response.status===401)notify('expired');
+      if(writing&&response.ok){
+        response.clone().json().then(result=>{if(result?.ok===true && result?.resultado?.ok!==false){dirty=false;notify('saved');}}).catch(()=>{}).finally(()=>pendingWrites.delete(writeKey));
+      }else if(writing)pendingWrites.delete(writeKey);
+      return response;
+    }catch(error){if(writing)pendingWrites.delete(writeKey);throw error;}
   };
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const ready=new Promise(resolve=>window.addEventListener('panel-model-ready',resolve,{once:true}));
@@ -57,7 +63,10 @@
     charge=requiredB2?String(reference||''):'';
     if(!connected()||!sessionStorage.getItem('GOXION_ADMIN_TOKEN'))throw new Error('Vuelve a iniciar sesión en el panel.');
     await ready;
-    if(route[0]!=='reminder')await window.goxionReloadAdminModel(); // A fresh reminder frame already loaded this model.
+    // Reuse only a successfully loaded, recent model on the first open of this frame.
+    const initialFresh=firstOpen&&Number.isFinite(window.goxionPanelInitialModelAt)&&Date.now()-window.goxionPanelInitialModelAt<10000;
+    firstOpen=false;
+    if(!initialFresh)await window.goxionReloadAdminModel();
     if(!document.getElementById('gx-rb-admin-host')?.hidden)document.getElementById('gx-rb-admin-close')?.click();
     window.gxCloseClientFocus?.();
     document.querySelectorAll('dialog[open]').forEach(el=>el.close());

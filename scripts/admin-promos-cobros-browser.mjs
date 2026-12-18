@@ -16,10 +16,13 @@ const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].m
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
 const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
 const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
+// Add-ons still use the monthly acquisition flow, unlike prepaid fixed-price packages.
+const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',duracion_periodos:1,precio_promocional:15,revision:2};
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  const writes=[],errors=[];let calls=0;
+  const writes=[],errors=[],unexpected=[],operations=new Set();
+  let agreementUpdated=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
   await page.routeWebSocket('**/*',s=>s.close());
@@ -31,11 +34,28 @@ try{
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
-   if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
-   if(action==='b2_cotizar_ciclo')return json({ok:true,resultado:{ok:true,cargos:rows,comprobante_en_revision:false}});
+   if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,addon,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
+   if(action==='b2_cotizar_ciclo'){
+    const cargos=agreementUpdated?rows.map((r,i)=>i===1?{...r,prorroga_estado:'aprobada',fecha_pactada:day(2),mora_centavos:0,total_centavos:4900}:r):rows;
+    return json({ok:true,resultado:{ok:true,cargos,comprobante_en_revision:false}});
+   }
    if(action==='simular_calendario_beta')return json({ok:true,calendario:{servicios:[]},persistencia:{configuracion:{},accesos:{}}});
-   if(action==='promocion_adquirir'){writes.push(data);if(++calls===1)return route.abort();return json({ok:true,resultado:{adquisicion:{adquisicion_id:uid(100),reutilizada:true}}});}
-   if(action==='agregar_servicio_cliente')throw Error('Unexpected ordinary acquisition');
+   if(action==='promocion_adquirir'||action==='admin_contratar_prepago'){
+    const retry=writes.some(w=>w.data.cliente_id===data.cliente_id&&w.data.promocion_id===data.promocion_id);
+    writes.push({endpoint,action,data});
+    const prepaid=action==='admin_contratar_prepago';
+    // Lose the first response. For the monthly client's package, return an incorrect price instead.
+    if(!retry&&(!prepaid||data.cliente_id===id))return route.abort();
+    const acquisition={adquisicion_id:uid(prepaid?data.cliente_id===id?101:102:100),reutilizada:retry};
+    if(prepaid)Object.assign(acquisition,{modelo_cobro:'prepago_v1',precio_paquete_centavos:retry?9900:3300});
+    return json({ok:true,resultado:{adquisicion:acquisition}});
+   }
+   // Normal Admin startup refreshes rates and loads the dashboard on the same endpoint.
+   if(endpoint==='acciones-financieras'&&['finanzas_resumen','finanzas_actualizar_divisas'].includes(action))
+    return json({ok:true,resultado:{ok:true}});
+   if(action==='agregar_servicio_cliente'||endpoint==='acciones-financieras'||/^(registrar_|marcar_|b2_aprobar_|acreditar_)/.test(action||'')){
+    unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected write'},400);
+   }
    return json({ok:true,clientes:[],periodos:[],solicitudes:[],estados:[],tratos:[],reportes:[],notificaciones:[],comprobantes:[],revision:[],resultado:{ok:true}});
   });
   await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
@@ -52,19 +72,82 @@ try{
   assert.match(await dlg.locator('.account-statement').first().innerText(),/166\.60/);
   await page.locator('[data-feature="add-service"]:visible').first().click();
   const select=dlg.locator('select[name=service]');
-  await select.selectOption('promo:'+promo);await dlg.getByText('Oferta disponible en catálogo.',{exact:false}).waitFor();
-  await dlg.getByRole('button',{name:'Contratar promoción'}).click();assert.equal(writes.length,0);
-  // Reopen ordinary monthly customer; no B2 write and no ordinary service write.
+  const info=dlg.locator('[data-promo-info]'),activation=dlg.locator('input[name=prepago-date]');
+  const button=name=>dlg.getByRole('button',{name,exact:true});
+  async function reopen(client,feature='add-service'){
+   await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
+   await page.locator('[data-client="'+client+'"]').first().click();
+   await page.locator('[data-feature="'+feature+'"]:visible').first().click();
+   if(feature==='add-service')await select.waitFor();
+  }
+  async function acquire(client,offerToBuy,action,fields,success){
+   const start=writes.length;
+   await button(action).click();
+   await button('Completar promoción').waitFor({timeout:15000});
+   if(client===regular&&offerToBuy===offer)
+    await dlg.getByText('No se confirmó la adquisición. Reintenta la misma operación.',{exact:true}).waitFor();
+   assert.equal(writes.length,start+1);
+   const first=writes[start],operation=first.data.operation_id;
+   assert.match(operation,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+   assert.ok(!operations.has(operation));operations.add(operation);
+   assert.deepEqual(first,{
+    endpoint:'acciones-financieras',action:offerToBuy===offer?'admin_contratar_prepago':'promocion_adquirir',
+    data:{cliente_id:client,promocion_id:offerToBuy.id,revision:offerToBuy.revision,operation_id:operation,...fields}
+   });
+   await button('Completar promoción').click();
+   await dlg.getByText(success,{exact:true}).waitFor();
+   assert.deepEqual(writes.slice(start),[first,first]);
+   assert.deepEqual(unexpected,[]);
+  }
+  async function checkPackage(client,date){
+   await select.selectOption('promo:'+promo);
+   assert.match(await info.innerText(),/\$99 total \/ 3 meses\. Se cobra el total al inicio/);
+   assert.equal(await dlg.locator('[data-renewal]').isVisible(),false);
+   await activation.waitFor();
+   assert.equal(await activation.getAttribute('max'),today);
+   const start=writes.length;
+   await activation.fill(day(1));await button('Contratar paquete').click();
+   await dlg.getByText('Confirma la fecha de activación del servicio.',{exact:true}).waitFor();
+   assert.equal(writes.length,start);
+   await activation.fill(date);
+   await acquire(client,offer,'Contratar paquete',{fecha_contratacion:date},
+    'Paquete contratado. Registra el pago real desde Marcar pagado.');
+  }
+
+  // B2 blocks a monthly promotion but accepts an independent package with its own activation date.
+  await select.selectOption('promo:'+addon.id);
+  assert.match(await info.innerText(),/Oferta disponible en catálogo.*multifecha/);
+  assert.equal(await activation.isVisible(),false);
+  await button('Contratar promoción').click();
   await dlg.getByText('Este cliente tiene calendario multifecha.',{exact:false}).waitFor();
-  await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});await page.locator('[data-client="'+regular+'"]').first().click();
-  await page.locator('[data-feature="add-service"]:visible').first().click();
-  await select.waitFor();assert.equal(await select.locator('optgroup[label="Promociones vigentes"] option').count(),1);
+  assert.equal(writes.length,0);assert.deepEqual(unexpected,[]);
+  await checkPackage(id,day(-1));
+
+  await reopen(regular);
+  const options=select.locator('optgroup[label="Promociones vigentes"] option');
+  assert.equal(await options.count(),2);
+  assert.equal(await select.locator('option[value="promo:'+uid(7)+'"]').count(),0);
   assert.match(await select.locator('option[value="promo:'+promo+'"]').innerText(),/\$99 total \/ 3 meses/);
-  await select.selectOption('promo:'+promo);assert.equal(await dlg.locator('[data-renewal]').isVisible(),false);
-  await dlg.getByRole('button',{name:'Contratar promoción'}).click();
-  await dlg.getByRole('button',{name:'Completar promoción'}).waitFor({timeout:15000});
-  await dlg.getByRole('button',{name:'Completar promoción'}).click();await dlg.getByText('Promoción contratada.',{exact:true}).waitFor();
-  assert.equal(writes.length,2);assert.deepEqual(writes[0],writes[1]);assert.equal(writes[0].promocion_id,promo);assert.equal(writes[0].cliente_id,regular);assert.equal(writes[0].periodo_inicio,period);assert.equal(writes[0].revision,1);assert.deepEqual(errors,[]);
-  console.log('Admin promociones y deuda por periodo '+width+'px PASS');await page.close();
+  await select.selectOption('promo:'+addon.id);
+  assert.equal(await dlg.locator('[data-renewal]').isVisible(),false);
+  assert.equal(await activation.isVisible(),false);
+  await acquire(regular,addon,'Contratar promoción',{periodo_inicio:period,origen:'admin-servicios-v2'},'Promoción contratada.');
+
+  await reopen(regular);
+  await checkPackage(regular,today);
+  // A background refresh invalidates access dates. Keep the active B2 agreement usable.
+  await reopen(id,'agreement');
+  const dates=dlg.locator('#agreement-dates');
+  await dates.locator('.access-date').first().waitFor();
+  assert.equal(await dates.getByText('Fecha pactada',{exact:true}).count(),0);
+  agreementUpdated=true;
+  await Promise.all([
+   page.waitForResponse('**/functions/v1/admin-datos'),
+   page.evaluate(()=>window.dispatchEvent(new CustomEvent('goxion:realtime',{detail:{scope:'resync'}})))
+  ]);
+  await dates.getByText('Fecha pactada',{exact:true}).waitFor({timeout:10000});
+  assert.equal(await dates.locator('.access-date').count(),rows.length);
+  assert.equal(writes.length,6);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  console.log('Admin promociones, prepago y deuda por periodo '+width+'px PASS');await page.close();
  }
 }finally{await browser.close();server.kill()}

@@ -573,12 +573,14 @@ document.getElementById("combo-active").checked = configGlobal.combo_upsell;
 
             try {
                 await cargarAdminDatos();
+                window.goxionPanelInitialModelAt = Date.now();
             } catch (e) {
                 if (e?.message === "SESION_EXPIRADA") {
                     const ok = await loginAdminInteractivo();
                     if (ok) {
                         try {
                             await cargarAdminDatos();
+                            window.goxionPanelInitialModelAt = Date.now();
                             return;
                         } catch (e2) {
                             console.error(e2);
