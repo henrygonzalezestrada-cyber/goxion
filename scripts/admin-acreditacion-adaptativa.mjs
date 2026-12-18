@@ -5,13 +5,13 @@ const id=uid(1),proof=uid(2);
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date());
 const day=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const period=today.slice(0,7)+'-01',prior=new Date(Date.parse(period+'T12:00:00Z')-86400000).toISOString().slice(0,7)+'-01';
-const actions={monthly:'admin_aprobar_comprobante_mensual',b2:'admin_aprobar_comprobante_b2_seleccion',mixed:'admin_aprobar_comprobante_mixto',manual:'admin_registrar_pago_externo_seleccion'};
+const actions={monthly:'admin_aprobar_comprobante_mensual',b2:'admin_aprobar_comprobante_b2_seleccion',mixed:'admin_aprobar_comprobante_mixto',mixedB2:'admin_aprobar_comprobante_mixto',manual:'admin_registrar_pago_externo_seleccion'};
 export async function testAdaptive(browser,origin){
  for(const width of [320,390])for(const kind of Object.keys(actions)){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   page.setDefaultTimeout(10000);
   const errors=[],reads=[],writes=[],unexpected=[];
-  const review=kind!=='manual',multi=kind==='b2'||kind==='manual';
+  const review=kind!=='manual',multi=kind==='b2'||kind==='manual'||kind==='mixedB2',mixed=kind.startsWith('mixed');
   const monthly={origen_tipo:'mensual',origen_id:id,nombre:'Ciclo mensual',vencimiento:day(-2),saldo_pendiente_centavos:11000,mora_centavos:1000,mora_maxima_centavos:5000,admite_decision_mora:true,admite_abono:true,liquidado:false};
   const access=[{...monthly,origen_tipo:'acceso',origen_id:uid(5),nombre:'Servicio actual'},{...monthly,origen_tipo:'acceso',origen_id:uid(6),nombre:'Servicio futuro',vencimiento:day(4),saldo_pendiente_centavos:7900,mora_centavos:0}];
   const catalog=multi?access:[monthly];
@@ -33,13 +33,14 @@ export async function testAdaptive(browser,origin){
    if(action==='b2_cotizar_ciclo')return json({ok:true,resultado:{ok:true,cargos:[],comprobante_en_revision:review}});
    if(action==='b2_listar_comprobantes')return json({ok:true,modo:multi?'b2_multifecha':'global',comprobantes:[]});
    if(action==='simular_calendario_beta')return json({ok:true,calendario:{servicios:[]}});
-   if(action==='admin_consultar_comprobante_mixto'&&kind==='mixed'){
-    const mix=[monthly,{origen_tipo:'prepago',origen_id:uid(9),nombre:'Paquete 3 meses',saldo_pendiente_centavos:9900}];
-    return json({ok:true,resultado:{ok:true,cliente_id:id,reporte_id:proof,periodo:period,acreditado:false,monto_centavos:20900,alcance:{asignaciones:mix,obligaciones:mix}}});
+   if(action==='admin_consultar_comprobante_mixto'&&mixed){
+    const mix=[multi?access[0]:monthly,{origen_tipo:'prepago',origen_id:uid(9),nombre:'Paquete 3 meses',saldo_pendiente_centavos:9900}];
+    const asignaciones=mix.map(({origen_tipo,origen_id,saldo_pendiente_centavos:v})=>({origen_tipo,origen_id,saldo_esperado_centavos:v,monto_centavos:v}));
+    return json({ok:true,resultado:{ok:true,cliente_id:id,reporte_id:proof,periodo:period,acreditado:false,monto_centavos:20900,...(multi?{origen:'b2'}:{}),alcance:{asignaciones,obligaciones:mix}}});
    }
-   if(action===({monthly:'admin_cotizar_comprobante_mensual',mixed:'admin_cotizar_comprobante_mensual',b2:'admin_cotizar_comprobante_b2_seleccion',manual:'admin_cotizar_pago_externo'})[kind]){
+   if(action===({monthly:'admin_cotizar_comprobante_mensual',mixed:'admin_cotizar_comprobante_mensual',mixedB2:'admin_cotizar_comprobante_b2_seleccion',b2:'admin_cotizar_comprobante_b2_seleccion',manual:'admin_cotizar_pago_externo'})[kind]){
     reads.push(data);
-    if(kind==='mixed')return json({ok:true,resultado:{ok:true,cliente_id:id,reporte_id:proof,mixto:true}});
+    if(mixed)return json({ok:true,resultado:{ok:true,cliente_id:id,reporte_id:proof,mixto:true}});
     const items=kind==='monthly'&&data.fecha_pago===day(-2)?[{...monthly,mora_centavos:0,saldo_pendiente_centavos:10000}]:catalog;
     const total=items.reduce((s,r)=>s+r.saldo_pendiente_centavos,0);
     return json({ok:true,resultado:{ok:true,cliente_id:id,periodo:data.periodo||period,fecha_calculo:data.fecha_pago,
@@ -59,11 +60,15 @@ export async function testAdaptive(browser,origin){
    await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
    await page.getByLabel('Usuario',{exact:true}).fill('operador-local');await page.getByLabel('Contraseña',{exact:true}).fill('sin-acceso-real');
    await page.getByRole('button',{name:'Entrar al Admin'}).click();
-   await page.locator('a[href="#clientes"]:visible').first().click();
-   await page.locator('[data-client="'+id+'"]').first().click();
    const dlg=page.locator('#detail');
-   if(kind==='monthly'&&width===320)await dlg.locator('[data-feature="approve"]').first().click();
-   else await dlg.locator('[data-external-pay]').click();
+   if(kind==='monthly'&&width===320){
+    await page.locator('[data-operation="pay-'+id+'"]:visible').first().click();
+    await dlg.locator('[data-feature="approve"]').first().click();
+   }else{
+    await page.locator('a[href="#clientes"]:visible').first().click();
+    await page.locator('[data-client="'+id+'"]').first().click();
+    await dlg.locator('[data-external-pay]').click();
+   }
    const form=dlg.locator('[data-payment-review]'),rows=form.locator('.gx-fin-payment-choice'),cta=form.locator('button[type=submit]'),confirm=form.locator('#gx-b2-review-confirm');
    await rows.first().waitFor();
    assert.equal(await form.locator('select[name="punctual"]').count(),0);
@@ -90,8 +95,8 @@ export async function testAdaptive(browser,origin){
      await rows.first().waitFor();assert.equal(reads.at(-1).periodo,prior);
     }
     await rows.nth(1).locator('label.gx-fin-check').first().locator('input').check();
-    assert.equal(await cta.textContent(),kind==='mixed'?'Acreditar $99.00':'Acreditar $79.00');
-    if(multi)assert.match(await rows.nth(1).innerText(),/Adelanto/);
+    assert.equal(await cta.textContent(),mixed?'Acreditar $99.00':'Acreditar $79.00');
+    if(multi&&!mixed)assert.match(await rows.nth(1).innerText(),/Adelanto/);
    }
    assert.equal(await form.evaluate(node=>node.scrollWidth<=window.innerWidth),true);
    assert.equal(writes.length,0);
@@ -106,8 +111,8 @@ export async function testAdaptive(browser,origin){
    if(review)assert.equal(paid.reporte_id,proof);else assert.equal(paid.periodo,prior);
    assert.equal(paid.asignaciones.length,1);
    const item=paid.asignaciones[0];
-   assert.equal(item.origen_id,kind==='monthly'?id:kind==='mixed'?uid(9):uid(6));
-   assert.equal(item.monto_centavos,kind==='monthly'?10000:kind==='mixed'?9900:7900);
+   assert.equal(item.origen_id,kind==='monthly'?id:mixed?uid(9):uid(6));
+   assert.equal(item.monto_centavos,kind==='monthly'?10000:mixed?9900:7900);
    assert.equal('motivo_mora' in item,false);
    assert.equal(paid.fecha_pago,kind==='monthly'?day(-2):today);
    assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);

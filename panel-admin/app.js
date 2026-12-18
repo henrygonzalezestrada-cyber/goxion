@@ -398,7 +398,8 @@ async function gxAcreditacion(client,source,options={}){
    const refused=error.status===400||error.status===409&&[
     "FIN_SALDO_O_PERIODO_DESACTUALIZADO","FIN_MORA_DESACTUALIZADA","FIN_FECHA_REQUIERE_CONCILIACION",
     "FIN_FECHA_ANTES_PERIODO","FIN_MORA_DECISION_INVALIDA","FIN_ASIGNACIONES_INVALIDAS","FIN_ABONO_MORA_REQUIERE_CONCILIACION",
-    "FIN_PERIODO_NO_DISPONIBLE","REVISION_MENSUAL_CAMBIO","B2_REVISION_REQUIERE_CONCILIACION","CARGO_B2_NO_PERTENECE_AL_PERIODO"
+    "FIN_PERIODO_NO_DISPONIBLE","FIN_TERMINOS_RECHAZADOS","FIN_SIN_SALDO_COBRABLE","FIN_FECHA_PAGO_INVALIDA",
+    "COMPROBANTE_APROBACION_REQUIERE_CONCILIACION","PREPAGO_ACTIVACION_PENDIENTE","REVISION_MENSUAL_CAMBIO","B2_REVISION_REQUIERE_CONCILIACION","CARGO_B2_NO_PERTENECE_AL_PERIODO"
    ].includes(error.code);
    if(refused||!live){
     if(live)sessionStorage.removeItem(key);
@@ -524,7 +525,12 @@ async function gxAcreditacion(client,source,options={}){
   const items=base.map(x=>{
    if(!(data.origen==="b2"?["acceso","prepago"]:["mensual","prepago"]).includes(x.origen_tipo))throw Error("El concepto no corresponde al comprobante.");
    const info=labels.get(rowKey(x))||{};
-   return {...x,nombre:info.nombre,ordinal:info.ordinal,vencimiento:info.vencimiento,mora_centavos:info.mora_centavos||0,admite_abono:true};
+   const balance=x.saldo_esperado_centavos;
+   if(!Number.isSafeInteger(balance)||balance<1||x.monto_centavos!==balance||
+      (info.saldo_pendiente_centavos!=null&&info.saldo_pendiente_centavos!==balance))
+      throw Error("El importe no coincide con el comprobante original.");
+   return {origen_tipo:x.origen_tipo,origen_id:x.origen_id,saldo_pendiente_centavos:balance,
+    nombre:info.nombre,ordinal:info.ordinal,vencimiento:info.vencimiento,mora_centavos:info.mora_centavos||0,admite_abono:info.admite_abono!==false};
   });
   return {ok:true,cliente_id:client.id,reporte_id:report,periodo:data.periodo,fecha_calculo:day,
    monto_reportado_centavos:data.monto_centavos,total_pendiente_centavos:data.monto_centavos,obligaciones:items};
@@ -589,7 +595,7 @@ async function gxAcreditacion(client,source,options={}){
    evidenceBtn.hidden=proofOrigin!=="b2";evidenceBtn.disabled=false;
    const info=period.disabled?["Periodo "+q.periodo.slice(0,7)]:[];
    if(Number.isSafeInteger(q.monto_reportado_centavos))info.push("Reportado "+pesos(q.monto_reportado_centavos));
-   if(source==="mixto")info.push("Importes del comprobante original");
+   if(source==="mixto")info.push("Importes del comprobante original. La fecha se valida al acreditar.");
    if(source==="manual"&&client.period&&client.period!==q.periodo.slice(0,7))info.push("La ficha mostraba "+client.period+". Verifica el periodo.");
    status.textContent=info.join(" · ");quote={...q,legacy};loaded=day;
   }catch(error){
