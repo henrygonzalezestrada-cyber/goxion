@@ -46,6 +46,9 @@ try{
     if(prepaid)Object.assign(acquisition,{modelo_cobro:'prepago_v1',precio_paquete_centavos:retry?9900:3300});
     return json({ok:true,resultado:{adquisicion:acquisition}});
    }
+   // Normal Admin startup refreshes rates and loads the dashboard on the same endpoint.
+   if(endpoint==='acciones-financieras'&&['finanzas_resumen','finanzas_actualizar_divisas'].includes(action))
+    return json({ok:true,resultado:{ok:true}});
    if(action==='agregar_servicio_cliente'||endpoint==='acciones-financieras'||/^(registrar_|marcar_|b2_aprobar_|acreditar_)/.test(action||'')){
     unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected write'},400);
    }
@@ -77,6 +80,8 @@ try{
    const start=writes.length;
    await button(action).click();
    await button('Completar promoción').waitFor({timeout:15000});
+   if(client===regular&&offerToBuy===offer)
+    await dlg.getByText('No se confirmó la adquisición. Reintenta la misma operación.',{exact:true}).waitFor();
    assert.equal(writes.length,start+1);
    const first=writes[start],operation=first.data.operation_id;
    assert.match(operation,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
