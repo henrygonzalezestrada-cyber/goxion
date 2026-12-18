@@ -22,6 +22,7 @@ try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   const writes=[],errors=[],unexpected=[],operations=new Set();
+  let agreementUpdated=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
   await page.routeWebSocket('**/*',s=>s.close());
@@ -34,7 +35,10 @@ try{
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
    if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,addon,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
-   if(action==='b2_cotizar_ciclo')return json({ok:true,resultado:{ok:true,cargos:rows,comprobante_en_revision:false}});
+   if(action==='b2_cotizar_ciclo'){
+    const cargos=agreementUpdated?rows.map((r,i)=>i===1?{...r,prorroga_estado:'aprobada',fecha_pactada:day(2),mora_centavos:0,total_centavos:4900}:r):rows;
+    return json({ok:true,resultado:{ok:true,cargos,comprobante_en_revision:false}});
+   }
    if(action==='simular_calendario_beta')return json({ok:true,calendario:{servicios:[]},persistencia:{configuracion:{},accesos:{}}});
    if(action==='promocion_adquirir'||action==='admin_contratar_prepago'){
     const retry=writes.some(w=>w.data.cliente_id===data.cliente_id&&w.data.promocion_id===data.promocion_id);
@@ -70,11 +74,11 @@ try{
   const select=dlg.locator('select[name=service]');
   const info=dlg.locator('[data-promo-info]'),activation=dlg.locator('input[name=prepago-date]');
   const button=name=>dlg.getByRole('button',{name,exact:true});
-  async function reopen(client){
+  async function reopen(client,feature='add-service'){
    await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
    await page.locator('[data-client="'+client+'"]').first().click();
-   await page.locator('[data-feature="add-service"]:visible').first().click();
-   await select.waitFor();
+   await page.locator('[data-feature="'+feature+'"]:visible').first().click();
+   if(feature==='add-service')await select.waitFor();
   }
   async function acquire(client,offerToBuy,action,fields,success){
    const start=writes.length;
@@ -131,7 +135,19 @@ try{
 
   await reopen(regular);
   await checkPackage(regular,today);
-  assert.equal(writes.length,6);assert.deepEqual(errors,[]);
+  // A background refresh invalidates access dates. Keep the active B2 agreement usable.
+  await reopen(id,'agreement');
+  const dates=dlg.locator('#agreement-dates');
+  await dates.locator('.access-date').first().waitFor();
+  assert.equal(await dates.getByText('Fecha pactada',{exact:true}).count(),0);
+  agreementUpdated=true;
+  await Promise.all([
+   page.waitForResponse('**/functions/v1/admin-datos'),
+   page.evaluate(()=>window.dispatchEvent(new CustomEvent('goxion:realtime',{detail:{scope:'resync'}})))
+  ]);
+  await dates.getByText('Fecha pactada',{exact:true}).waitFor({timeout:10000});
+  assert.equal(await dates.locator('.access-date').count(),rows.length);
+  assert.equal(writes.length,6);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('Admin promociones, prepago y deuda por periodo '+width+'px PASS');await page.close();
  }
 }finally{await browser.close();server.kill()}
