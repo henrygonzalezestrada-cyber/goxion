@@ -49,37 +49,37 @@ try{
  await page.locator('a[href="#clientes"]:visible').first().click();
  await page.locator('[data-client="'+id+'"]').first().click();
  await page.locator('[data-external-pay="'+id+'"]').click();
- const dlg=page.locator('#gx-fin-dialog'),date=dlg.getByLabel('Fecha en que recibiste el pago'),amount=dlg.getByLabel('Importe recibido (MXN)'),cta=dlg.locator('button[type=submit]');
- await dlg.getByText('Mora al',{exact:false}).waitFor({timeout:12000}).catch(async error=>{throw new Error('No se obtuvo la cotización inicial: '+await dlg.innerText()+'; llamadas: '+JSON.stringify(calls)+'; errores: '+JSON.stringify(errors),{cause:error})});
+ const dlg=page.locator('#detail'),date=dlg.getByLabel('Fecha real del depósito'),amount=dlg.getByLabel('Importe a acreditar en Ciclo mensual'),cta=dlg.locator('#gx-b2-review-submit'),confirm=dlg.locator('#gx-b2-review-confirm');
+ await dlg.getByText('Mora $15.00',{exact:true}).waitFor({timeout:12000}).catch(async error=>{throw new Error('No se obtuvo la cotización inicial. '+await dlg.innerText()+' / '+JSON.stringify(calls)+' / '+JSON.stringify(errors),{cause:error})});
  assert.equal(await amount.inputValue(),'115.00');
- await date.fill(due);await dlg.getByText('Sin mora para la fecha seleccionada.').waitFor();
+ await date.fill(due);await dlg.getByText('Sin mora',{exact:true}).waitFor();
  assert.equal(await amount.inputValue(),'100.00');
  assert.equal(await cta.textContent(),'Acreditar $100.00');
- await date.fill(late);await dlg.getByText('Mora al',{exact:false}).waitFor();
+ await date.fill(late);await dlg.getByText('Mora $5.00',{exact:true}).waitFor();
  assert.equal(await amount.inputValue(),'105.00');
- await amount.fill('100.00');await dlg.getByLabel('Origen o referencia del comprobante').fill('Referencia ficticia de prueba');
- await dlg.locator('input[type=checkbox]').check();
+ await dlg.getByText('Ajustar importe',{exact:true}).click();
+ await amount.fill('100.00');
  assert.equal(await cta.isDisabled(),true);
- await dlg.getByText('La diferencia con el saldo para esa fecha es',{exact:false}).waitFor();
- // A stale slow quote must not overwrite the new date, manual amount or confirmation.
+ await dlg.getByText('Este concepto requiere cubrir el importe completo.',{exact:true}).waitFor();
+ // Never convert a partial amount into a full payment or apply a stale quote.
  slow=true;await date.fill(due);await date.fill(late);
  await page.waitForTimeout(650);
  assert.equal(await amount.inputValue(),'100.00');
- assert.equal(await cta.textContent(),'Acreditar $105.00');
- assert.equal(await dlg.locator('input[type=checkbox]').isChecked(),false);
+ assert.equal(await cta.isDisabled(),true);
+ assert.equal(await confirm.isChecked(),false);
  fail=true;await date.fill(due);await dlg.getByText('La fecha requiere conciliación.',{exact:false}).waitFor();
  assert.equal(await cta.isDisabled(),true);
- fail=false;slow=false;await date.fill(late);await dlg.getByText('Mora al',{exact:false}).waitFor();
- await date.fill(due);await dlg.getByText('Sin mora para la fecha seleccionada.').waitFor();
+ fail=false;slow=false;await date.fill(late);await amount.waitFor({state:'attached'});
+ await date.fill(due);await dlg.getByText('Sin mora',{exact:true}).waitFor();
  assert.equal(await amount.inputValue(),'100.00');
- await dlg.locator('input[type=checkbox]').check();
- await cta.waitFor();assert.equal(await cta.isDisabled(),false);
+ await confirm.check();assert.equal(await cta.isDisabled(),false);
  assert.equal(await dlg.evaluate(d=>d.scrollWidth<=window.innerWidth),true);
  assert.equal(writes.length,0);
  await cta.click();
- await page.waitForFunction(()=>!document.querySelector('#gx-fin-dialog'));
+ await dlg.getByText('Pago acreditado',{exact:true}).waitFor();
  assert.equal(writes.length,1);assert.equal(writes[0].fecha_pago,due);assert.equal(writes[0].monto_centavos,10000);assert.ok(writes[0].operation_id);
  assert.deepEqual(errors,[]);console.log('Admin fecha de pago '+width+'px PASS',calls.length+' cotizaciones, 1 registro simulado');
  await page.close();
  }
+ await (await import('./admin-acreditacion-adaptativa.mjs')).testAdaptive(browser,origin);
 }finally{await browser.close();server.kill()}
