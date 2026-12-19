@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import {chromium} from 'playwright';
+const root=process.cwd(), base='preview/transicion-cuenta/';
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const source=read('ayuda-espejo-feed-v2.html');
+assert.match(source,/data-gx-account-transition="source"/);
+assert.match(source,/transicion-cuenta\/account-transition\.js/);
+assert.doesNotMatch(source,/18-b2-index-ruta-oficial\.js/);
+for(const file of ['index-espejo-transicion.html',base+'preview/integracion-b2/index.html']){
+ const html=read(file);
+ assert.match(html,/data-gx-account-transition="index"/);
+ assert.doesNotMatch(html,/role="status">Preparando tu estado de cuenta/);
+ assert.match(html,/noindex,nofollow/);
+}
+let mode='oficial', calls=0, delay=700;
+const sourceFixture='<!doctype html><html data-gx-account-transition="source"><head><link rel="stylesheet" href="/'+base+'account-transition.css"></head><body style="background:#15151a"><button id="focus-action" onclick="irAlTicket()" style="width:140px;height:44px">Ver mi cuenta</button><script>window.goxionCurrentClientKey="qa-fixture";window.GOXION_CORE={getClientToken:()=>"test-only",endpoint:()=>"/regime"};</script><script src="/'+base+'account-transition.js"></script></body></html>';
+const server=http.createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname.slice(1);
+ if(pathname==='ayuda-espejo-feed-v2.html'){res.setHeader('Content-Type','text/html');return res.end(sourceFixture)}
+ if(pathname==='regime'){
+  calls++;const current=mode;return setTimeout(()=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(current==='failed'?{ok:false}:{ok:true,modo:current}))},delay);
+ }
+ if(pathname===base+'account-transition.js'||pathname===base+'account-transition.css'||pathname==='index-espejo-transicion.html'||pathname===base+'preview/integracion-b2/index.html'||pathname==='assets/css/index3.css'){
+  res.setHeader('Content-Type',pathname.endsWith('.css')?'text/css':pathname.endsWith('.js')?'text/javascript':'text/html');
+  try{return res.end(read(pathname))}catch{return res.end('')}
+ }
+ // Serve an isolated verified data-ready event in the real destination HTML; no live client calls.
+ if(pathname.endsWith('/index3-motion.js')){res.setHeader('Content-Type','text/javascript');return res.end('setTimeout(()=>{const n=document.createElement("div");n.id="gx3-screen";n.innerHTML=\'<a href="./ayuda.html" id="gx3-exit">Volver</a><strong>Cuenta verificada (fixture)</strong>\';document.getElementById("app").append(n);document.documentElement.classList.add("gx3-shell-ready")},700)')}
+ res.setHeader('Content-Type',pathname.endsWith('.css')?'text/css':'text/javascript');res.end('');
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+try{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+ const go=()=>page.goto(url+'/ayuda-espejo-feed-v2.html');
+ await go();
+ const button=page.locator('#focus-action');
+ await button.click();
+ assert.equal(await button.getAttribute('aria-busy'),'true');
+ await page.evaluate(()=>irAlTicket());
+ await page.waitForURL('**/index-espejo-transicion.html?*');
+ assert.equal(calls,1,'double tap must not repeat lookup');
+ assert.equal(await page.locator('.gx-account-arrival-status').isVisible(),true);
+ assert.equal(await page.locator('.gx-account-arrival-status').innerText(),'');
+ await page.waitForSelector('#gx3-screen');
+ assert.equal(await page.locator('.gx-account-arrival').isVisible(),false);
+ assert.match(await page.locator('#gx3-exit').getAttribute('href'),/ayuda-espejo-feed-v2.html$/);
+ await page.locator('#gx3-exit').click();
+ await page.waitForURL('**/ayuda-espejo-feed-v2.html');
+ assert.equal(await button.isEnabled(),true);
+ mode='b2_multifecha';await button.click();
+ await page.waitForURL('**/preview/transicion-cuenta/preview/integracion-b2/index.html?*');
+ assert.equal(new URL(page.url()).searchParams.get('f3'),'1');
+ assert.equal(new URL(page.url()).searchParams.get('cliente'),'qa-fixture');
+ await page.waitForSelector('#gx3-screen');
+ await page.locator('#gx3-exit').click();
+ await page.waitForURL('**/ayuda-espejo-feed-v2.html');
+ mode='failed';await button.click();
+ await page.waitForSelector('.gx-account-notice');
+ assert.match(await page.locator('.gx-account-notice').innerText(),/reintentar/);
+ assert.equal(await button.isEnabled(),true);
+ assert.match(page.url(),/ayuda-espejo-feed-v2.html$/);
+ mode='b2_sin_estado_cobrable';await button.click();
+ await page.waitForSelector('.gx-account-notice');
+ assert.match(await page.locator('.gx-account-notice').innerText(),/soporte/);
+ assert.equal(await button.isEnabled(),true);
+ await page.evaluate(()=>sessionStorage.clear());
+ mode='failed';await button.click();await page.waitForURL('**/index-espejo-transicion.html?*');
+ await page.waitForSelector('#gx3-screen');
+ assert.equal(await page.locator('.gx-account-arrival').isVisible(),false);
+ await context.close();
+ console.log('OK: CTA inmediato, doble toque, ruta mensual y B2, loader sin texto, aparición y vuelta, caída B2 sin cobro mensual, calendario no cobrable y fallback mensual verificado.');
+}finally{await browser.close();await new Promise(r=>server.close(r))}
