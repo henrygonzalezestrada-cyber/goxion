@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 const root=process.cwd(), base='preview/transicion-cuenta/';
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const source=read('ayuda-espejo-feed-v2.html');
@@ -33,7 +33,8 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+const engine=process.env.GX_BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch(engine===webkit?{headless:true}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const page=await context.newPage();
@@ -75,5 +76,5 @@ try{
  await page.waitForSelector('#gx3-screen');
  assert.equal(await page.locator('.gx-account-arrival').isVisible(),false);
  await context.close();
- console.log('OK: CTA inmediato, doble toque, ruta mensual y B2, loader sin texto, aparición y vuelta, caída B2 sin cobro mensual, calendario no cobrable y fallback mensual verificado.');
+ console.log(engine.name()+' OK: CTA inmediato, doble toque, ruta mensual y B2, loader sin texto, aparición y vuelta, caída B2 sin cobro mensual, calendario no cobrable y fallback mensual verificado.');
 }finally{await browser.close();await new Promise(r=>server.close(r))}
