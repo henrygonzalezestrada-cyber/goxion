@@ -49,7 +49,7 @@ try{
     if(action==='prever_baja_cuenta'&&data.cliente_id===regular)
      return json({ok:true,resultado:{ok:true,solo_lectura:true,cliente_id:regular,fecha_efectiva_simulada:today,
        servicios:[{id:uid(700),nombre:'Prime Video',precio_registrado_centavos:4500}],accesos_activos:1,
-       saldo_ordinario_actual_centavos:0,saldo_exigible_b2_centavos:null,renovaciones_tras_baja_centavos:0,bloqueos:[]}});
+       saldo_ordinario_actual_centavos:14900,saldo_exigible_b2_centavos:null,renovaciones_tras_baja_centavos:0,bloqueos:[],advertencias:['SALDO_MENSUAL_A_REVISAR']}});
     if(action!=='prever_baja_cuenta'||data.cliente_id!==id||Object.hasOwn(data,'origen')){
      unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected cancellation write'},400);
     }
@@ -215,9 +215,9 @@ try{
   await dlg.getByRole('heading',{name:'Perfil B2 Local',exact:true}).waitFor();
   await dlg.locator('summary[aria-label="Más acciones"]').click();
   await button('Cancelar cuenta').click();
-  await dlg.getByRole('heading',{name:'Servicios que se darían de baja',exact:true}).waitFor();
+  await dlg.getByRole('heading',{name:'Servicios a cancelar',exact:true}).waitFor();
   assert.equal(await dlg.getByLabel('Origen de la solicitud').count(),0);
-  assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/166\.60[\s\S]*117\.60[\s\S]*Renovaciones después de la baja/);
+  assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/166\.60[\s\S]*117\.60[\s\S]*Próximo cobro/);
   await dlg.getByText('Hay un comprobante en revisión',{exact:true}).waitFor();
   assert.equal(await dlg.getByRole('button',{name:/Sí, cancelar cuenta|Hacer efectiva/}).count(),0);
   await button('Volver al expediente').click();
@@ -227,7 +227,11 @@ try{
   await dlg.getByRole('heading',{name:'Perfil mensual Local',exact:true}).waitFor();
   await dlg.locator('summary[aria-label="Más acciones"]').click();
   await button('Cancelar cuenta').click();
-  await dlg.getByText('¿Estás seguro de cancelar esta cuenta?',{exact:true}).waitFor();
+  await dlg.getByText('El saldo se conservará en el registro de baja, sin registrarlo como pagado.',{exact:true}).waitFor();
+  assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/149\.00.*Próximo cobro/s);
+  const cancellationInfo=dlg.locator('.gx-cancel-info');assert.equal(await cancellationInfo.getAttribute('open'),null);
+  await cancellationInfo.locator('summary').click();await dlg.getByText('Accesos a retirar',{exact:true}).waitFor();
+  await cancellationInfo.locator('summary').click();
   assert.equal(cancellations.length,0);
   await button('Sí, cancelar cuenta').click();
   await dlg.getByText('Cuenta cancelada en GOXION. Sin renovaciones futuras.',{exact:true}).waitFor();
