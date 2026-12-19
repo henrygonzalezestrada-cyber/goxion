@@ -1,11 +1,15 @@
-name: Account transition mirror
+name: Account transition official and mirror
 on:
   pull_request:
     paths:
+      - 'ayuda.html'
+      - 'index.html'
+      - 'preview/integracion-b2/index.html'
       - 'ayuda-espejo-feed-v2.html'
       - 'index-espejo-transicion.html'
       - 'preview/transicion-cuenta/**'
       - 'scripts/account-transition-browser.mjs'
+      - 'scripts/verify-integrity.mjs'
       - '.github/workflows/account-transition-mirror.yml'
 jobs:
   transition:

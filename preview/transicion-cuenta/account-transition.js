@@ -1,13 +1,14 @@
-/* GOXION · Transición B · adaptador visual del espejo. Sin cálculo ni permisos de cobro. */
+/* GOXION · Transición B · adaptador visual compartido. Sin cálculo ni permisos de cobro. */
 (() => {
  'use strict';
  const mode=document.documentElement.dataset.gxAccountTransition;
  if(!mode)return;
  const root=new URL('../../',document.currentScript.src);
- const mirror=new URL('ayuda-espejo-feed-v2.html',root);
- const globalIndex=new URL('index-espejo-transicion.html',root);
- const b2Index=new URL('preview/transicion-cuenta/preview/integracion-b2/index.html',root);
- const marker='goxion:mirror-account-navigation';
+ const official=document.documentElement.dataset.gxAccountSurface==='official';
+ const source=new URL(official?'ayuda.html':'ayuda-espejo-feed-v2.html',root);
+ const globalIndex=new URL(official?'index.html':'index-espejo-transicion.html',root);
+ const b2Index=new URL(official?'preview/integracion-b2/index.html':'preview/transicion-cuenta/preview/integracion-b2/index.html',root);
+ const marker=official?'goxion:account-navigation':'goxion:mirror-account-navigation';
  const get=(k)=>{try{return sessionStorage.getItem(k)}catch{return null}};
  const set=(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}};
  const remove=(k)=>{try{sessionStorage.removeItem(k)}catch{}};
@@ -49,7 +50,7 @@
    const url=new URL(destination);
    url.searchParams.set('cliente',client);
    if(destination===b2Index)url.searchParams.set('f3','1');
-   set(marker,JSON.stringify({from:mirror.pathname,at:Date.now()}));
+   set(marker,JSON.stringify({from:source.pathname,at:Date.now()}));
    location.assign(url.href);
   }
   window.irAlTicket=async function(){
@@ -98,32 +99,32 @@
  }
  if(mode!=='index')return;
  function isReturn(anchor){
-  try{const url=new URL(anchor.href);return url.origin===mirror.origin&&url.pathname===new URL('ayuda.html',root).pathname}catch{return false}
+  if(official)return false; // Los enlaces canónicos de Index ya apuntan a Ayuda oficial.
+  try{const url=new URL(anchor.href);return url.origin===source.origin&&url.pathname===new URL('ayuda.html',root).pathname}catch{return false}
  }
  const rewrite=()=>{
   for(const a of document.querySelectorAll('a[href]'))if(isReturn(a)){
-   const previous=new URL(a.href);const next=new URL(mirror);next.hash=previous.hash;a.href=next.href;
+   const previous=new URL(a.href);const next=new URL(source);next.hash=previous.hash;a.href=next.href;
   }
  };
- function fromMirror(){
+ function fromSource(){
   try{
    const last=JSON.parse(get(marker)||'null');
    const ref=new URL(document.referrer);
-   return ref.origin===mirror.origin&&ref.pathname===mirror.pathname&&last?.from===mirror.pathname&&Date.now()-last.at<3600000&&history.length>1;
+   return ref.origin===source.origin&&ref.pathname===source.pathname&&last?.from===source.pathname&&Date.now()-last.at<3600000&&history.length>1;
   }catch{return false}
  }
  document.addEventListener('click',event=>{
   const link=event.target.closest?.('a[href]');if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   if(isReturn(link))rewrite();
   const url=new URL(link.href);
-  if(url.origin===mirror.origin&&url.pathname===mirror.pathname&&!url.hash&&fromMirror()){
+  if(url.origin===source.origin&&url.pathname===source.pathname&&!url.hash&&fromSource()){
    event.preventDefault();history.back();
   }else if(link.classList.contains('gx3-skip')){
    const screen=document.getElementById('gx3-screen');if(screen){event.preventDefault();screen.focus();screen.scrollIntoView({block:'start'})}
   }
  });
- const observer=new MutationObserver(rewrite);
- observer.observe(document.body,{childList:true,subtree:true});rewrite();
+ if(!official){const observer=new MutationObserver(rewrite);observer.observe(document.body,{childList:true,subtree:true});rewrite();}
  // Un fallo real de arranque debe seguir teniendo salida, no quedar en un aro infinito.
  setTimeout(()=>{
   if(document.documentElement.classList.contains('gx3-shell-ready'))return;

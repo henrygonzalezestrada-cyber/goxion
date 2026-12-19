@@ -35,7 +35,7 @@ try{
  check(!originalIndex.includes("preview/integracion-b2"),"Index legacy intacto");
  // En F5 Mi Espacio monta las animaciones aprobadas, sin cambiar el espejo.
  check(originalAyuda.includes("17-b2-prorroga-oficial.js") &&
-       originalAyuda.includes("18-b2-index-ruta-oficial.js"),
+       originalAyuda.includes("transicion-cuenta/account-transition.js") && originalAyuda.includes('data-gx-account-surface="official"') && !originalAyuda.includes("18-b2-index-ruta-oficial.js"),
    "Ayuda F5 conecta prórroga y navegación opt-in");
  const guard=readFileSync("preview/integracion-b2/sandbox-guard.js","utf8");
  check(guard.includes('method!=="GET"')&&guard.includes("403"),"Espejo no escribe datos");
