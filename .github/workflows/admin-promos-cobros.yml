@@ -25,3 +25,8 @@ jobs:
       - run: node scripts/admin-promos-cobros-browser.mjs
         env:
           INDEX3_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-alta-${{ matrix.browser }}
+          path: artifacts/admin-alta/
