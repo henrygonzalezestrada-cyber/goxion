@@ -61,6 +61,9 @@ try{
   await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
   await page.getByLabel('Usuario',{exact:true}).fill('operador-local');await page.getByLabel('Contraseña',{exact:true}).fill('sin-acceso-real');await page.getByRole('button',{name:'Entrar al Admin'}).click();
   await page.locator('a[href="#clientes"]:visible').first().click();
+  const b2Card=page.locator('[data-key="client-'+id+'"]');
+  await b2Card.getByText('Vencido y próximos 7 días',{exact:true}).waitFor();
+  assert.match(await b2Card.locator('.money-value').innerText(),/117\.60/);
   await page.locator('[data-client="'+id+'"]').first().click();
   const dlg=page.locator('#detail');
   await dlg.getByText('Exigible hoy',{exact:true}).first().waitFor({timeout:10000});
