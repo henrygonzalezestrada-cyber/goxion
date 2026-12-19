@@ -10,13 +10,15 @@ const origin='http://127.0.0.1:8893';
 const server=spawn(process.execPath,['scripts/serve-preview.mjs'],{env:{...process.env,PORT:'8893'},stdio:'ignore'});
 for(let i=0;i<90;i++){try{if((await fetch(origin+'/admin.html')).ok)break}catch{}await new Promise(r=>setTimeout(r,120))}
 const uid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
-const id=uid(1),regular=uid(2),contract=uid(3),vix=uid(4),prime=uid(5),promo=uid(6);
+const id=uid(1),regular=uid(2),contract=uid(3),vix=uid(4),prime=uid(5),promo=uid(6),reminderPhone=uid(9),reminderNoPhone=uid(10);
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const day=n=>new Date(Date.parse(today+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const period=today.slice(0,7)+'-01',prev=new Date(Date.parse(period+'T12:00:00Z')-86400000).toISOString().slice(0,7)+'-01';
 const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].map(([d,p,a,c,m],i)=>({cargo_id:uid(20+i),ciclo_id:p===prev?uid(30):uid(31),acceso_id:uid(40+a),cliente_servicio_id:contract,periodo:p,vence:day(d),base_centavos:4900,principal_centavos:4900,total_centavos:c,mora_centavos:m,descuento_centavos:0,descuento_total_centavos:0,pagado:false,ordinal:a,servicio:'Vix Premium (x2)'}));
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
 const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
+const reminderStatement=client=>({...monthly,cliente_id:client,estado:'vencido',dias_atraso:1,fecha_vencimiento:day(-1)});
+const reminderClient=(id,nombre,telefono_normalizado)=>({id,nombre,folio:'QA-'+id.slice(-2),estado:'pendiente',dia_pago:Number(day(-1).slice(-2)),periodo_pendiente:period,telefono_normalizado});
 const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
 // Add-ons still use the monthly acquisition flow, unlike prepaid fixed-price packages.
 const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',duracion_periodos:1,precio_promocional:15,revision:2};
@@ -24,19 +26,24 @@ try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   const writes=[],errors=[],unexpected=[],operations=new Set();
-  let agreementUpdated=false;
+  let agreementUpdated=false,reminderReads=0,whatsAppAttempts=0;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
   await page.routeWebSocket('**/*',s=>s.close());
   await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());if(url.origin===origin)return route.continue();
+   if(url.hostname==='wa.me'){whatsAppAttempts++;return route.abort();}
    if(!url.pathname.startsWith('/functions/v1/'))return route.abort();
    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST, OPTIONS'};
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
-   if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15}],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,addon,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
+   if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly,reminderStatement(reminderPhone),reminderStatement(reminderNoPhone)],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15},reminderClient(reminderPhone,'Frida Prueba','0000000000'),reminderClient(reminderNoPhone,'Nora Prueba','')],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,addon,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
+   if(data.cliente_id===reminderPhone||data.cliente_id===reminderNoPhone){
+    if(action==='b2_listar_prorrogas'){reminderReads++;return json({ok:true,solicitudes:[]});}
+    if(action==='b2_listar_comprobantes')return json({ok:true,modo:'global',comprobantes:[]});
+   }
    if(action==='b2_cotizar_ciclo'){
     const cargos=agreementUpdated?rows.map((r,i)=>i===1?{...r,prorroga_estado:'aprobada',fecha_pactada:day(2),mora_centavos:0,total_centavos:4900}:r):rows;
     return json({ok:true,resultado:{ok:true,cargos,comprobante_en_revision:false}});
@@ -152,6 +159,37 @@ try{
   ]);
   await dates.getByText('Fecha pactada',{exact:true}).waitFor({timeout:10000});
   assert.equal(await dates.locator('.access-date').count(),rows.length);
+  // The actual embedded Admin reads synthetic clients and prepares the draft.
+  // Stub only the OS clipboard so both success and denial are deterministic.
+  await page.evaluate(()=>{
+   const state=window.qaReminderClipboard={drafts:[],deny:false};
+   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async writeText(value){
+    if(state.deny)throw new DOMException('Clipboard denied','NotAllowedError');
+    state.drafts.push(value);
+   }}});
+  });
+  await reopen(reminderNoPhone,'reminder');
+  const copy=button('Copiar mensaje'),wa=dlg.getByRole('link',{name:'Abrir WhatsApp',exact:true});
+  await copy.waitFor({timeout:20000});
+  await dlg.getByText('Sin número registrado. Puedes copiar el mensaje.',{exact:true}).waitFor();
+  const draft=dlg.locator('.flow-content .pre-line').first();
+  const noPhoneText=await draft.textContent();
+  assert.match(noPhoneText,/Nora.*\$45/s);
+  assert.equal(await wa.count(),0);
+  await copy.click();
+  await dlg.getByText('Mensaje copiado.',{exact:true}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.qaReminderClipboard.drafts),[noPhoneText]);
+  await page.evaluate(()=>window.qaReminderClipboard.deny=true);
+  await copy.click();
+  await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el texto para copiarlo.',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>String(getSelection())),noPhoneText);
+  await reopen(reminderPhone,'reminder');
+  await copy.waitFor({timeout:20000});
+  const phoneText=await draft.textContent();
+  assert.match(phoneText,/Frida.*\$45/s);
+  assert.equal(await wa.getAttribute('href'),'https://wa.me/520000000000?text='+encodeURIComponent(phoneText));
+  assert.ok(reminderReads>=2);
+  assert.equal(whatsAppAttempts,0);
   assert.equal(writes.length,6);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('Admin promociones, prepago y deuda por periodo '+width+'px PASS');await page.close();
  }

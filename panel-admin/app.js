@@ -112,7 +112,8 @@ function gxPrioritizeClientList(clients,today=le()){
   const balance=gxClientListBalance(client,today);
   const date=client.status==="suspended"?"":balance.first||"";
   return {client,balance,date,priority:rank(date)};
- }).sort((a,b)=>a.priority-b.priority||a.date.localeCompare(b.date));
+ }).sort((a,b)=>a.priority-b.priority||a.date.localeCompare(b.date)||
+  (a.priority===3?String(a.client.name||"").localeCompare(String(b.client.name||""),"es-MX",{sensitivity:"base"}):0));
 }
 function gxB2ChargeLabel(e,r){
  const saved=e.accessNames?.[r.acceso_id],named=[saved?.name,r.servicio,r.nombre].map(Je).find(Boolean);
