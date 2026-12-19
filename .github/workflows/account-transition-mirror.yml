@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node --check preview/transicion-cuenta/account-transition.js
       - run: node scripts/account-transition-browser.mjs
+      - run: GX_BROWSER=webkit node scripts/account-transition-browser.mjs
