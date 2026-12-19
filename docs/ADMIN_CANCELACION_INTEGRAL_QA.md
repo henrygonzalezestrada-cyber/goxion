@@ -26,7 +26,7 @@ Comparar Admin, Finanzas, Index y Mi Espacio contra el mismo estado oficial; int
 
 
 ## Primera entrega: vista previa
-- En el menú del expediente, **Revisar baja de cuenta** lleva a la misma hoja de Admin y permite elegir Admin o WhatsApp como origen.
-- La consulta autenticada muestra los contratos y accesos activos, el saldo ordinario del motor, el saldo B2 exigible cuando es verificable y los casos a conciliar. $0 se refiere solo a renovaciones después de una baja; no sustituye el saldo actual.
+- En el menú del expediente, **Cancelar cuenta** abre directamente el resumen, sin pedir el medio de la solicitud.
+- La consulta autenticada muestra los precios registrados por contrato, los accesos activos, el saldo ordinario del motor, el saldo B2 exigible cuando es verificable y los casos a conciliar. $0 se refiere solo a renovaciones después de una baja; no sustituye el saldo actual.
 - No se guarda la solicitud ni se ofrece un botón de baja efectiva en esta entrega. La próxima fase debe separar el cargo vencido de la renovación no devengada y confirmar todo bajo bloqueo transaccional.
 - Se probó la función SQL con Postgres aislado y datos sintéticos. El motor financiero en dichas pruebas entrega resultados de ejemplo con el contrato de producción; queda pendiente la integración en una base QA con el esquema y el motor completos.

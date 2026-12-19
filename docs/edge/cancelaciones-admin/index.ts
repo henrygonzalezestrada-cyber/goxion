@@ -64,18 +64,17 @@ Deno.serve(async(req)=>{
     }
 
     if(accion==="prever_baja_cuenta"){
-      const id=String(d.cliente_id||""),origen=String(d.origen||"");
-      if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)||
-         !["admin","whatsapp"].includes(origen))
-        return res({ok:false,error:"Selecciona un cliente y el origen de la baja."},400);
+      const id=String(d.cliente_id||"");
+      if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
+        return res({ok:false,error:"Selecciona un cliente para revisar la baja."},400);
       const pre=await sb.rpc("goxion_admin_prever_baja_cuenta_v1",{
-        p_cliente_id:id,p_origen:origen
+        p_cliente_id:id
       });
       if(pre.error){
         const missing=pre.error.message==="BAJA_CUENTA_CLIENTE_NO_EXISTE";
         return res({ok:false,error:missing?"No se encontró el cliente.":"No se pudo verificar la vista previa. Ningún dato se modificó."},missing?404:409);
       }
-      if(pre.data?.ok!==true||pre.data?.solo_lectura!==true||pre.data?.cliente_id!==id||pre.data?.origen!==origen)
+      if(pre.data?.ok!==true||pre.data?.solo_lectura!==true||pre.data?.cliente_id!==id)
         return res({ok:false,error:"La vista previa no coincide con la cuenta solicitada."},409);
       return res({ok:true,resultado:pre.data});
     }

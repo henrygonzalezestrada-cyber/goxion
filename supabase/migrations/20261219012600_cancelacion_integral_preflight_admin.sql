@@ -1,6 +1,6 @@
 -- GOXION: vista previa de baja integral. Solo lectura; no concede una baja.
 create or replace function public.goxion_admin_prever_baja_cuenta_v1(
-  p_cliente_id uuid, p_origen text
+  p_cliente_id uuid
 ) returns jsonb
 language plpgsql stable security invoker
 set search_path = ''
@@ -16,14 +16,15 @@ declare
   v_fuente text;
   v_bloqueos text[] := array[]::text[];
 begin
-  if p_cliente_id is null or coalesce(p_origen, '') not in ('admin','whatsapp') then
+  if p_cliente_id is null then
     raise exception 'BAJA_CUENTA_DATOS_INVALIDOS';
   end if;
   select coalesce(c.pago_en_revision,false) into v_pago_en_revision
     from public.clientes c where c.id=p_cliente_id;
   if not found then raise exception 'BAJA_CUENTA_CLIENTE_NO_EXISTE'; end if;
 
-  select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'nombre',s.nombre)
+  select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'nombre',s.nombre,
+        'precio_registrado_centavos',case when s.monto>=0 then round(s.monto::numeric*100) else null end)
       order by s.nombre,s.id), '[]'::jsonb)
     into v_servicios
     from public.cliente_servicios s where s.cliente_id=p_cliente_id and s.activo is true;
@@ -99,11 +100,11 @@ begin
   -- No se etiqueta saldo como histórico ni proyectado si el motor no lo distingue.
   -- El efecto $0 solo representa futuras renovaciones después de una baja confirmada.
   return jsonb_build_object('ok',true,'solo_lectura',true,'cliente_id',p_cliente_id,
-    'origen',p_origen,'fecha_efectiva_simulada',v_hoy,'servicios',v_servicios,
+    'fecha_efectiva_simulada',v_hoy,'servicios',v_servicios,
     'accesos_activos',v_accesos,'fuente_saldo',v_fuente,
     'saldo_ordinario_actual_centavos',v_saldo,'saldo_exigible_b2_centavos',v_exigible,
     'renovaciones_tras_baja_centavos',0,'bloqueos',to_jsonb(v_bloqueos));
 end $preflight$;
 
-revoke all on function public.goxion_admin_prever_baja_cuenta_v1(uuid,text) from public,anon,authenticated;
-grant execute on function public.goxion_admin_prever_baja_cuenta_v1(uuid,text) to service_role;
+revoke all on function public.goxion_admin_prever_baja_cuenta_v1(uuid) from public,anon,authenticated;
+grant execute on function public.goxion_admin_prever_baja_cuenta_v1(uuid) to service_role;
