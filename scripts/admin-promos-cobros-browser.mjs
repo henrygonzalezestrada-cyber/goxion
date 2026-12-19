@@ -4,6 +4,7 @@ import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
 import './admin-feed-siete-dias.test.mjs';
 import './admin-recordatorio-copiar.test.mjs';
+import './admin-account-cancellation-preflight.test.mjs';
 const bt=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
 const browser=await bt.launch({headless:true,args:bt===chromium?['--no-sandbox']:[]});
 const origin='http://127.0.0.1:8893';
@@ -25,7 +26,7 @@ const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',du
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  const writes=[],errors=[],unexpected=[],operations=new Set();
+  const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
   let agreementUpdated=false,reminderReads=0,whatsAppAttempts=0;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
@@ -38,6 +39,25 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
+   if(endpoint==='cancelaciones-admin'){
+    if(action==='listar')return json({ok:true,solicitudes:[],legacy:[]});
+    if(action==='ejecutar_baja_cuenta'&&data.cliente_id===regular&&data.vista?.cliente_id===regular
+      &&data.confirmacion==='CANCELAR_CUENTA'&&/^[0-9a-f-]{36}$/.test(data.operacion_id)){
+     cancellations.push(data);return json({ok:true,resultado:{ok:true,cliente_id:regular,operacion_id:data.operacion_id,
+       renovaciones_tras_baja_centavos:0,retiro_externo:'pendiente_manual'}});
+    }
+    if(action==='prever_baja_cuenta'&&data.cliente_id===regular)
+     return json({ok:true,resultado:{ok:true,solo_lectura:true,cliente_id:regular,fecha_efectiva_simulada:today,
+       servicios:[{id:uid(700),nombre:'Prime Video',precio_registrado_centavos:4500}],accesos_activos:1,
+       saldo_ordinario_actual_centavos:0,saldo_exigible_b2_centavos:null,renovaciones_tras_baja_centavos:0,bloqueos:[]}});
+    if(action!=='prever_baja_cuenta'||data.cliente_id!==id||Object.hasOwn(data,'origen')){
+     unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected cancellation write'},400);
+    }
+    return json({ok:true,resultado:{ok:true,solo_lectura:true,cliente_id:id,
+     fecha_efectiva_simulada:today,servicios:[{id:contract,nombre:'Vix Premium',precio_registrado_centavos:4900}],accesos_activos:2,
+     saldo_ordinario_actual_centavos:16660,saldo_exigible_b2_centavos:11760,renovaciones_tras_baja_centavos:0,
+     bloqueos:['ADEUDO_A_REVISAR','COMPROBANTE_EN_REVISION']}});
+   }
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
    if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly,reminderStatement(reminderPhone),reminderStatement(reminderNoPhone)],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15},reminderClient(reminderPhone,'Frida Prueba','0000000000'),reminderClient(reminderNoPhone,'Nora Prueba','')],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,addon,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
    if(data.cliente_id===reminderPhone||data.cliente_id===reminderNoPhone){
@@ -190,6 +210,28 @@ try{
   assert.equal(await wa.getAttribute('href'),'https://wa.me/520000000000?text='+encodeURIComponent(phoneText));
   assert.ok(reminderReads>=2);
   assert.equal(whatsAppAttempts,0);
+  await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
+  await page.locator('[data-client="'+id+'"]').first().click();
+  await dlg.getByRole('heading',{name:'Perfil B2 Local',exact:true}).waitFor();
+  await dlg.locator('summary[aria-label="Más acciones"]').click();
+  await button('Cancelar cuenta').click();
+  await dlg.getByRole('heading',{name:'Servicios que se darían de baja',exact:true}).waitFor();
+  assert.equal(await dlg.getByLabel('Origen de la solicitud').count(),0);
+  assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/166\.60[\s\S]*117\.60[\s\S]*Renovaciones después de la baja/);
+  await dlg.getByText('Hay un comprobante en revisión',{exact:true}).waitFor();
+  assert.equal(await dlg.getByRole('button',{name:/Sí, cancelar cuenta|Hacer efectiva/}).count(),0);
+  await button('Volver al expediente').click();
+  await dlg.getByRole('heading',{name:'Perfil B2 Local',exact:true}).waitFor();
+  await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
+  await page.locator('[data-client="'+regular+'"]').first().click();
+  await dlg.getByRole('heading',{name:'Perfil mensual Local',exact:true}).waitFor();
+  await dlg.locator('summary[aria-label="Más acciones"]').click();
+  await button('Cancelar cuenta').click();
+  await dlg.getByText('¿Estás seguro de cancelar esta cuenta?',{exact:true}).waitFor();
+  assert.equal(cancellations.length,0);
+  await button('Sí, cancelar cuenta').click();
+  await dlg.getByText('Cuenta cancelada en GOXION. Sin renovaciones futuras.',{exact:true}).waitFor();
+  assert.equal(cancellations.length,1);
   assert.equal(writes.length,6);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('Admin promociones, prepago y deuda por periodo '+width+'px PASS');await page.close();
  }
