@@ -28,6 +28,32 @@ Referencia revisada el 18 de diciembre de 2026 sobre `cd62b38` (PR #259). La ofi
 
 Para el historial B2, consultar [el cierre de octubre](docs/GOXION_ESTADO_Y_LECCIONES_2026-10-14.md). La [entrega adaptable de diciembre](docs/GOXION_ADMIN_ACREDITACION_ADAPTABLE_2026-12-18.md) documenta el flujo actual.
 
+## Admin · cierre y mejoras acordadas el 18 de diciembre de 2026
+
+La entrega financiera tiene [cierre definitivo el 17 de diciembre](docs/GOXION_CIERRE_FINANCIERO_ADMIN_2026-12-16.md). La actualización posterior de [rendimiento](docs/GOXION_ADMIN_RENDIMIENTO_2026-12-18.md) y la [acreditación adaptable](docs/GOXION_ADMIN_ACREDITACION_ADAPTABLE_2026-12-18.md) llegaron a la oficial. El titular confirmó multifechas con un cliente y la mejora de velocidad. La revisión del calendario en la tarjeta inteligente también quedó cerrada con su comportamiento actual.
+
+| Referencia histórica | Estado comprobado de la entrega |
+|---|---|
+| A4 · Promociones, paquetes y prepagos | Implementados. Prepago y comprobantes mixtos activados en el cierre financiero. |
+| A5–A6 · Gestión y restricciones | La acreditación permite elegir fecha, periodo y conceptos cuando corresponde. Existe retiro individual de servicio. Los rótulos generales no identifican una incidencia adicional. La cancelación total solicitada externamente queda en la lista nueva. |
+| A7–A8 · Recuperación y rendimiento | Pruebas de reintento, saldo obsoleto y respuestas tardías documentadas en el flujo de cobros. Mejora de velocidad aceptada por el titular. |
+| A9 · Automatizaciones | El [recordatorio manual](docs/GOXION_ADMIN_RECORDATORIO_MANUAL_2026-12-04.md) tiene corrección de espera y reintento. Copiar el texto sin teléfono es una mejora posterior. |
+| A10 · Coherencia | Flujo de envío de comprobante y acreditación aceptado. Queda como comprobación puntual previa el recorrido de Lealtad y cupón de Misión juntos en multifecha. |
+| A11–A12 · Certificación y publicación | Cierre financiero documentado. Para la versión con el cobro adaptable pasaron [Integridad](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/50354006461), [publicación de Index](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/50354006385) y [Pages](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/50354004101). |
+
+El cierre corresponde a los flujos citados. Los títulos A5, A6, A7, A9 y A10 abarcan más funciones que las pruebas disponibles. Para abrir una incidencia, registrar el recorrido y la diferencia observada.
+
+**Siguiente trabajo de Admin, en orden acordado.** Estos puntos son requisitos para próximas entregas.
+
+1. Lista de clientes: mostrar $0 después de liquidar y sumar únicamente saldos vencidos y los que vencen dentro de siete días, con la mora del motor. Aplicar por cargo también en multifecha.
+2. Cancelación desde Admin, incluida la recibida por WhatsApp: al hacerse efectiva liberar los servicios, dejar el próximo cobro en $0 y conservar el historial. La suspensión mantiene su función de pausa.
+3. Prioridad de la lista: vencidos, vencen hoy, próximos siete días y después los demás.
+4. Recordatorios: copiar mensaje incluso sin teléfono y ofrecer textos según el estado. WhatsApp disponible con número.
+5. Costos: calcular costo mensual por cantidad de cuentas madre, costo y periodicidad. La fecha de renovación del proveedor es opcional para esta estimación. Distinguir egreso registrado y costo estimado.
+6. Alta de servicio: elegir entre usar la fecha de alta o indicar otra fecha de pago.
+
+La ventana de siete días corresponde únicamente a la lista de Admin. Para retomar el trabajo, empezar por el primer punto que todavía no tenga implementación y aceptación registradas aquí.
+
 ## Contratos de continuidad visual y financiera
 
 Antes de cualquier nueva tarea en Admin, Ayuda o Index, leer [AGENTS.md](AGENTS.md) y el [contrato visual GOXION](docs/GOXION_VISUAL_CONTRACT.md). Para fechas independientes, leer también la [hoja de ruta financiera](docs/GOXION_MULTI_DATE_ROADMAP.md). Estos documentos hacen explícitos los criterios acordados y evitan depender del contexto de un chat anterior; el autor debe consultar los archivos reales antes de editar.
