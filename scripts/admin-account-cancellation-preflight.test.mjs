@@ -3,7 +3,9 @@ import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 
 const app=readFileSync(new URL('../panel-admin/app.js',import.meta.url),'utf8');
-const sql=readFileSync(new URL('../supabase/migrations/20261219012600_cancelacion_integral_preflight_admin.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../supabase/migrations/20261219063127_cancelacion_mensual_advertencia_admin.sql',import.meta.url),'utf8');
+const split=migration.indexOf('-- Ejecutar únicamente');
+const sql=migration.slice(0,split);
 const edge=readFileSync(new URL('../docs/edge/cancelaciones-admin/index.ts',import.meta.url),'utf8');
 const id='00000000-0000-4000-8000-000000000001';
 const appSlice=app.slice(app.indexOf('function gxRenderAccountCancellationPreview('),app.indexOf('function gxOpenAccountCancellationPreview('));
@@ -11,18 +13,23 @@ const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const render=runInNewContext(appSlice+';gxRenderAccountCancellationPreview',{h:escape,Ln:s=>/^\d{4}-\d{2}-\d{2}$/.test(s),he:v=>v,Ea:n=>'$'+n,rt:(k,v)=>escape(k)+' '+escape(v)});
 const base={ok:true,solo_lectura:true,cliente_id:id,fecha_efectiva_simulada:'2026-12-18',servicios:[{nombre:'<script>prueba</script>',precio_registrado_centavos:4900}],accesos_activos:2,saldo_ordinario_actual_centavos:15900,saldo_exigible_b2_centavos:5900,renovaciones_tras_baja_centavos:0,bloqueos:['ADEUDO_A_REVISAR']};
 const markup=render(base,id);
-assert.ok(markup.includes('Saldo ordinario actual $159'));
+assert.ok(markup.includes('Saldo actual $159'));
 assert.ok(markup.includes('Exigible hoy (incluido en el saldo) $59'));
-assert.ok(markup.includes('Renovaciones después de la baja $0'));
+assert.ok(markup.includes('Próximo cobro $0'));
 assert.ok(markup.includes('&lt;script&gt;'));
 assert.ok(!markup.includes('<script>'));
-assert.ok(markup.includes('Por revisar antes de la baja'));
+assert.ok(markup.includes('Revisión necesaria'));
 assert.throws(()=>render({...base,cliente_id:'otro'},id));
 assert.match(markup,/&lt;script&gt;prueba&lt;\/script&gt; \$49/);
 assert.throws(()=>render({...base,solo_lectura:false},id));
 assert.throws(()=>render({...base,renovaciones_tras_baja_centavos:100},id));
 assert.match(render({...base,saldo_ordinario_actual_centavos:null,bloqueos:['toString']},id),/Sin verificar[\s\S]*Validación adicional necesaria/);
 
+const monthlyMarkup=render({...base,saldo_ordinario_actual_centavos:14900,saldo_exigible_b2_centavos:null,bloqueos:[],advertencias:['SALDO_MENSUAL_A_REVISAR']},id);
+assert.match(monthlyMarkup,/Saldo actual \$149/);
+assert.match(monthlyMarkup,/El saldo se conservará en el registro de baja/);
+assert.doesNotMatch(monthlyMarkup,/Revisión necesaria/);
+assert.match(monthlyMarkup,/<details class="gx-cancel-info">/);
 const edgeSlice=edge.slice(edge.indexOf('if(accion==="prever_baja_cuenta")'),edge.indexOf('if(accion==="listar")'));
 assert.match(edgeSlice,/sb\.rpc\("goxion_admin_prever_baja_cuenta_v1"/);
 assert.ok(edge.indexOf('await auth(req)')<edge.indexOf('if(accion==="prever_baja_cuenta")'));
@@ -38,7 +45,7 @@ if(process.env.GX_PGLITE_MODULE){
  try{
   await db.exec(`
    create role anon; create role authenticated; create role service_role;
-   create table public.clientes(id uuid primary key,pago_en_revision boolean);
+   create table public.clientes(id uuid primary key,pago_en_revision boolean,estado text default 'pendiente');
    create table public.cliente_servicios(id uuid,cliente_id uuid,nombre text,activo boolean,monto numeric,updated_at timestamptz default now());
    create table public.cliente_accesos(cliente_id uuid,activo boolean,id uuid default gen_random_uuid(),updated_at timestamptz default now());
    create table public.goxion_b2_ciclos(id uuid,cliente_id uuid,estado text);
@@ -57,13 +64,15 @@ if(process.env.GX_PGLITE_MODULE){
   `);
   await db.exec(sql);
   const i=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
-  const later=i(2), review=i(3), invalid=i(4), empty=i(5), part=i(6);
-  for(const c of [id,later,review,invalid,empty,part]){
+  const later=i(2), review=i(3), invalid=i(4), empty=i(5), part=i(6), monthly=i(7), suspended=i(8);
+  for(const c of [id,later,review,invalid,empty,part,monthly,suspended]){
    await db.query('insert into public.clientes values ($1,false)',[c]);
    if(c!==empty){await db.query("insert into public.cliente_servicios values ($2,$1,'Disney+',true,49.50),($3,$1,'ViX anterior',false,0)",[c,i(25),i(26)]);await db.query('insert into public.cliente_accesos values ($1,true),($1,false)',[c]);}
    const f={ok:true,publicable:true,cliente_id:c,fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',fuente_saldo:'global_legacy',total_pendiente_centavos:0};
    if(c===later||c===review||c===part)Object.assign(f,{fuente_saldo:'obligaciones_b2',total_pendiente_centavos:15900,total_exigible_centavos:c===later?0:5900});
    if(c===invalid)f.cliente_id=i(99);
+   if(c===monthly||c===suspended)Object.assign(f,{total_pendiente_centavos:14900,periodo:'2026-12-01'});
+   if(c===suspended)await db.query("update public.clientes set estado='suspendido' where id=$1",[c]);
    await db.query('insert into public.fixture_estado_financiero values ($1,$2)',[c,JSON.stringify(f)]);
   }
   await db.query("insert into public.goxion_b2_comprobantes values ($1,'reportado');",[review]);
@@ -89,7 +98,9 @@ if(process.env.GX_PGLITE_MODULE){
   await assert.rejects(()=>pre(null),/BAJA_CUENTA_DATOS_INVALIDOS/);
   assert.deepEqual(await pre(id),a);
   const inventory=await db.query('select count(*)::integer n from public.cliente_servicios where activo');
-  assert.equal(inventory.rows[0].n,5);
+  assert.equal(inventory.rows[0].n,7);
+  for(const c of [monthly,suspended]){const v=await pre(c);assert.deepEqual(v.bloqueos,[]);assert.deepEqual(v.advertencias,['SALDO_MENSUAL_A_REVISAR']);assert.equal(v.saldo_ordinario_actual_centavos,14900);}
+  assert.equal((await pre(suspended)).estado_cuenta,'suspendido');
   console.log('Admin baja integral: Postgres aislado verificó 8 escenarios, permisos y no escritura.');
   await db.exec(`
     reset role;
@@ -115,7 +126,7 @@ if(process.env.GX_PGLITE_MODULE){
         from public.fixture_estado_financiero where cliente_id=$1';
     grant select,insert,update,delete on all tables in schema public to service_role;
   `);
-  await db.exec(readFileSync(new URL('../supabase/migrations/20261219025735_cancelacion_integral_ejecucion_admin.sql',import.meta.url),'utf8'));
+  await db.exec(migration.slice(split));
   const execute=(c,op,v)=>
     db.query("select public.goxion_admin_ejecutar_baja_cuenta_v1($1,$2,$3,'admin:qa') r",[c,op,JSON.stringify(v)]).then(q=>q.rows[0].r);
   await db.exec('set role authenticated'); await assert.rejects(()=>execute(id,i(70),a),/permission denied/);
@@ -139,7 +150,17 @@ if(process.env.GX_PGLITE_MODULE){
   assert.equal((await execute(id,i(70),latest)).repetida,true);
   assert.equal((await execute(later,i(72),future)).renovaciones_tras_baja_centavos,0);
   assert.equal((await db.query('select count(*)::int n from public.goxion_b2_cargos where id=$1',[i(35)])).rows[0].n,0);
-  assert.equal((await db.query('select count(*)::int n from public.goxion_b2_auditoria')).rows[0].n,2);
+  for(const [c,op] of [[monthly,i(73)],[suspended,i(74)]]){
+    const view=await pre(c);const result=await execute(c,op,view);
+    assert.equal(result.saldo_registrado_al_cierre_centavos,14900);
+    assert.equal(result.renovaciones_tras_baja_centavos,0);
+    assert.equal((await execute(c,op,view)).repetida,true);
+    const audit=(await db.query('select antes,despues from public.goxion_b2_auditoria where cliente_id=$1 and entidad_id=$2',[c,op])).rows[0];
+    assert.equal(audit.antes.vista.saldo_ordinario_actual_centavos,14900);
+    assert.equal(audit.despues.resultado.saldo_registrado_al_cierre_centavos,14900);
+    assert.equal((await db.query('select count(*)::int n from public.cliente_servicios where cliente_id=$1 and activo',[c])).rows[0].n,0);
+  }
+  assert.equal((await db.query('select count(*)::int n from public.goxion_b2_auditoria')).rows[0].n,4);
   assert.equal((await db.query('select count(*)::int n from public.cliente_servicios where cliente_id=$1',[id])).rows[0].n,2);
   assert.equal((await db.query('select count(*)::int n from public.pagos')).rows[0].n,0);
   console.log('Ejecución en Postgres aislado: permisos, cambios concurrentes de vista, adeudos, movimientos, rollback, mensual, B2 futuro e idempotencia.');
