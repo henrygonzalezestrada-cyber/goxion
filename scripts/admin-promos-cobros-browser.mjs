@@ -40,6 +40,7 @@ try{
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
    if(endpoint==='cancelaciones-admin'){
+    if(action==='listar')return json({ok:true,solicitudes:[],legacy:[]});
     if(action!=='prever_baja_cuenta'||data.cliente_id!==id||data.origen!=='whatsapp'){
      unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected cancellation write'},400);
     }
