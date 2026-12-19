@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-goxion-version="3.0" data-index3>
+<html lang="es" data-goxion-version="3.0" data-index3 data-gx-account-transition="index" data-gx-account-surface="official">
 <head>
   <base href="../../">
   <meta charset="UTF-8">
@@ -18,6 +18,8 @@
 
 
 <link rel="stylesheet" href="./assets/css/index3.css?v=index3-20261205">
+<link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">
+<script defer src="./preview/transicion-cuenta/account-transition.js?v=b-oficial-20261219"></script>
 </head>
 <body>
 
@@ -29,7 +31,7 @@
     <div class="lava lava-4"></div>
 </div>
 
-<main class="container" id="app"><div class="gx3-loading" role="status">Preparando tu estado de cuenta…</div></main>
+<main class="container" id="app"><div class="gx3-loading gx-account-arrival"><a class="gx-account-arrival-close" href="./ayuda.html" aria-label="Volver a Mi Espacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><div class="gx-account-arrival-status" role="status" aria-label="Preparando tu estado de cuenta"><span class="gx-account-ring" aria-hidden="true"></span></div></div></main>
 
 <div class="toast" id="toast" role="status" aria-live="polite">CLABE copiada</div>
 
