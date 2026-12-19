@@ -52,6 +52,8 @@ El cierre corresponde a los flujos citados. Los títulos A5, A6, A7, A9 y A10 ab
 5. Costos: calcular costo mensual por cantidad de cuentas madre, costo y periodicidad. La fecha de renovación del proveedor es opcional para esta estimación. Distinguir egreso registrado y costo estimado.
 6. Alta de servicio: elegir entre usar la fecha de alta o indicar otra fecha de pago.
 
+**Puntos 1, 3 y 4 · candidato en pruebas.** Solo la lista muestra vencidos y cargos hasta el día +7. Ordena vencidos, hoy, próximos siete días y el resto. Usa importes, mora y acuerdos del motor; no cambia Inicio, la ficha, el selector de pagos ni el estado de cuenta. En recordatorios, copiar está disponible aun sin teléfono; WhatsApp requiere un número válido. Pruebas focales: `node scripts/admin-feed-siete-dias.test.mjs` y `node scripts/admin-recordatorio-copiar.test.mjs`.
+
 La ventana de siete días corresponde únicamente a la lista de Admin. Para retomar el trabajo, empezar por el primer punto que todavía no tenga implementación y aceptación registradas aquí.
 
 ## Contratos de continuidad visual y financiera
