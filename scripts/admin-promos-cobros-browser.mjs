@@ -229,9 +229,9 @@ try{
   await button('Cancelar cuenta').click();
   await dlg.getByText('El saldo se conservará en el registro de baja, sin registrarlo como pagado.',{exact:true}).waitFor();
   assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/149\.00.*Próximo cobro/s);
-  const info=dlg.locator('.gx-cancel-info');assert.equal(await info.getAttribute('open'),null);
-  await info.locator('summary').click();await dlg.getByText('Accesos a retirar',{exact:true}).waitFor();
-  await info.locator('summary').click();
+  const cancellationInfo=dlg.locator('.gx-cancel-info');assert.equal(await cancellationInfo.getAttribute('open'),null);
+  await cancellationInfo.locator('summary').click();await dlg.getByText('Accesos a retirar',{exact:true}).waitFor();
+  await cancellationInfo.locator('summary').click();
   assert.equal(cancellations.length,0);
   await button('Sí, cancelar cuenta').click();
   await dlg.getByText('Cuenta cancelada en GOXION. Sin renovaciones futuras.',{exact:true}).waitFor();
