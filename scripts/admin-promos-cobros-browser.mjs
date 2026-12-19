@@ -188,7 +188,8 @@ try{
   assert.equal(await mode('today').isChecked(),true);
   assert.equal(await other.isVisible(),false);
   await select.selectOption(vix);
-  assert.match(await select.locator('option:checked').innerText(),/Agregar otro/);
+  assert.equal(await select.locator('option:checked').innerText(),'Vix Premium · $49');
+  assert.match(await info.innerText(),/1 contratación activa/);
   mkdirSync('artifacts/admin-alta',{recursive:true});
   await page.screenshot({path:'artifacts/admin-alta/'+bt.name()+'-'+width+'.png'});
   await button('Agregar con esta fecha').click();
@@ -224,6 +225,20 @@ try{
    assert.equal(altas[3].fecha,expected);assert.equal(altas[3].dia_corte,15);
    assert.equal(created.size,3);assert.equal(calendarios.length,2);
   }
+  await reopen(id);
+  await select.selectOption(prime);await mode('other').check();await other.fill(day(4));
+  const b2Before=altas.length,calBefore=calendarios.length;
+  await button('Agregar con esta fecha').click();
+  await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+  assert.equal(altas.length,b2Before+1);assert.equal(altas.at(-1).fecha,day(4));
+  assert.equal(altas.at(-1).dia_corte,Number(day(4).slice(-2)));assert.equal(calendarios.length,calBefore);
+  await reopen(regular);
+  const monthlyBefore=altas.length;
+  await select.selectOption(prime);assert.equal(await mode('today').isChecked(),true);
+  await button('Agregar con esta fecha').click();
+  await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+  assert.equal(altas.length,monthlyBefore+1);assert.equal(altas.at(-1).fecha,today);
+  assert.equal(altas.at(-1).dia_corte,Number(today.slice(-2)));assert.equal(calendarios.length,calBefore+1);
   // A background refresh invalidates access dates. Keep the active B2 agreement usable.
   await reopen(id,'agreement');
   const dates=dlg.locator('#agreement-dates');
