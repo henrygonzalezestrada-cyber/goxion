@@ -109,12 +109,11 @@ for (const [i, name] of ACCOUNT_MIRROR_PAGES.entries()) {
   if (!existsSync(path)) { fail('Falta destino de transición registrado: '+name); continue; }
   const raw = readFileSync(path,'utf8');
   const original = readFileSync(join(ROOT,i?'preview/integracion-b2/index.html':'index.html'),'utf8');
+  // Ambos montan exactamente la transición aprobada; sólo cambia identidad y destino.
   const normalized = raw
-    .replace(' data-gx-account-transition="index"','')
+    .replace(' data-gx-account-transition="index"',' data-gx-account-transition="index" data-gx-account-surface="official"')
     .replace('<title>GOXION · Mi cuenta · Espejo</title>','<title>GOXION · Index 3.0</title>')
-    .replace('<link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">\n','')
-    .replace('<script defer src="./preview/transicion-cuenta/account-transition.js?v=b-20261219"></script>\n','')
-    .replace("<div class=\"gx3-loading gx-account-arrival\"><a class=\"gx-account-arrival-close\" href=\"./ayuda-espejo-feed-v2.html\" aria-label=\"Volver a Mi Espacio\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></a><div class=\"gx-account-arrival-status\" role=\"status\" aria-label=\"Preparando tu estado de cuenta\"><span class=\"gx-account-ring\" aria-hidden=\"true\"></span></div></div>",'<div class="gx3-loading" role="status">Preparando tu estado de cuenta…</div>')
+    .replace('href="./ayuda-espejo-feed-v2.html"','href="./ayuda.html"')
     .replace(i?'<base href="../../../../">':'<meta name="robots" content="noindex,nofollow">\n',i?'<base href="../../">':'');
   if (!/<meta\s+name="robots"\s+content="noindex,nofollow"/i.test(raw)) fail(name+': falta noindex,nofollow.');
   if (normalized!==original) fail(name+': el shell difiere del original fuera de la transición B aprobada.');
@@ -154,21 +153,17 @@ for (const page of PAGES) {
     let expected = readFileSync(join(ROOT,CANDIDATE),'utf8');
     // Both routes mount the identical reviewed owners, with isolated app identity.
     expected = expected
-      // Sólo el delta exacto de la transición B en el espejo, no una excepción general.
-      .replace(' data-gx-account-transition="source"','')
-      .replace('<link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">\n','')
-      .replace('<script src="./preview/transicion-cuenta/account-transition.js?v=b-20261219"></script>','<script src="./assets/js/ayuda/18-b2-index-ruta-oficial.js?v=f5-1"></script>')
       .replace('data-gx-release-launch="pilot"','data-gx-release-launch="enabled"')
       .replace(' data-gx-m1-visual','')
       // H2a is a text-only read in official; the mirror keeps H2's pilot routing.
-      .replace('data-gx-m1-evolution>','data-gx-m1-evolution data-gx-goxy-incidents>')
+      .replace('data-gx-m1-evolution data-gx-account-transition="source">','data-gx-m1-evolution data-gx-goxy-incidents data-gx-account-transition="source" data-gx-account-surface="official">')
       .replace('goxy-incidents.js?v=support-h2-pilot-20261126','goxy-incidents.js?v=official-incidents-20261204')
       .replace('mascota.js?v=support-h2-pilot-20261126','mascota.js?v=official-incidents-20261204')
       .replace('<title>ESPEJO · GOXION','<title>GOXION')
       .replace('<meta name="robots" content="noindex,nofollow">\n','')
       .replace('goxion-push-pilot.webmanifest','goxion-push.webmanifest')
       .replace('<link rel="apple-touch-icon" href="./Logo individual.png">','<link rel="apple-touch-icon" href="./assets/icons/goxion-pwa-180.png">');
-    if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo, robots, H2a de sólo lectura y transición B registrada.');
+    if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo, robots, H2a de sólo lectura e identidad de transición B.');
     if ((html.match(/24-push-piloto\.js/g)||[]).length !== 1) fail('Ayuda: debe existir un único dueño push.');
   } else if (html.includes('data-gx-feed-performance')) {
     fail(page + ': flag de feed fuera de Mi Espacio.');
