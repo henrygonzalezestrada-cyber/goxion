@@ -4,6 +4,7 @@ import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
 import './admin-feed-siete-dias.test.mjs';
 import './admin-recordatorio-copiar.test.mjs';
+import './admin-account-cancellation-preflight.test.mjs';
 const bt=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
 const browser=await bt.launch({headless:true,args:bt===chromium?['--no-sandbox']:[]});
 const origin='http://127.0.0.1:8893';
@@ -38,6 +39,15 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
+   if(endpoint==='cancelaciones-admin'){
+    if(action!=='prever_baja_cuenta'||data.cliente_id!==id||data.origen!=='whatsapp'){
+     unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected cancellation write'},400);
+    }
+    return json({ok:true,resultado:{ok:true,solo_lectura:true,cliente_id:id,origen:'whatsapp',
+     fecha_efectiva_simulada:today,servicios:[{id:contract,nombre:'Vix Premium'}],accesos_activos:2,
+     saldo_ordinario_actual_centavos:16660,saldo_exigible_b2_centavos:11760,renovaciones_tras_baja_centavos:0,
+     bloqueos:['ADEUDO_A_REVISAR','COMPROBANTE_EN_REVISION']}});
+   }
    if(endpoint==='login-admin')return json({ok:true,token:'qa-local-only'});
    if(endpoint==='admin-datos')return json({ok:true,estado_financiero_fuente:'supabase:goxion_hibrido_contrato_unico_v1',estados_financieros:[b2,monthly,reminderStatement(reminderPhone),reminderStatement(reminderNoPhone)],clientes:[{id,nombre:'Perfil B2 Local',folio:'QA-B2',estado:'pendiente',dia_pago:6},{id:regular,nombre:'Perfil mensual Local',folio:'QA-REG',estado:'pendiente',dia_pago:15},reminderClient(reminderPhone,'Frida Prueba','0000000000'),reminderClient(reminderNoPhone,'Nora Prueba','')],cliente_servicios:[{id:contract,cliente_id:id,servicio_id:vix,nombre:'Vix Premium (x2)',monto:98,activo:true}],catalogo:[{id:vix,nombre:'Vix Premium',precio:49},{id:prime,nombre:'Prime Video',precio:45}],promociones_activas:[offer,addon,{...offer,id:uid(7),nombre:'Caducada',fin:new Date(Date.now()-100).toISOString()}],notificaciones:[],pagos:[]});
    if(data.cliente_id===reminderPhone||data.cliente_id===reminderNoPhone){
@@ -190,6 +200,19 @@ try{
   assert.equal(await wa.getAttribute('href'),'https://wa.me/520000000000?text='+encodeURIComponent(phoneText));
   assert.ok(reminderReads>=2);
   assert.equal(whatsAppAttempts,0);
+  await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
+  await page.locator('[data-client="'+id+'"]').first().click();
+  await dlg.getByRole('heading',{name:'Perfil B2 Local',exact:true}).waitFor();
+  await dlg.locator('summary[aria-label="Más acciones"]').click();
+  await button('Revisar baja de cuenta').click();
+  await dlg.getByLabel('Origen de la solicitud').selectOption('whatsapp');
+  await button('Ver qué se daría de baja').click();
+  await dlg.getByText('Vista previa lista. No se modificó la cuenta.',{exact:true}).waitFor();
+  assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/166\.60[\s\S]*117\.60[\s\S]*Renovaciones después de la baja/);
+  await dlg.getByText('Hay un comprobante en revisión',{exact:true}).waitFor();
+  assert.equal(await dlg.getByRole('button',{name:/Confirmar baja|Hacer efectiva/}).count(),0);
+  await button('Volver al expediente').click();
+  await dlg.getByRole('heading',{name:'Perfil B2 Local',exact:true}).waitFor();
   assert.equal(writes.length,6);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('Admin promociones, prepago y deuda por periodo '+width+'px PASS');await page.close();
  }

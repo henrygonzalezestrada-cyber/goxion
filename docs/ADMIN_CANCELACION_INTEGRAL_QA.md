@@ -1,6 +1,6 @@
 # Admin · Cancelación integral de cuenta (punto 2)
  
-Estado: diagnóstico y criterios de validación. No hay cambios de comportamiento ni de producción en esta rama.
+Estado: vista previa de solo lectura implementada en QA. No hay operación de ejecución ni cambios de producción en esta rama.
  
 ## Hallazgo comprobado
 La cancelación oficial desde Admin es atómica por solicitud y por servicio. La baja contractual general rechaza cancelar el último servicio por esa vía. La ruta de hacer efectiva una solicitud sí tiene un caso específico para el último servicio, pero detiene la operación ante ciclos B2 pendientes o parcialidades activas. Se mantienen estas defensas: no encadenar clics de baja por servicio para intentar cancelar toda la cuenta.
@@ -23,3 +23,10 @@ La mutación futura debe verificar la vista previa bajo el mismo bloqueo transac
 | Suspensión y baja individual | Mismos resultados que en la oficial, sin activar el flujo integral. |
  
 Comparar Admin, Finanzas, Index y Mi Espacio contra el mismo estado oficial; intervenir esos consumidores solo si no respetan el contrato ya disponible. No cambiar la tarjeta inteligente ni crear una segunda lógica financiera.
+
+
+## Primera entrega: vista previa
+- En el menú del expediente, **Revisar baja de cuenta** lleva a la misma hoja de Admin y permite elegir Admin o WhatsApp como origen.
+- La consulta autenticada muestra los contratos y accesos activos, el saldo ordinario del motor, el saldo B2 exigible cuando es verificable y los casos a conciliar. $0 se refiere solo a renovaciones después de una baja; no sustituye el saldo actual.
+- No se guarda la solicitud ni se ofrece un botón de baja efectiva en esta entrega. La próxima fase debe separar el cargo vencido de la renovación no devengada y confirmar todo bajo bloqueo transaccional.
+- Se probó la función SQL con Postgres aislado y datos sintéticos. El motor financiero en dichas pruebas entrega resultados de ejemplo con el contrato de producción; queda pendiente la integración en una base QA con el esquema y el motor completos.
