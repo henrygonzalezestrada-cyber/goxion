@@ -40,6 +40,19 @@ for(const [name,input,expected] of cases){
  assert.equal(balance(input,today).amount,expected,name);
  assert.equal(JSON.stringify(input),before,name+' no altera datos');
 }
-assert.match(source,/function Gi\(e\)\{[^\n]*const balance=gxClientListBalance\(e\)/);
-assert.equal((source.match(/gxClientListBalance\(/g)||[]).length,2,'solo lista de clientes');
-console.log('Admin lista siete días: '+cases.length+' casos correctos');
+const prioritize=runInContext("gxPrioritizeClientList",context);
+const ordered=prioritize([
+ {id:"future",...monthly(79,"2026-12-26")},
+ {id:"next",...monthly(79,"2026-12-20")},
+ {id:"paid",...monthly(0,"")},
+ {id:"today",...monthly(79,"2026-12-18")},
+ {id:"suspended",status:"suspended",...monthly(79,"2026-12-12")},
+ {id:"overdue",...monthly(79,"2026-12-17")},
+ {id:"b2",...b2(90,[row("q","2026-12-15",9000)])},
+ {id:"unknown",...monthly(79,"")},
+],today);
+assert.deepEqual(Array.from(ordered,x=>x.client.id),["b2","overdue","today","next","future","paid","suspended","unknown"]);
+assert.match(source,/function Gi\(e,listBalance=null\)\{[^\n]*gxAdminBalance\(e\)/);
+assert.equal((source.match(/gxPrioritizeClientList\(ja\(\)\)/g)||[]).length,2,'lista y búsqueda usan el mismo orden');
+assert.match(source,/slice\(0,3\)\.map\(Gi\)/,'Inicio conserva su orden y su saldo originales');
+console.log('Admin lista siete días: '+cases.length+' casos correctos, más orden y aislamiento de Inicio');

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
+import './admin-feed-siete-dias.test.mjs';
+import './admin-recordatorio-copiar.test.mjs';
 const bt=process.env.INDEX3_BROWSER==='webkit'?webkit:chromium;
 const browser=await bt.launch({headless:true,args:bt===chromium?['--no-sandbox']:[]});
 const origin='http://127.0.0.1:8893';
