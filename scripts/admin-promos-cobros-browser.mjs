@@ -172,7 +172,7 @@ try{
   const copy=button('Copiar mensaje'),wa=dlg.getByRole('link',{name:'Abrir WhatsApp',exact:true});
   await copy.waitFor({timeout:20000});
   await dlg.getByText('Sin número registrado. Puedes copiar el mensaje.',{exact:true}).waitFor();
-  const draft=dlg.locator('.flow-content .pre-line').first();
+  const draft=copy.locator('xpath=preceding-sibling::p[1]');
   const noPhoneText=await draft.textContent();
   assert.match(noPhoneText,/Nora.*\$45/s);
   assert.equal(await wa.count(),0);
@@ -182,7 +182,7 @@ try{
   await page.evaluate(()=>window.qaReminderClipboard.deny=true);
   await copy.click();
   await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el texto para copiarlo.',{exact:true}).waitFor();
-  assert.equal(await page.evaluate(()=>String(getSelection())),noPhoneText);
+  assert.equal(await page.evaluate(()=>getSelection().getRangeAt(0).cloneContents().textContent),noPhoneText);
   await reopen(reminderPhone,'reminder');
   await copy.waitFor({timeout:20000});
   const phoneText=await draft.textContent();
