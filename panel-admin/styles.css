@@ -413,3 +413,12 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 .gx-cancel-blockers p{margin:.2rem 0;font-size:.82rem!important;line-height:1.5!important}
 .gx-cancel-confirm{margin:.8rem 0 0}
 #gx-account-cancel-live:empty{display:none}
+
+/* Costos: mismo dialogo y métricas de Finanzas, detalle opcional bajo demanda. */
+[data-cost-editor] .gx-cost-advanced{min-width:0;display:block;padding:.3rem 0;color:var(--muted)}
+[data-cost-editor] .gx-cost-advanced summary{cursor:pointer;color:var(--accent);padding:.65rem 0;font-weight:600}
+[data-cost-editor] .gx-cost-advanced[open]>label{display:grid;margin:.55rem 0;gap:.3rem}
+[data-cost-editor] .gx-cost-advanced[open]>.gx-fin-check{display:flex}
+[data-cost-editor] .gx-fin-metric{min-width:0;overflow-wrap:anywhere}
+[data-cost-editor] .gx-fin-metric small{color:var(--muted);font-size:.8rem}
+.gx-cost-row-info{margin-top:.45rem}.gx-cost-row-info summary{font-size:.8rem;color:var(--accent);cursor:pointer}.gx-cost-row-info small{display:block;margin-top:.3rem;overflow-wrap:anywhere}
