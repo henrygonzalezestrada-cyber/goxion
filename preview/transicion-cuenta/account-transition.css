@@ -1,0 +1,39 @@
+/* GOXION · Transición B · solo espejo. Cristal neutro, sin progreso ficticio. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: ease-out; }
+[data-gx-account-transition="source"] #focus-action.gx-account-busy {
+ position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;width:var(--gx-account-width,44px)!important;min-width:0!important;max-width:100%!important;
+ height:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:999px!important;
+ background:rgba(255,255,255,.08)!important;color:transparent!important;font-size:0!important;box-shadow:none!important;opacity:1!important;
+ transition:width .2s cubic-bezier(.2,.7,.2,1),background .2s!important;
+}
+[data-gx-account-transition="source"] #focus-action.gx-account-busy::before { display:none!important; }
+[data-gx-account-transition="source"] #focus-action.gx-account-busy::after,
+.gx-account-ring {
+ content:"";display:block;box-sizing:border-box;width:24px;height:24px;border:2px solid rgba(126,225,231,.19);
+ border-top-color:#7ee1e7;border-right-color:#7ee1e7;border-radius:50%;animation:gxAccountSpin .85s linear infinite;
+}
+[data-gx-account-transition="source"] #focus-action.gx-account-busy::after { position:absolute;inset:0;margin:auto; }
+.gx-account-ring { margin:auto; }
+@keyframes gxAccountSpin { to { transform:rotate(360deg); } }
+.gx-account-signal { position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10000;
+ display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(24,25,30,.9); }
+.gx-account-notice { position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10001;
+ max-width:min(340px,calc(100% - 32px));width:max-content;padding:12px 16px;border-radius:18px;background:rgba(24,25,30,.96);
+ color:#f3f4f6;font:500 13px/1.5 Poppins,system-ui,sans-serif;text-align:center;border:none; }
+.gx-account-arrival { position:relative;min-height:55vh;min-height:55svh;display:grid;place-items:center;padding:0; }
+.gx-account-arrival-status { animation:gxAccountReveal .18s .15s both; }
+.gx-account-arrival-close { position:absolute;top:12px;right:0;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);color:#f4f5f7;text-decoration:none; }
+.gx-account-arrival-close svg { width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round; }
+.gx-account-arrival-error { text-align:center;color:var(--gx3-ink,#f4f5f7);font:500 .85rem/1.5 Poppins,system-ui,sans-serif;padding:20px; }
+.gx-account-arrival-error button { display:block;margin:14px auto 0;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#7ee1e7;padding:12px 18px;font:inherit; }
+[data-gx-account-transition="index"].gx3-shell-ready #gx3-screen { animation:gxAccountReveal .22s ease-out both; }
+@keyframes gxAccountReveal { from { opacity:0; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+ @view-transition { navigation: none; }
+ ::view-transition-old(root), ::view-transition-new(root), .gx-account-ring, .gx-account-arrival-status,
+ [data-gx-account-transition="index"].gx3-shell-ready #gx3-screen,
+ [data-gx-account-transition="source"] #focus-action.gx-account-busy::after { animation:none!important; }
+ [data-gx-account-transition="source"] #focus-action.gx-account-busy { transition:none!important; }
+}

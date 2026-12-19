@@ -1,0 +1,23 @@
+name: Account transition mirror
+on:
+  pull_request:
+    paths:
+      - 'ayuda-espejo-feed-v2.html'
+      - 'index-espejo-transicion.html'
+      - 'preview/transicion-cuenta/**'
+      - 'scripts/account-transition-browser.mjs'
+      - '.github/workflows/account-transition-mirror.yml'
+jobs:
+  transition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --check preview/transicion-cuenta/account-transition.js
+      - run: node scripts/account-transition-browser.mjs
+      - run: GX_BROWSER=webkit node scripts/account-transition-browser.mjs

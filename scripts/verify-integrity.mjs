@@ -14,7 +14,9 @@ const PAGES = ['index', 'ayuda', 'admin'];
 // La verificación de su comportamiento permanece en test:comunicaciones.
 const CANDIDATE = 'ayuda-espejo-feed-v2.html';
 const QA_PAGES = ['ayuda-aceptacion-v2.html', 'index-aceptacion-v2.html', 'index-b2-aceptacion-v2.html'];
-const ALLOWED_ROOT_HTML = new Set([...PAGES.map((page) => page + '.html'), 'comunicaciones.html', CANDIDATE, ...QA_PAGES]);
+// Transición B autorizada: sólo estos dos destinos del mismo espejo; no son páginas oficiales.
+const ACCOUNT_MIRROR_PAGES = ['index-espejo-transicion.html','preview/transicion-cuenta/preview/integracion-b2/index.html'];
+const ALLOWED_ROOT_HTML = new Set([...PAGES.map((page) => page + '.html'), 'comunicaciones.html', CANDIDATE, ...QA_PAGES, ACCOUNT_MIRROR_PAGES[0]]);
 // El rescate de arranque oficial es intencionalmente independiente de los
 // recursos externos. Sólo se admite esta copia exacta, no cualquier script inline.
 const APPROVED_SPLASH_RESCUE = '74b4605b27413d8f9f71890a30e060f1c167ce63f4e0ccd9ef7538bca429a6a7';
@@ -101,6 +103,28 @@ for (const name of [CANDIDATE, ...QA_PAGES]) {
   }
 }
 
+// La prueba visual no puede divergir del shell oficial, salvo su entrada y enlaces de vuelta.
+for (const [i, name] of ACCOUNT_MIRROR_PAGES.entries()) {
+  const path = join(ROOT,name);
+  if (!existsSync(path)) { fail('Falta destino de transición registrado: '+name); continue; }
+  const raw = readFileSync(path,'utf8');
+  const original = readFileSync(join(ROOT,i?'preview/integracion-b2/index.html':'index.html'),'utf8');
+  const normalized = raw
+    .replace(' data-gx-account-transition="index"','')
+    .replace('<title>GOXION · Mi cuenta · Espejo</title>','<title>GOXION · Index 3.0</title>')
+    .replace('<link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">\n','')
+    .replace('<script defer src="./preview/transicion-cuenta/account-transition.js?v=b-20261219"></script>\n','')
+    .replace("<div class=\"gx3-loading gx-account-arrival\"><a class=\"gx-account-arrival-close\" href=\"./ayuda-espejo-feed-v2.html\" aria-label=\"Volver a Mi Espacio\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></a><div class=\"gx-account-arrival-status\" role=\"status\" aria-label=\"Preparando tu estado de cuenta\"><span class=\"gx-account-ring\" aria-hidden=\"true\"></span></div></div>",'<div class="gx3-loading" role="status">Preparando tu estado de cuenta…</div>')
+    .replace(i?'<base href="../../../../">':'<meta name="robots" content="noindex,nofollow">\n',i?'<base href="../../">':'');
+  if (!/<meta\s+name="robots"\s+content="noindex,nofollow"/i.test(raw)) fail(name+': falta noindex,nofollow.');
+  if (normalized!==original) fail(name+': el shell difiere del original fuera de la transición B aprobada.');
+  for (const match of raw.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+    if (i && match[1]==='../../../../') continue;
+    const target = localReferencePath(join(ROOT,'index.html'),match[1]);
+    if (target&&!existsSync(target)) fail(name+': referencia local inexistente: '+match[1]);
+  }
+}
+
 for (const page of PAGES) {
   const htmlPath = join(ROOT, page + '.html');
   const cssPath = join(ROOT, pageAssets(page).css);
@@ -130,6 +154,10 @@ for (const page of PAGES) {
     let expected = readFileSync(join(ROOT,CANDIDATE),'utf8');
     // Both routes mount the identical reviewed owners, with isolated app identity.
     expected = expected
+      // Sólo el delta exacto de la transición B en el espejo, no una excepción general.
+      .replace(' data-gx-account-transition="source"','')
+      .replace('<link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">\n','')
+      .replace('<script src="./preview/transicion-cuenta/account-transition.js?v=b-20261219"></script>','<script src="./assets/js/ayuda/18-b2-index-ruta-oficial.js?v=f5-1"></script>')
       .replace('data-gx-release-launch="pilot"','data-gx-release-launch="enabled"')
       .replace(' data-gx-m1-visual','')
       // H2a is a text-only read in official; the mirror keeps H2's pilot routing.
@@ -140,7 +168,7 @@ for (const page of PAGES) {
       .replace('<meta name="robots" content="noindex,nofollow">\n','')
       .replace('goxion-push-pilot.webmanifest','goxion-push.webmanifest')
       .replace('<link rel="apple-touch-icon" href="./Logo individual.png">','<link rel="apple-touch-icon" href="./assets/icons/goxion-pwa-180.png">');
-    if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo, robots y activación H2a de sólo lectura.');
+    if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo, robots, H2a de sólo lectura y transición B registrada.');
     if ((html.match(/24-push-piloto\.js/g)||[]).length !== 1) fail('Ayuda: debe existir un único dueño push.');
   } else if (html.includes('data-gx-feed-performance')) {
     fail(page + ': flag de feed fuera de Mi Espacio.');
