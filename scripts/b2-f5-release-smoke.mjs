@@ -4,19 +4,19 @@ const read=p=>readFileSync(p,"utf8");let count=0;
 const check=(value,desc)=>{assert.ok(value,desc);count++};
 const ayuda=read("ayuda.html"),admin=read("panel-admin/official/admin.html"),index=read("index.html");
 const prorroga=read("assets/js/ayuda/17-b2-prorroga-oficial.js");
-const link=read("assets/js/ayuda/18-b2-index-ruta-oficial.js");
+const link=read("preview/transicion-cuenta/account-transition.js");
 const adminRouter=read("panel-admin/official/assets/js/admin/33-b2-f5-review-router.js");
 const betaAdmin=read("preview/integracion-b2/admin.html");
 check(ayuda.includes("17-b2-prorroga-oficial.js"),"Mi Espacio monta prórroga aprobada");
-check(ayuda.includes("18-b2-index-ruta-oficial.js"),"Ayuda enrutamiento opt-in");
+check(ayuda.includes("transicion-cuenta/account-transition.js")&&ayuda.includes('data-gx-account-surface="official"')&&!ayuda.includes("18-b2-index-ruta-oficial.js"),"Ayuda enrutamiento opt-in con un dueño");
 check(ayuda.includes("prorroga-visual.css"),"Se reutiliza diseño aprobado");
 check(!prorroga.includes("b2-demo")&&!prorroga.includes("sessionStorage.setItem"),
  "No existe fixture demo en prórroga oficial");
 check(prorroga.includes("mi_prorroga")&&prorroga.includes("activar_prorroga_auto"),
  "Prórroga requiere servidor y token");
-check(link.includes('json.modo==="b2_multifecha"'),"Sólo opt-in B2 va a calendario");
-check(link.includes('json.modo==="b2_sin_estado_cobrable"'),"Saldo sin conciliar bloqueado");
-check(link.includes('return old.apply(this,args)'),"Fecha única conserva Index");
+check(link.includes("json.modo==='b2_multifecha'"),"Sólo opt-in B2 va a calendario");
+check(link.includes("json.modo==='b2_sin_estado_cobrable'"),"Saldo sin conciliar bloqueado");
+check(link.includes("official?'index.html':'index-espejo-transicion.html'")&&link.includes('navigate(globalIndex,currentKey)'),"Fecha única conserva Index oficial");
 check(link.includes("X-Client-Token"),"Verificación autenticada del cliente");
 check(admin.includes("33-b2-f5-review-router.js"),"Admin oficial monta router");
 check(adminRouter.includes('result.modo==="global"'),"Pago legacy usa Admin original");
