@@ -393,3 +393,23 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 [data-payment-review] #gx-b2-review-status{font-size:.83rem;color:var(--muted)}
 [data-payment-review] #gx-b2-review-validation{font-size:.86rem;color:var(--ink)}
 [data-payment-review] :is(.gx-b2-adjust,.gx-b2-note)>summary{min-height:36px;line-height:1.5}
+
+/* Admin: resumen de baja integral, sin alterar las filas ni modales del resto del panel. */
+.gx-cancel-person{margin:.2rem 0 1rem;text-align:left}
+.gx-cancel-summary{margin:.75rem 0;min-width:0}
+.gx-cancel-summary h3{font-size:1.02rem;line-height:1.4;margin:0 0 .35rem}
+.gx-cancel-summary .detail-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem;align-items:start;padding:.45rem 0;border:0;font-size:.92rem;line-height:1.4}
+.gx-cancel-summary .detail-row span{overflow-wrap:anywhere;text-align:left}
+.gx-cancel-summary .detail-row b{white-space:nowrap;text-align:right}
+.gx-cancel-totals{margin:.65rem 0;padding-top:.55rem;border-top:1px solid var(--line)}
+.gx-cancel-totals .detail-row:last-child b{color:var(--ink);font-weight:700}
+.gx-cancel-notice{display:flex;align-items:flex-start;gap:.5rem;margin:.55rem 0!important;font-size:.82rem!important;line-height:1.45!important}
+.gx-cancel-notice svg,.gx-cancel-info svg{width:18px;height:18px;flex:0 0 18px;color:var(--accent)}
+.gx-cancel-info{margin:.4rem 0;padding:0;border:0;background:none}
+.gx-cancel-info summary{display:flex;align-items:center;gap:.45rem;list-style:none;min-height:44px;cursor:pointer;color:var(--accent);font-size:.85rem;font-weight:600}
+.gx-cancel-info summary::-webkit-details-marker{display:none}
+.gx-cancel-info p{margin:.25rem 0;font-size:.82rem!important;line-height:1.45!important}
+.gx-cancel-blockers{margin:.7rem 0;color:var(--ink);font-size:.9rem}
+.gx-cancel-blockers p{margin:.2rem 0;font-size:.82rem!important;line-height:1.5!important}
+.gx-cancel-confirm{margin:.8rem 0 0}
+#gx-account-cancel-live:empty{display:none}
