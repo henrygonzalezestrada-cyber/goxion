@@ -10,6 +10,7 @@ declare
   v_pago_en_revision boolean;
   v_servicios jsonb;
   v_accesos bigint;
+  v_accesos_revision jsonb;
   v_estado jsonb;
   v_saldo numeric;
   v_exigible numeric;
@@ -24,11 +25,12 @@ begin
   if not found then raise exception 'BAJA_CUENTA_CLIENTE_NO_EXISTE'; end if;
 
   select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'nombre',s.nombre,
-        'precio_registrado_centavos',case when s.monto>=0 then round(s.monto::numeric*100) else null end)
+        'revision',s.updated_at,'precio_registrado_centavos',case when s.monto>=0 then round(s.monto::numeric*100) else null end)
       order by s.nombre,s.id), '[]'::jsonb)
     into v_servicios
     from public.cliente_servicios s where s.cliente_id=p_cliente_id and s.activo is true;
-  select count(*) into v_accesos from public.cliente_accesos a
+  select count(*),coalesce(jsonb_agg(jsonb_build_array(a.id,a.updated_at) order by a.id),'[]'::jsonb)
+    into v_accesos,v_accesos_revision from public.cliente_accesos a
     where a.cliente_id=p_cliente_id and a.activo is true;
 
   v_estado:=public.goxion_hibrido_contrato_unico_v1(p_cliente_id,v_hoy);
@@ -82,7 +84,8 @@ begin
   then
     v_bloqueos:=array_append(v_bloqueos,'PRORROGA_A_REVISAR');
   end if;
-  if exists (select 1 from public.promocion_adquisiciones p
+  if (coalesce(v_estado->>'total_prepago_pendiente_centavos','0')<>'0')
+    or exists (select 1 from public.promocion_adquisiciones p
       where p.cliente_id=p_cliente_id and p.estado='activa'
         and p.condiciones_snapshot @> '{"modelo_cobro":"prepago_v1"}'::jsonb)
   then
@@ -101,7 +104,7 @@ begin
   -- El efecto $0 solo representa futuras renovaciones después de una baja confirmada.
   return jsonb_build_object('ok',true,'solo_lectura',true,'cliente_id',p_cliente_id,
     'fecha_efectiva_simulada',v_hoy,'servicios',v_servicios,
-    'accesos_activos',v_accesos,'fuente_saldo',v_fuente,
+    'accesos_activos',v_accesos,'accesos_revision',v_accesos_revision,'fuente_saldo',v_fuente,
     'saldo_ordinario_actual_centavos',v_saldo,'saldo_exigible_b2_centavos',v_exigible,
     'renovaciones_tras_baja_centavos',0,'bloqueos',to_jsonb(v_bloqueos));
 end $preflight$;

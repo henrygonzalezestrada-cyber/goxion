@@ -81,6 +81,30 @@ Deno.serve(async(req)=>{
 
     if(accion==="listar")return await listar();
 
+    if(accion==="ejecutar_baja_cuenta"){
+      const id=String(d.cliente_id||""), operation=String(d.operacion_id||"");
+      const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+      if(!uuid.test(id)||!uuid.test(operation)||d.confirmacion!=="CANCELAR_CUENTA"
+        ||d.vista?.cliente_id!==id||d.vista?.solo_lectura!==true)
+        return res({ok:false,error:"Revisa y confirma la baja de la cuenta."},400);
+      const reply=await sb.rpc("goxion_admin_ejecutar_baja_cuenta_v1",{
+        p_cliente_id:id,p_operacion_id:operation,p_vista:d.vista,p_actor:"admin:cancelaciones_oficial"
+      });
+      if(reply.error){
+        const messages:Record<string,string>={
+          BAJA_CUENTA_VISTA_CAMBIO:"La cuenta cambió. Abre de nuevo el resumen antes de confirmar.",
+          BAJA_CUENTA_REQUIERE_REVISION:"Hay movimientos o saldos que debes revisar antes de cancelar.",
+          BAJA_CUENTA_CICLO_CON_MOVIMIENTOS:"Hay un periodo que debes conciliar antes de cancelar."
+        };
+        const code=String(reply.error.message||"");
+        return res({ok:false,error:Object.hasOwn(messages,code)?messages[code]:
+          "No se pudo confirmar la baja. Revisa la ficha antes de volver a intentarlo."},409);
+      }
+      if(reply.data?.ok!==true||reply.data?.cliente_id!==id||reply.data?.operacion_id!==operation)
+        return res({ok:false,error:"Verifica el estado en la ficha antes de continuar."},409);
+      return res({ok:true,resultado:reply.data});
+    }
+
     if(accion==="resolver"){
       let id=String(d.solicitud_id||""); const notifId=String(d.notificacion_id||""); const decision=String(d.decision||"").toLowerCase();
       if(!["aprobada","rechazada"].includes(decision))return res({ok:false,error:"Decisión inválida"},400);

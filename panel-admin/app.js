@@ -372,7 +372,7 @@ function gxRenderAccountCancellationPreview(data,id){
  const due=cents(data.saldo_exigible_b2_centavos)?rt("Exigible hoy (incluido en el saldo)",Ea(data.saldo_exigible_b2_centavos/100)):"";
  const blockers=data.bloqueos.length?'<h3>Por revisar antes de la baja</h3><ul>'+data.bloqueos.map(k=>'<li>'+h(Object.hasOwn(titles,k)?titles[k]:"Validación adicional necesaria")+'</li>').join("")+'</ul>':'';
  return '<section class="account-statement" data-baja-bloqueos="'+data.bloqueos.length+'"><h3>Servicios que se darían de baja</h3><p class="detail-note">Precio registrado por servicio. No equivale al adeudo.</p>'+services+rt("Accesos activos",data.accesos_activos)+
-  rt("Fecha simulada",he(data.fecha_efectiva_simulada))+rt("Saldo ordinario actual",debt)+due+
+  rt("Fecha de baja",he(data.fecha_efectiva_simulada))+rt("Saldo ordinario actual",debt)+due+
   rt("Renovaciones después de la baja",Ea(0))+blockers+
   '<p class="detail-note">La vista previa no cancela servicios ni modifica adeudos, recibos o historial.</p></section>';
 }
@@ -389,7 +389,32 @@ function gxOpenAccountCancellationPreview(id){
  void (async()=>{
   try{
    const response=await ae("cancelaciones-admin","prever_baja_cuenta",{cliente_id:id});
-   if(current()){result.innerHTML=gxRenderAccountCancellationPreview(response.resultado,id);status.textContent="";}
+   if(!current())return;
+   const preview=response.resultado;
+   result.innerHTML=gxRenderAccountCancellationPreview(preview,id);
+   status.textContent="";
+   if(preview.bloqueos.length||!preview.servicios.length)return;
+   const operation=crypto.randomUUID();
+   const decision=document.createElement("div");decision.className="tool-actions";
+   const prompt=document.createElement("p");prompt.textContent="¿Estás seguro de cancelar esta cuenta?";
+   const yes=document.createElement("button");yes.type="button";yes.className="button primary";yes.textContent="Sí, cancelar cuenta";
+   decision.append(yes);result.append(prompt,decision);
+   yes.onclick=async()=>{
+    if(!current()||yes.disabled)return;
+    yes.disabled=true;status.textContent="Confirmando la baja…";
+    try{
+     const {resultado:done}=await ae("cancelaciones-admin","ejecutar_baja_cuenta",{
+       cliente_id:id,operacion_id:operation,vista:preview,confirmacion:"CANCELAR_CUENTA"
+     });
+     if(done?.ok!==true||done.cliente_id!==id||done.operacion_id!==operation||done.renovaciones_tras_baja_centavos!==0)
+      throw Error("No se pudo verificar la baja. Revisa la ficha.");
+     if(current()){
+      result.textContent=done.retiro_externo==="pendiente_manual"?"Falta retirar los perfiles en las plataformas que lo requieran.":"";
+      status.textContent="Cuenta cancelada en GOXION. Sin renovaciones futuras.";
+     }
+     await Se.refresh();
+    }catch(error){if(current()){status.textContent=error.message||"Revisa la ficha antes de continuar.";yes.disabled=false;}}
+   };
   }catch(error){if(current())status.textContent=error.status===401?"Vuelve a iniciar sesión.":"No se pudo verificar la cuenta. No se hizo ningún cambio.";}
  })();
 }

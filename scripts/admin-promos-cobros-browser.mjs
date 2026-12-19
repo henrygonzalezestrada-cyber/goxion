@@ -26,7 +26,7 @@ const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',du
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  const writes=[],errors=[],unexpected=[],operations=new Set();
+  const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
   let agreementUpdated=false,reminderReads=0,whatsAppAttempts=0;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
@@ -41,6 +41,15 @@ try{
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
    if(endpoint==='cancelaciones-admin'){
     if(action==='listar')return json({ok:true,solicitudes:[],legacy:[]});
+    if(action==='ejecutar_baja_cuenta'&&data.cliente_id===regular&&data.vista?.cliente_id===regular
+      &&data.confirmacion==='CANCELAR_CUENTA'&&/^[0-9a-f-]{36}$/.test(data.operacion_id)){
+     cancellations.push(data);return json({ok:true,resultado:{ok:true,cliente_id:regular,operacion_id:data.operacion_id,
+       renovaciones_tras_baja_centavos:0,retiro_externo:'pendiente_manual'}});
+    }
+    if(action==='prever_baja_cuenta'&&data.cliente_id===regular)
+     return json({ok:true,resultado:{ok:true,solo_lectura:true,cliente_id:regular,fecha_efectiva_simulada:today,
+       servicios:[{id:uid(700),nombre:'Prime Video',precio_registrado_centavos:4500}],accesos_activos:1,
+       saldo_ordinario_actual_centavos:0,saldo_exigible_b2_centavos:null,renovaciones_tras_baja_centavos:0,bloqueos:[]}});
     if(action!=='prever_baja_cuenta'||data.cliente_id!==id||Object.hasOwn(data,'origen')){
      unexpected.push({endpoint,action});return json({ok:false,error:'Unexpected cancellation write'},400);
     }
@@ -210,9 +219,19 @@ try{
   assert.equal(await dlg.getByLabel('Origen de la solicitud').count(),0);
   assert.match(await dlg.locator('#gx-account-cancel-result').innerText(),/166\.60[\s\S]*117\.60[\s\S]*Renovaciones después de la baja/);
   await dlg.getByText('Hay un comprobante en revisión',{exact:true}).waitFor();
-  assert.equal(await dlg.getByRole('button',{name:/Confirmar baja|Hacer efectiva/}).count(),0);
+  assert.equal(await dlg.getByRole('button',{name:/Sí, cancelar cuenta|Hacer efectiva/}).count(),0);
   await button('Volver al expediente').click();
   await dlg.getByRole('heading',{name:'Perfil B2 Local',exact:true}).waitFor();
+  await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
+  await page.locator('[data-client="'+regular+'"]').first().click();
+  await dlg.getByRole('heading',{name:'Perfil mensual Local',exact:true}).waitFor();
+  await dlg.locator('summary[aria-label="Más acciones"]').click();
+  await button('Cancelar cuenta').click();
+  await dlg.getByText('¿Estás seguro de cancelar esta cuenta?',{exact:true}).waitFor();
+  assert.equal(cancellations.length,0);
+  await button('Sí, cancelar cuenta').click();
+  await dlg.getByText('Cuenta cancelada en GOXION. Sin renovaciones futuras.',{exact:true}).waitFor();
+  assert.equal(cancellations.length,1);
   assert.equal(writes.length,6);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
   console.log('Admin promociones, prepago y deuda por periodo '+width+'px PASS');await page.close();
  }

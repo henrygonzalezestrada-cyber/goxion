@@ -30,3 +30,9 @@ Comparar Admin, Finanzas, Index y Mi Espacio contra el mismo estado oficial; int
 - La consulta autenticada muestra los precios registrados por contrato, los accesos activos, el saldo ordinario del motor, el saldo B2 exigible cuando es verificable y los casos a conciliar. $0 se refiere solo a renovaciones después de una baja; no sustituye el saldo actual.
 - No se guarda la solicitud ni se ofrece un botón de baja efectiva en esta entrega. La próxima fase debe separar el cargo vencido de la renovación no devengada y confirmar todo bajo bloqueo transaccional.
 - Se probó la función SQL con Postgres aislado y datos sintéticos. El motor financiero en dichas pruebas entrega resultados de ejemplo con el contrato de producción; queda pendiente la integración en una base QA con el esquema y el motor completos.
+
+## Segunda entrega: ejecución candidata
+- Henry aprobó el resumen y autorizó el despliegue oficial después de verificar la ejecución. No se autorizó cancelar cuentas concretas.
+- Admin confirma con «Sí, cancelar cuenta». La única RPC vuelve a comparar servicios, precios, accesos, fecha y saldo, bloquea cambios, conserva el historial y audita actor, fecha y operación. El reintento de la misma operación no cancela dos veces. No crea pagos ni reembolsos.
+- Un B2 futuro solo retira proyecciones intactas y deja un respaldo en auditoría; no retira cargos exigibles, comprobantes, abonos, convenios ni coberturas. No libera automáticamente perfiles en las plataformas externas.
+- Validación aislada: vista desactualizada, roles, deuda, evidencia, reversión completa, mensual y B2 futuro. Validación previa a publicar: ejecutar la prueba con el motor completo en la base QA, comprobar alta/cobro/suspensión/baja individual y verificar el nuevo bundle en navegador. Sin cambios de producción mientras no pasen esas comprobaciones.

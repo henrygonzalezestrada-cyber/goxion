@@ -39,8 +39,8 @@ if(process.env.GX_PGLITE_MODULE){
   await db.exec(`
    create role anon; create role authenticated; create role service_role;
    create table public.clientes(id uuid primary key,pago_en_revision boolean);
-   create table public.cliente_servicios(id uuid,cliente_id uuid,nombre text,activo boolean,monto numeric);
-   create table public.cliente_accesos(cliente_id uuid,activo boolean);
+   create table public.cliente_servicios(id uuid,cliente_id uuid,nombre text,activo boolean,monto numeric,updated_at timestamptz default now());
+   create table public.cliente_accesos(cliente_id uuid,activo boolean,id uuid default gen_random_uuid(),updated_at timestamptz default now());
    create table public.goxion_b2_ciclos(id uuid,cliente_id uuid,estado text);
    create table public.goxion_b2_cargos(id uuid,ciclo_id uuid,liquidado boolean);
    create table public.goxion_b2_abonos_aprobados(cargo_id uuid);
@@ -91,5 +91,58 @@ if(process.env.GX_PGLITE_MODULE){
   const inventory=await db.query('select count(*)::integer n from public.cliente_servicios where activo');
   assert.equal(inventory.rows[0].n,5);
   console.log('Admin baja integral: Postgres aislado verificó 8 escenarios, permisos y no escritura.');
+  await db.exec(`
+    reset role;
+    alter table public.goxion_b2_ciclos add column periodo date;
+    alter table public.goxion_b2_cargos add column fecha_vencimiento date, add column mora_generada_centavos bigint default 0,
+      add column mora_pendiente_centavos bigint default 0, add column descuento_comercial_centavos bigint default 0;
+    alter table public.goxion_b2_comprobantes add column ciclo_id uuid;
+    alter table public.goxion_b2_prorrogas add column ciclo_id uuid;
+    alter table public.pagos_parciales add column periodo date;
+    create table public.goxion_b2_regimen_cliente(cliente_id uuid,activo boolean);
+    create table public.goxion_b2_comprobante_aplicaciones(cargo_id uuid);
+    create table public.goxion_b2_f4_eventos(ciclo_id uuid);
+    create table public.goxion_b2_atribuciones_comerciales(cliente_id uuid,periodo date);
+    create table public.goxion_b2_auditoria(cliente_id uuid,entidad_id uuid,despues jsonb,antes jsonb,accion text,entidad text,ocurrido_en timestamptz);
+    create table public.pagos(cliente_id uuid,estado text,periodo date);
+    create function public.goxion_periodo_pago_canonico(date) returns date language sql stable as 'select $1';
+    create function public.goxion_b2_desactivar_cliente(uuid,boolean,text,text) returns jsonb
+      language sql as 'update public.goxion_b2_regimen_cliente set activo=false where cliente_id=$1;
+        select jsonb_build_object(''regimen_activo'',false)';
+    create or replace function public.goxion_hibrido_contrato_unico_v1(uuid,date) returns jsonb language sql stable
+      as 'select case when valor->>''fixture_post_conflicto''=''true'' or exists(select 1 from public.cliente_servicios where cliente_id=$1 and activo)
+        then valor else valor||jsonb_build_object(''total_pendiente_centavos'',0) end
+        from public.fixture_estado_financiero where cliente_id=$1';
+    grant select,insert,update,delete on all tables in schema public to service_role;
+  `);
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261219025735_cancelacion_integral_ejecucion_admin.sql',import.meta.url),'utf8'));
+  const execute=(c,op,v)=>
+    db.query("select public.goxion_admin_ejecutar_baja_cuenta_v1($1,$2,$3,'admin:qa') r",[c,op,JSON.stringify(v)]).then(q=>q.rows[0].r);
+  await db.exec('set role authenticated'); await assert.rejects(()=>execute(id,i(70),a),/permission denied/);
+  await db.exec("set role service_role");
+  await db.query("update public.cliente_accesos set updated_at=updated_at+interval '1 second' where cliente_id=$1 and activo",[id]);
+  await assert.rejects(()=>execute(id,i(70),a),/BAJA_CUENTA_VISTA_CAMBIO/);
+  await assert.rejects(async()=>execute(review,i(71),await pre(review)),/BAJA_CUENTA_REQUIERE_REVISION/);
+  await db.query("insert into public.goxion_b2_regimen_cliente values ($1,true)",[later]);
+  await db.query("insert into public.goxion_b2_ciclos values ($1,$2,'pendiente',current_date)",[i(34),later]);
+  await db.query("insert into public.goxion_b2_cargos (id,ciclo_id,liquidado,fecha_vencimiento) values ($1,$2,false,current_date+7)",[i(35),i(34)]);
+  await db.query("insert into public.goxion_b2_f4_eventos values ($1)",[i(34)]);
+  await assert.rejects(async()=>execute(later,i(72),await pre(later)),/BAJA_CUENTA_CICLO_CON_MOVIMIENTOS/);
+  await db.query("delete from public.goxion_b2_f4_eventos where ciclo_id=$1",[i(34)]);
+  await db.query(`update public.fixture_estado_financiero set valor=valor||'{"fixture_post_conflicto":true}'::jsonb where cliente_id=$1`,[later]);
+  await assert.rejects(async()=>execute(later,i(72),await pre(later)),/BAJA_CUENTA_SALDO_POSTERIOR_NO_CONCILIADO/);
+  assert.equal((await db.query('select count(*)::int n from public.goxion_b2_cargos where id=$1',[i(35)])).rows[0].n,1);
+  assert.equal((await pre(later)).servicios.length,1);
+  await db.query("update public.fixture_estado_financiero set valor=valor-'fixture_post_conflicto' where cliente_id=$1",[later]);
+  const latest=await pre(id), future=await pre(later);
+  assert.equal((await execute(id,i(70),latest)).servicios_desactivados,1);
+  assert.equal((await execute(id,i(70),latest)).repetida,true);
+  assert.equal((await execute(later,i(72),future)).renovaciones_tras_baja_centavos,0);
+  assert.equal((await db.query('select count(*)::int n from public.goxion_b2_cargos where id=$1',[i(35)])).rows[0].n,0);
+  assert.equal((await db.query('select count(*)::int n from public.goxion_b2_auditoria')).rows[0].n,2);
+  assert.equal((await db.query('select count(*)::int n from public.cliente_servicios where cliente_id=$1',[id])).rows[0].n,2);
+  assert.equal((await db.query('select count(*)::int n from public.pagos')).rows[0].n,0);
+  console.log('Ejecución en Postgres aislado: permisos, cambios concurrentes de vista, adeudos, movimientos, rollback, mensual, B2 futuro e idempotencia.');
+
  }finally{await db.close();}
 }
