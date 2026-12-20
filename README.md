@@ -10,6 +10,10 @@ Aplicación web de GOXION para clientes, soporte y administración.
 
 Sitio oficial: https://henrygonzalezestrada-cyber.github.io/goxion/
 
+## Estado vigente · 19 de diciembre de 2026
+
+[Inventario único de cierre](docs/GOXION_INVENTARIO_CIERRE_VIGENTE_2026-12-19.md): seis puntos Admin, B2 y transición Ayuda→Index publicados; estabilización cerrada. Los 31 PR antiguos fueron archivados sin fusionar, y dos incidencias históricas cerradas. Las ideas de innovación sin ejecución y restricciones se distinguen expresamente de los pendientes. No repetir QA aprobada ni reabrir por documentos antiguos.
+
 ## Qué está en producción y dónde probar
 
 Referencia revisada el 18 de diciembre de 2026 sobre `cd62b38` (PR #259). La oficial es la versión **publicada** de `main`. Para decidir si un cambio ya llegó, comprobar el commit de la publicación de Pages y la aceptación de ese recorrido. Un PR antiguo abierto, un nombre con «preview» o un documento de una entrega anterior no determina ese estado.
@@ -35,9 +39,9 @@ La entrega financiera tiene [cierre definitivo el 17 de diciembre](docs/GOXION_C
 | Referencia histórica | Estado comprobado de la entrega |
 |---|---|
 | A4 · Promociones, paquetes y prepagos | Implementados. Prepago y comprobantes mixtos activados en el cierre financiero. |
-| A5–A6 · Gestión y restricciones | La acreditación permite elegir fecha, periodo y conceptos cuando corresponde. Existe retiro individual de servicio. Los rótulos generales no identifican una incidencia adicional. La cancelación total solicitada externamente queda en la lista nueva. |
+| A5–A6 · Gestión y restricciones | La acreditación permite elegir fecha, periodo y conceptos cuando corresponde. Existe retiro individual de servicio. Los rótulos generales no identifican una incidencia adicional. La cancelación total solicitada externamente quedó publicada en #264. |
 | A7–A8 · Recuperación y rendimiento | Pruebas de reintento, saldo obsoleto y respuestas tardías documentadas en el flujo de cobros. Mejora de velocidad aceptada por el titular. |
-| A9 · Automatizaciones | El [recordatorio manual](docs/GOXION_ADMIN_RECORDATORIO_MANUAL_2026-12-04.md) tiene corrección de espera y reintento. Copiar el texto sin teléfono es una mejora posterior. |
+| A9 · Automatizaciones | El [recordatorio manual](docs/GOXION_ADMIN_RECORDATORIO_MANUAL_2026-12-04.md) tiene corrección de espera y reintento. Copiar el texto sin teléfono quedó publicado en #262. |
 | A10 · Coherencia | Flujo de envío de comprobante y acreditación aceptado. Recorrido Lealtad y cupón de Misión juntos en multifecha certificado e instalado el 19/dic; [registro](docs/GOXION_B2_LEALTAD_MISIONES_QA_2026-12-19.md). |
 | A11–A12 · Certificación y publicación | Cierre financiero documentado. Para la versión con el cobro adaptable pasaron [Integridad](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/50354006461), [publicación de Index](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/50354006385) y [Pages](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/50354004101). |
 
@@ -46,13 +50,13 @@ El cierre corresponde a los flujos citados. Los títulos A5, A6, A7, A9 y A10 ab
 **Histórico de mejoras de Admin acordadas el 18/dic.** Lista original de requisitos; no interpretar automáticamente como pendientes.
 
 1. Lista de clientes: mostrar $0 después de liquidar y sumar únicamente saldos vencidos y los que vencen dentro de siete días, con la mora del motor. Aplicar por cargo también en multifecha.
-2. Cancelación desde Admin, incluida la recibida por WhatsApp: al hacerse efectiva liberar los servicios, dejar el próximo cobro en $0 y conservar el historial. La suspensión mantiene su función de pausa.
+2. Cancelación desde Admin, incluida la recibida por WhatsApp: al hacerse efectiva liberar los servicios, dejar el próximo cobro en $0 y conservar el historial. La suspensión mantiene su función de pausa. **Publicado #264, confirmado por Henry.**
 3. Prioridad de la lista: vencidos, vencen hoy, próximos siete días y después los demás.
 4. Recordatorios: copiar mensaje incluso sin teléfono y ofrecer textos según el estado. WhatsApp disponible con número.
-5. Costos: calcular costo mensual por cantidad de cuentas madre, costo y periodicidad. La fecha de renovación del proveedor es opcional para esta estimación. Distinguir egreso registrado y costo estimado.
+5. Costos: calcular costo mensual por cantidad de cuentas madre, costo y periodicidad. La fecha de renovación del proveedor es opcional para esta estimación. Distinguir egreso registrado y costo estimado. **Publicado #267.**
 6. Alta de servicio: elegir entre usar la fecha de alta o indicar otra fecha de pago. **Cerrado y publicado 19/dic**, [PR #268 y registro](docs/GOXION_ADMIN_ALTA_FECHA_2026-12-19.md).
 
-**Puntos 1, 3 y 4 · candidato en pruebas.** Solo la lista muestra vencidos y cargos hasta el día +7. Ordena vencidos, hoy, próximos siete días y el resto. Usa importes, mora y acuerdos del motor; no cambia Inicio, la ficha, el selector de pagos ni el estado de cuenta. En recordatorios, copiar está disponible aun sin teléfono; WhatsApp requiere un número válido. Pruebas focales: `node scripts/admin-feed-siete-dias.test.mjs` y `node scripts/admin-recordatorio-copiar.test.mjs`.
+**Puntos 1, 3 y 4 · publicados en PR #262.** Solo la lista muestra vencidos y cargos hasta el día +7. Ordena vencidos, hoy, próximos siete días y el resto. Usa importes, mora y acuerdos del motor; no cambia Inicio, la ficha, el selector de pagos ni el estado de cuenta. En recordatorios, copiar está disponible aun sin teléfono; WhatsApp requiere un número válido. Pruebas focales: `node scripts/admin-feed-siete-dias.test.mjs` y `node scripts/admin-recordatorio-copiar.test.mjs`.
 
 La ventana de siete días corresponde únicamente a la lista de Admin. Consultar los registros individuales y las publicaciones antes de reabrir una tarea.
 
