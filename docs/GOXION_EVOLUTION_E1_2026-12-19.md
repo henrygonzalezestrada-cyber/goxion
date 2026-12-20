@@ -56,3 +56,13 @@ Espejo en revisión de Henry. Recursos 37f3c6d8afbc4a87fa3091e2edb59799be2a0418 
 ## E1l · 20 de diciembre · Beneficios a la vista (en revisión)
 
 Candidato c70c8c06285ef3d9e4827541fc3d1bf238ce8734 en ayuda-espejo-feed-v2.html. Las dos listas con iconos 3D reemplazan las pestañas de E1k. Entrada única al desplazarse, sin rotación automática y con movimiento reducido. Lealtad compara 4 y 9 pagos (3 % y 6 %) sin simulador. Se recupera el número grueso de referidos. Comprobadas sintaxis del bloque, unicidad de identificadores e integridad del bloque privado. Pendiente valoración en iPhone. Sin cambios en la oficial.
+
+## E1m · 20 de diciembre · Lectura y movimiento (en revisión)
+
+Solo ayuda-espejo-feed-v2.html, candidato 550d2e58a16d6108dab90dbae58fa68d7c3489f0. Se conservan los tres motivos visibles. Desenfoque con máscara gradual bajo el texto de motivos y referidos. Lealtad mantiene ambos descuentos, sin líneas y con reflejos animados. Mi Espacio recupera una tarjeta de cristal con cuatro escenas en una cuadrícula común, temporizador de 6.5 s, pausa, gestos y teclado. La navegación manual detiene el avance. Se respeta movimiento reducido y visibilidad. Sin dependencias nuevas. Bloque privado idéntico. Pendiente valoración en Safari físico. Sin publicación en la oficial.
+
+Referencias consultadas y decisiones de diseño
+- [60fps](https://60fps.design/shots/google-photos-feature-intro-swipe-interaction) y el ejemplo SwiftUI Card Back Flip. Separar la transición del objeto y la lectura, evitando un giro completo.
+- [MotionSites](https://motionsites.co/blog/3d-website-prompts). Limitar movimiento por sección y suspenderlo fuera de pantalla.
+- [Design Spells](https://designspells.com/spells/contributors-carousel-in-spotify-songdna). Agrupar elementos relacionados dentro de un espacio estable.
+- [Prompt Motion](https://prompt-motion.com/mengto-a7f4679) y [StepWindow](https://github.com/MengTo/Skills/blob/main/agent-skills/web-design/html-demo/scripts/StepWindow.jsx). Un solo reloj para el contenido y pausa explícita. Implementación propia sin React.
