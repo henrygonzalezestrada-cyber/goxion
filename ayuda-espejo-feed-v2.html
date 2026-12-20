@@ -90,7 +90,7 @@
 
 #view-inicio .reveal{transition:opacity .39s ease,transform .49s cubic-bezier(.22,.82,.24,1)}
 #view-inicio .reveal:not(.active){transform:translateY(14px)}
-#view-inicio .section-title{font-size:17px;letter-spacing:-.035em;line-height:1.3;color:#e3e6ef;font-weight:650;margin-bottom:12px}
+#view-inicio .section-title{text-transform:none;font-size:17px;letter-spacing:-.035em;line-height:1.3;color:#e3e6ef;font-weight:650;margin-bottom:12px}
 #view-inicio .hiw-grid{gap:1px;overflow:hidden;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.04),transparent),rgba(8,8,12,.32);margin-bottom:29px}
 #view-inicio .hiw-step{border-radius:0;background:transparent;box-shadow:none;min-height:80px;backdrop-filter:none;-webkit-backdrop-filter:none;padding:15px 16px}
 #view-inicio .hiw-step+.hiw-step{box-shadow:inset 0 1px rgba(255,255,255,.055)}
@@ -134,6 +134,7 @@
 #gx-orbit .go-art{display:flex;align-items:center;justify-content:center;width:89%;height:89%;pointer-events:none;transition:scale .42s cubic-bezier(.2,.82,.25,1);transform-style:preserve-3d}
 #gx-orbit .go-art img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:22%;box-shadow:0 15px 30px rgba(0,0,0,.35),0 1px 0 #ffffff30;user-select:none}
 #gx-orbit .go-art.pair img{width:57%;transform:translateY(-11%) rotate(-8deg)}
+#gx-orbit .go-art.pair.triple img{width:39%}
 #gx-orbit .go-art.pair img+img{transform:translate(-9%,12%) rotate(7deg)}
 #gx-orbit.go-expanded .go-rail{min-height:calc(var(--tile) + 96px)}
 #gx-orbit.go-expanded .go-tile[aria-current=true] .go-art{scale:1.23}
@@ -1066,7 +1067,7 @@ function orbit(offset){
  }
 }
 function fold(open){
- box.classList.toggle('go-expanded',open);detail.hidden=!open;expand.setAttribute('aria-expanded',String(open));expand.textContent=open?'Cerrar':'Ver planes';
+ box.classList.toggle('go-expanded',open);detail.hidden=!open;expand.setAttribute('aria-expanded',String(open));expand.textContent=open?'Cerrar':combos?'Ver oferta':'Ver planes';
  if(open&&detail.animate&&!motion.matches)detail.animate([{opacity:.3,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
 }
 function update(i){
@@ -1074,6 +1075,14 @@ function update(i){
  selected=i;const g=groups[i];lastKey=g.key;
  tiles.forEach((t,k)=>t.setAttribute('aria-current',String(i===k)));
  box.style.setProperty('--tint',colors[g.id]||'#473679');name.textContent=g.label;
+ q('#go-open').textContent=g.promo?'Ver promoción en el catálogo':'Abrir en el catálogo';
+ if(g.promo){
+  price.textContent=[g.amount,g.state||g.saving].filter(Boolean).join(' · ');
+  plans.replaceChildren();
+  const line=document.createElement('div');line.className='go-plan';
+  line.textContent=[g.promo.querySelector('.gx-promo-offer-title')?.textContent,g.duration].filter(Boolean).join(' · ')||'Consulta las condiciones en el catálogo.';
+  plans.append(line);expand.hidden=false;return
+ }
  const available=g.plans.filter(p=>Number(p.disponibles)>0);
  const amounts=available.filter(p=>p.precio!=null&&Number.isFinite(+p.precio)).map(p=>+p.precio);
  price.textContent=!available.length?'Sin cupo por ahora':amounts.length?(available.length>1?'Desde ':'')+money(Math.min(...amounts)):'Consultar precio';
@@ -1082,7 +1091,7 @@ function update(i){
   const line=document.createElement('div'),title=document.createElement('span'),value=document.createElement('b');
   line.className='go-plan';title.textContent=p.nombre;
   value.textContent=Number(p.disponibles)>0?(p.precio!=null&&Number.isFinite(+p.precio)?money(p.precio):'Consultar'):'Sin cupo';
-  line.append(title,value);plans.append(line)
+  if(g.plans.length===1&&String(p.nombre).trim()===g.label.trim()){line.textContent=+p.disponibles>0?'Cupos disponibles: '+p.disponibles:'Consulta la disponibilidad en el catálogo.'}else line.append(title,value);plans.append(line)
  });
  expand.hidden=false;
 }
@@ -1117,6 +1126,17 @@ function render(){
    return {key:g.id+p.nombre,id:g.id,label:p.nombre,images:match?[g.img,match.img]:[g.img],plans:[p]}
   })
  });
+ if(combos){
+  const promos=[...document.querySelectorAll('#gx-promo-showcase:not([hidden]) #gx-promo-deck article.is-combo')];
+  promos.forEach(card=>{
+   const read=sel=>card.querySelector(sel)?.textContent.trim()||'';
+   const images=[...card.querySelectorAll('.gx-promo-card-logos img')].map(el=>el.src);
+   const label=read('.gx-promo-platform-name'),amount=read('.gx-promo-primary-value'),saving=read('.gx-promo-saving'),duration=read('.gx-promo-detail-facts strong');
+   const action=card.querySelector('[data-gx-promo-action]'),state=action?.dataset.contractEnabled==='0'?action.dataset.contractLabel:'';
+   if(images.length<2||!label)return;
+   groups.push({key:'promo-'+label,id:'max',label,images,promo:card,amount,state,saving,duration,plans:[]})
+  })
+ }
  const order=['disney','netflix','prime','max','youtube','crunchyroll','vix'];
  const rank=g=>order.includes(g.id)?order.indexOf(g.id):100;
  if(!combos)groups.sort((a,b)=>rank(a)-rank(b));
@@ -1130,7 +1150,7 @@ function render(){
  }
  tiles=groups.map((g,i)=>{
   const t=document.createElement('button'),art=document.createElement('span');t.type='button';t.className='go-tile';t.setAttribute('aria-label',g.label);
-  art.className='go-art'+(g.images.length>1?' pair':'');g.images.forEach(url=>art.append(img(url)));t.append(art);
+  art.className='go-art'+(g.images.length>2?' pair triple':g.images.length>1?' pair':'');g.images.forEach(url=>art.append(img(url)));t.append(art);
   t.addEventListener('click',()=>{if(i===selected)fold(detail.hidden);else move(i)});
   t.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tiles.length-1:Math.max(0,Math.min(tiles.length-1,i+(e.key==='ArrowRight'?1:-1)));tiles[n].focus({preventScroll:true});move(n)});
   rail.append(t);return t
@@ -1150,6 +1170,11 @@ function route(g){
  const filters=document.getElementById('gx-catalog-filters');
  filters?.querySelector(g&&combos?'[data-e1-combos]':'.gx-catalog-filter-chip')?.click();
  if(!g)return;
+ if(g.promo){
+  if(!g.promo.isConnected)return;
+  const dot=document.querySelector('#gx-promo-dots [data-gx-promo-dot="'+g.promo.dataset.gxPromoIndex+'"]');dot?.click();
+  requestAnimationFrame(()=>{g.promo.focus({preventScroll:true});g.promo.scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})});return
+ }
  const card=document.getElementById('brand-card-'+g.id),head=card?.querySelector('.brand-header');if(!head)return;
  if(!card.classList.contains('expanded'))head.click();
  const n=window.catalogGroups[g.id]?.plans.indexOf(g.plans.find(p=>+p.disponibles>0)||g.plans[0]);
@@ -1157,6 +1182,8 @@ function route(g){
  requestAnimationFrame(()=>{head.focus({preventScroll:true});head.scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})})
 }
 q('#go-all').addEventListener('click',()=>route(null));q('#go-open').addEventListener('click',()=>route(groups[selected]));
+const promoDeck=document.getElementById('gx-promo-deck');
+if(promoDeck)new MutationObserver(()=>{if(combos){if(root.classList.contains('active'))render();else pending=true}}).observe(promoDeck,{childList:true});
 new MutationObserver(()=>{if(root.classList.contains('active'))render();else pending=true}).observe(catalog,{childList:true});
 new MutationObserver(()=>{if(root.classList.contains('active')&&pending)render()}).observe(root,{attributes:true,attributeFilter:['class']});
 if(typeof ResizeObserver==='function'){let width=0;new ResizeObserver(()=>{if(rail.clientWidth&&width!==rail.clientWidth){width=rail.clientWidth;move(selected,true)}}).observe(rail)}
