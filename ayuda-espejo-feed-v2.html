@@ -223,15 +223,39 @@
 #view-inicio #gf-rewards{background:linear-gradient(112deg,#07526c,#10324e 33%,#263468 60%,#402965 83%,#1d4262);background-size:180% 100%;background-position:36% 50%;text-shadow:0 1px 5px #03091670}
 #view-inicio .gf-pair div{color:#b9faff}
 #view-inicio .gf-pair div+div{color:#eedfff}
+/* E1p · Tres focos de color se mezclan en la cifra. La luz se desvanece antes del texto. */
+#view-inicio .gf-invite .gf-free{position:relative;isolation:isolate;min-width:64px}
+#view-inicio .gf-invite .gf-free b{font-size:clamp(84px,23vw,96px);line-height:1;letter-spacing:-.055em}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
- #view-inicio .gf-invite .gf-free b{background:linear-gradient(125deg,#b4fcff 8%,#6bddfc 30%,#7899ff 51%,#b3cdff 73%,#87ecff 94%);background-size:205% 140%;background-position:40% 50%;background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+ #view-inicio .gf-invite .gf-free b,#view-inicio .gf-invite .gf-free::before{
+  background-color:#8074ff;
+  background-image:radial-gradient(ellipse 34% 31% at center,#83fff5 0%,#57edfbe6 21%,#57edfb69 59%,#57edfb00 100%),
+   radial-gradient(ellipse 33% 36% at center,#efbaff 0%,#de9dfff5 25%,#ce94ff75 62%,#ce94ff00 100%),
+   radial-gradient(ellipse 35% 32% at center,#459aff 8%,#558fffcc 45%,#558fff00 100%);
+  background-size:190% 204%,202% 186%,195% 210%;
+  background-position:66% 79%,35% 13%,29% 52%;
+  background-repeat:no-repeat;
+ }
+ #view-inicio .gf-invite .gf-free b{background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+ #view-inicio .gf-invite .gf-free::before{
+  content:"";position:absolute;inset:-14px -13px 9px;pointer-events:none;z-index:-1;opacity:.21;
+  -webkit-mask-image:radial-gradient(ellipse closest-side,#000 0%,#0007 48%,transparent 100%);
+  mask-image:radial-gradient(ellipse closest-side,#000 0%,#0007 48%,transparent 100%);
+ }
+}
+@keyframes gf-mesh{
+ 0%,100%{background-position:66% 79%,35% 13%,29% 52%;background-size:190% 204%,202% 186%,195% 210%}
+ 24%{background-position:34% 56%,71% 25%,52% 83%;background-size:176% 185%,218% 192%,176% 210%}
+ 51%{background-position:54% 18%,59% 84%,28% 54%;background-size:205% 201%,196% 213%,190% 174%}
+ 74%{background-position:84% 47%,43% 60%,65% 13%;background-size:188% 172%,185% 184%,218% 192%}
 }
 @keyframes gf-fuse{from{background-position:5% 35%}to{background-position:94% 65%}}
 @media(prefers-reduced-motion:no-preference){
- #view-inicio #gf-rewards.gf-lit,#view-inicio .gf-invite.gf-lit .gf-free b{animation:gf-fuse 8s ease-in-out infinite alternate}
- #view-inicio .gf-invite.gf-lit .gf-free b{animation-duration:4.6s}
+ #view-inicio #gf-rewards.gf-lit{animation:gf-fuse 8s ease-in-out infinite alternate}
+ #view-inicio .gf-invite .gf-free b,#view-inicio .gf-invite .gf-free::before{animation:gf-mesh 9s cubic-bezier(.37,.05,.57,.97) infinite paused}
+ #view-inicio .gf-invite.gf-lit .gf-free b,#view-inicio .gf-invite.gf-lit .gf-free::before{animation-play-state:running}
 }
-@media(forced-colors:active){#view-inicio .gf-invite .gf-free b{color:CanvasText}}
+@media(forced-colors:active){#view-inicio .gf-invite .gf-free b{color:CanvasText}#view-inicio .gf-invite .gf-free::before{display:none}}
 
 #view-inicio #guest-action-card{padding:18px;margin:30px 0 4px}
 #view-inicio .gf-space-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -274,15 +298,12 @@
  --welcome-surface:linear-gradient(116deg,#7847df 0%,#9843c9 44%,#c33985 79%,#d63f67 100%);
  background-image:radial-gradient(ellipse 34% 170% at var(--gx-touch,22%) var(--gy-touch,-40%),#fff3,transparent 95%),var(--welcome-surface)!important;
 }
-#view-inicio .btn-shimmer.gx-welcome-trigger:not(.gx-welcome-source-active)::before{animation:none;transform:none;inset:0;width:100%;background:linear-gradient(165deg,#fff2,transparent 49%);pointer-events:none}
 #view-inicio .gx-welcome-trigger:active{filter:brightness(1.08)}
 #gx-welcome-morph-shell{box-shadow:0 12px 40px #35173c47!important}
 #btn-login-submit.gx-success{animation:none!important;background:linear-gradient(110deg,#113736,#142f38)!important;color:#b6f9de!important}
 #btn-login-submit.gx-success::before{content:"";display:inline-block;border:0;width:19px;height:19px;margin:0 8px 0 0;vertical-align:middle;transform:none;background:currentColor;clip-path:polygon(4% 52%,14% 42%,39% 66%,86% 17%,96% 27%,39% 86%);animation:e1o-check .36s ease-out both}
 @keyframes e1o-check{from{opacity:0;transform:translateY(2px) scale(.65)}65%{opacity:1;transform:scale(1.08)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:no-preference){
- body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition-timing-function:cubic-bezier(.23,.86,.26,1.075)}
- body:not(.gx-v2-client-session) #gxn-nav .gxn-tab-label{transition:opacity .22s ease,max-width .38s cubic-bezier(.2,.8,.2,1),transform .48s cubic-bezier(.24,1.34,.38,1)}
  #view-inicio .go-showcase.go-expanded .go-plan{animation:e1o-line .38s .12s backwards}
  #view-inicio .go-showcase.go-expanded .go-plan:nth-child(2){animation-delay:.17s}
  #view-inicio .go-showcase.go-expanded .go-plan:nth-child(n+3){animation-delay:.21s}
@@ -1534,22 +1555,7 @@ if(typeof IntersectionObserver==='function'&&!motion.matches){
  trigger.addEventListener('pointerleave',()=>{
   trigger.style.removeProperty('--gx-touch');trigger.style.removeProperty('--gy-touch');
  });
- const nav=document.getElementById('gxn-nav');
- if(nav){
-  let selected=nav.querySelector('[aria-current="page"]');
-  new MutationObserver(()=>{
-   const next=nav.querySelector('[aria-current="page"]');
-   if(!next||next===selected)return;
-   const prev=selected;selected=next;
-   if(!prev||motion.matches||document.body.classList.contains('gx-v2-client-session')||!next.animate)return;
-   const direction=Math.sign(prev.offsetLeft-next.offsetLeft);
-   next.querySelector('.gxn-emoji')?.animate([
-    {transform:'translateX('+direction*8+'px) scale(.94)'},
-    {transform:'translateX('+(-direction*2)+'px) scale(1.13)',offset:.62},
-    {transform:'translateX(0) scale(1.09)'}
-   ],{duration:460,easing:'cubic-bezier(.24,.71,.25,1)'});
-  }).observe(nav,{subtree:true,attributeFilter:['aria-current']});
- }
+
 }
 // Trazos originales del paquete PulsoIcon 6.2.0 (CityPulso, ISC), ya integrado en GOXION.
  // Una sola respuesta expresiva al entrar cada paso al viewport; las otras superficies conservan su runtime.
