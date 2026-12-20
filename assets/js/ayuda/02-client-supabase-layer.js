@@ -479,7 +479,7 @@ function goxionViewModelAdapter(data) {
                 renderizarSoporteDinamico(globalClientesData);
 
                 errorMsg.style.display = "none";
-                setLoginState("gx-success", "Acceso confirmado");
+                setLoginState("gx-success", "✓ Validación exitosa");
 
                 const guestCard = document.getElementById("guest-action-card");
                 if (guestCard) guestCard.style.display = "none";
