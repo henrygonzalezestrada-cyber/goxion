@@ -320,7 +320,6 @@
                 : `
                     <button type="button" class="gx-catalog-filter-chip active" onclick="gxSetCatalogFilter('all',this)">Todos</button>
                     <button type="button" class="gx-catalog-filter-chip" onclick="gxSetCatalogFilter('available',this)">Disponibles</button>
-                    <button type="button" class="gx-catalog-filter-chip" data-e1-combos onclick="gxSetCatalogFilter('combos',this)">Con combos</button>
                   `;
         }
 
@@ -343,8 +342,7 @@
                 const matchesFilter =
                     gxCatalogActiveFilter === 'all' ||
                     (gxCatalogActiveFilter === 'available' && card.dataset.gxAvailable === '1') ||
-                    (gxCatalogActiveFilter === 'recommended' && card.dataset.gxRecommended === '1') ||
-                    (gxCatalogActiveFilter === 'combos' && card.dataset.gxCombo === '1');
+                    (gxCatalogActiveFilter === 'recommended' && card.dataset.gxRecommended === '1');
 
                 const show = matchesText && matchesFilter;
                 card.style.display = show ? '' : 'none';
@@ -535,8 +533,7 @@
                      data-gx-owned="${brand.gxOwned ? '1' : '0'}"
                      data-gx-recommended="${brand.gxRecommended ? '1' : '0'}"
                      data-gx-available="${brand.gxAvailable ? '1' : '0'}"
-                     data-gx-tag="${brandTag || ''}"
-                     data-gx-combo="${brand.plans.some(p => /\bcombo\b|\s\+\s|(?:netflix|disney\+?|max|hbo|prime|spotify|youtube|vix)\s*\+\s*(?:netflix|disney|hbo|max|prime|spotify|youtube|vix)/i.test(p.nombre || '')) ? '1' : '0'}">
+                     data-gx-tag="${brandTag || ''}">
                     <div class="brand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleBrandCard('${bKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBrandCard('${bKey}');}">
                         <div class="brand-header-left">
                             <img src="${brand.img}" class="brand-logo-img" onerror="this.src='logo2.PNG'">
