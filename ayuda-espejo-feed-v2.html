@@ -176,32 +176,55 @@
 #view-inicio .gf-story h3{font-size:20px;font-weight:650;line-height:1.23;letter-spacing:-.035em;color:#f2f5fb;margin:0 0 9px}
 #view-inicio .gf-story p{color:#bcc6d6;font-size:13px;line-height:1.55;margin:0}
 #view-inicio .gf-story button{border:0;background:none;color:#9de1eb;font:inherit;font-size:12px;font-weight:600;min-height:42px;cursor:pointer}
-#view-inicio #gf-rewards{
- position:relative;overflow:hidden;isolation:isolate;padding:22px 20px 9px;margin:0 0 12px;
- background:radial-gradient(ellipse at 95% 0%,rgba(148,112,248,.19),transparent 72%),linear-gradient(115deg,rgba(19,44,54,.72),rgba(22,19,40,.8))!important;
- box-shadow:0 15px 36px #0003
-}
-#view-inicio #gf-rewards p{color:#d0d7e6}
-#view-inicio .gf-levels{display:flex;position:relative;justify-content:space-between;gap:12px;align-items:flex-end;margin:19px 0 4px}
-#view-inicio .gf-levels div{display:grid;gap:4px;font-size:12px;color:#e1e8f4;line-height:1.45}
-#view-inicio .gf-levels div:last-child{text-align:right}
-#view-inicio .gf-levels strong{color:#a4eff2;font-size:clamp(38px,10vw,50px);letter-spacing:-.055em;line-height:1.07}
-#view-inicio .gf-levels div:last-child strong{color:#d3bfff}
-#view-inicio .gf-levels svg{position:absolute;left:28%;top:6px;width:44%;height:40px;overflow:visible}
-#view-inicio .gf-levels path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.3,.6,.3,1) .2s}
-#view-inicio .active .gf-levels path{stroke-dashoffset:0}
+/* E1j · precio del perfil y referencia mensual */
+#view-inicio .go-benefits{font-size:14px;color:#e7ebf2;padding:0 0 8px}
+#view-inicio .go-benefits p{font-size:13px;line-height:1.5;color:#c9d3e0;margin:4px 0}
+#view-inicio .go-cost{margin-top:17px;font-variant-numeric:tabular-nums}
+#view-inicio .go-cost>div{display:flex;position:relative;justify-content:space-between;gap:10px;color:#bcc7da;font-size:12px;line-height:1.45;margin:12px 0;padding-bottom:10px}
+#view-inicio .go-cost>div:after{content:"";width:var(--cost);position:absolute;bottom:0;left:0;height:4px;border-radius:6px;background:#677384;transform-origin:left;transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.78,.25,1) .15s}
+#view-inicio .go-expanded .go-cost>div:after{transform:scaleX(1)}
+#view-inicio .go-cost>div:first-child:after{background:#8ae5e3}
+#view-inicio .go-cost b{color:#f0f4ff}
+#view-inicio .go-cost p{color:#96e9e2;font-size:17px;font-weight:600;letter-spacing:-.03em;margin-bottom:0}
+#view-inicio .go-cost small{color:#a4b1c3;font-size:11px}
+/* La selección conserva la altura al cambiar de escena. */
+#view-inicio .gf-why{margin-bottom:20px}
+#view-inicio .gf-tabs{display:grid;grid-template-columns:repeat(3,1fr);position:relative;box-shadow:inset 0 -1px #ffffff14}
+#view-inicio .gf-tabs:after{content:"";position:absolute;bottom:0;width:33.333%;height:2px;background:linear-gradient(90deg,transparent,#86e0ee 28% 72%,transparent);transform:translateX(calc(var(--current,0)*100%));transition:transform .43s cubic-bezier(.2,.78,.2,1)}
+#view-inicio .gf-tabs button{color:#acb5c7;font-size:13px;min-height:46px}
+#view-inicio .gf-tabs button[aria-selected=true]{color:#a0e9f0}
+#view-inicio .gf-demos{display:grid;align-items:center;overflow:hidden}
+#view-inicio .gf-demos [role=tabpanel]{grid-area:1/1;display:grid;grid-template-columns:29% 1fr;gap:16px;align-items:center;padding:22px 4px;transition:opacity .35s,transform .48s cubic-bezier(.2,.8,.2,1)}
+#view-inicio .gf-demos [inert]{opacity:0;transform:translateY(12px);pointer-events:none}
+#view-inicio .gf-demos svg{width:100%;max-width:152px;overflow:visible;transition:transform .52s cubic-bezier(.2,.8,.2,1)}
+#view-inicio .gf-demos [inert] svg{transform:translateX(-12px) scale(.9)}
+#view-inicio .gf-float{transition:transform .62s cubic-bezier(.2,.8,.2,1)}
+#view-inicio [inert] .gf-float{transform:translateY(16px)}
+#view-inicio .gf-demos h4{font-size:17px;line-height:1.25;color:#f5f6fc;letter-spacing:-.03em;margin:0 0 7px}
+#view-inicio .gf-demos p{font-size:13px;line-height:1.5}
+#view-inicio .gf-demos button{padding:0}
 #view-inicio .gf-free{font-weight:700;line-height:1.05}
-#view-inicio .gf-why{padding:20px 18px 8px}
-#view-inicio .gf-why .gf-question{position:relative;text-align:left;width:100%;color:#f3f6fc;font-size:14px;font-weight:550;min-height:53px;padding:10px 32px 10px 0;line-height:1.4}
-#view-inicio .gf-question:after,#view-inicio .gf-question:before{position:absolute;content:"";right:4px;top:50%;width:13px;height:1.5px;background:#a3e4ea;border-radius:2px;transition:transform .38s ease}
-#view-inicio .gf-question[aria-expanded=false]:after{transform:rotate(90deg)}
-#view-inicio .gf-question[aria-expanded=true]{color:#a3e4ea}
-#view-inicio .gf-answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.23,.72,.25,1),opacity .28s;opacity:0}
-#view-inicio .gf-answer>div{min-height:0;overflow:hidden}
-#view-inicio .gf-answer p{padding:0 8px 15px 0}
-#view-inicio .gf-question[aria-expanded=true]+.gf-answer{grid-template-rows:1fr;opacity:1}
-#view-inicio .gf-answer+.gf-question{box-shadow:inset 0 1px #ffffff10}
-@media(prefers-reduced-motion:reduce){#view-inicio .gf-levels path{stroke-dashoffset:0}#view-inicio .gf-story *,#view-inicio .gf-question:after{transition:none!important}}
+#view-inicio #gf-rewards{padding:22px 20px 10px;isolation:isolate;overflow:hidden;position:relative;margin-bottom:12px;background:linear-gradient(115deg,#10222ce8,#17152be8)!important;box-shadow:0 15px 36px #0003}
+#view-inicio #gf-rewards:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at var(--stage,38%) 100%,#68d7e71c,transparent 63%),radial-gradient(ellipse at 100% 5%,#966af22b,transparent 60%)}
+#view-inicio #gf-rewards p{color:#c7d1e1}
+#view-inicio .gf-read{display:flex;align-items:center;gap:20px;margin:15px 0 0;font-variant-numeric:tabular-nums}
+#view-inicio .gf-read output{font-size:clamp(45px,12vw,60px);letter-spacing:-.065em;font-weight:650;line-height:1.25;color:#a4eff2;transition:color .32s}
+#view-inicio .gf-top output{color:#dfc7ff}
+#view-inicio .gf-read div{display:grid;gap:2px;font-size:14px}
+#view-inicio .gf-read span{color:#bdc7da;font-size:12px}
+#view-inicio .gf-scale{position:relative;height:46px;display:flex;align-items:center}
+#view-inicio .gf-ticks{position:absolute;inset:0 10px;display:flex;align-items:center;justify-content:space-between}
+#view-inicio .gf-ticks i{height:12px;border-radius:3px;width:2px;background:#7c839a;transition:background .3s,height .3s}
+#view-inicio .gf-ticks i:is(:nth-child(4),:last-child){height:24px}
+#view-inicio .gf-ticks i.on{background:#a6eeef}
+#view-inicio .gf-scale input{display:block;appearance:none;-webkit-appearance:none;position:relative;width:100%;height:44px;margin:0;background:transparent;border:none;padding:0;cursor:pointer;box-shadow:none}
+#view-inicio #gf-months::-webkit-slider-runnable-track{height:3px;border-radius:10px;background:linear-gradient(90deg,#9ce9ed var(--stage),#ffffff30 var(--stage))}
+#view-inicio #gf-months::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin-top:-9px;background:#efffff;box-shadow:0 0 0 5px #9de9ff20,0 2px 9px #0006;border-radius:50%}
+#view-inicio #gf-months::-moz-range-track{background:#ffffff42;height:3px}
+#view-inicio #gf-months::-moz-range-progress{background:#a4e3ed}
+#view-inicio #gf-months::-moz-range-thumb{height:20px;width:20px;background:#efffff;border:0;border-radius:50%}
+#view-inicio .gf-milestones{display:flex;justify-content:space-between;font-size:12px;color:#d5ddee;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){#view-inicio .gf-story *,#view-inicio .gf-tabs:after{transition:none!important}}
 #view-inicio .gf-invite{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;padding:16px 3px 0}
 #view-inicio .gf-free{display:flex;flex-direction:column;align-items:center;font-size:64px;color:#ccafff;letter-spacing:-.04em}
 #view-inicio .gf-free span{font-size:12px;letter-spacing:0;line-height:1.5}
@@ -473,15 +496,16 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="hiw-desc">Paga una vez que tengas tu acceso.</div>
 </div>
 </div>
-<section class="gf-story gf-why feature-card reveal"><h3>¿Por qué elegir GOXION?</h3>
-<button type="button" class="gf-question" aria-expanded="true" aria-controls="gf-why-0">¿Cuándo hago mi primer pago?</button><div class="gf-answer" id="gf-why-0"><div><p>Primero recibes el acceso a tu servicio. Después haces el pago y puedes consultar tu recibo en Mi Espacio.</p></div></div>
-<button type="button" class="gf-question" aria-expanded="false" aria-controls="gf-why-1">¿Cómo llevo el control de mis servicios?</button><div class="gf-answer" id="gf-why-1" inert><div><p>En Mi Espacio puedes revisar tus fechas de pago, consultar recibos y ver tu historial de renovaciones.</p></div></div>
-<button type="button" class="gf-question" aria-expanded="false" aria-controls="gf-why-2">¿Qué pasa si falla mi acceso?</button><div class="gf-answer" id="gf-why-2" inert><div><p>Inicia sesión, entra en Soporte y elige la plataforma para reportar la falla. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación según la garantía.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></div>
-</section>
-<section class="gf-story gf-loyalty feature-card reveal" id="gf-rewards"><h3>Tu lealtad tiene recompensa</h3><p>Con cada pago puntual avanzas hacia un descuento.</p>
-<div class="gf-levels"><div><strong>3%</strong><span>4 pagos seguidos</span></div>
-<svg viewBox="0 0 140 40" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="gf-level-light"><stop stop-color="#90edf0"/><stop offset="1" stop-color="#c9aaff"/></linearGradient></defs><path d="M4 33C78 33 55 7 136 7" pathLength="1" stroke="url(#gf-level-light)" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="33" r="3" fill="#90edf0"/><circle cx="136" cy="7" r="3" fill="#d8bfff"/></svg>
-<div><strong>6%</strong><span>9 pagos seguidos</span></div></div>
+<section class="gf-story gf-why reveal" aria-labelledby="gx-reasons"><h3 id="gx-reasons">¿Por qué elegir GOXION?</h3>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="gx-film" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8eeeff" stop-opacity=".55"/><stop offset=".6" stop-color="#498cba" stop-opacity=".27"/><stop offset="1" stop-color="#9877ff" stop-opacity=".36"/></linearGradient></defs></svg>
+<div class="gf-tabs" role="tablist" aria-labelledby="gx-reasons"><button type="button" role="tab" id="gf-tab-0" aria-selected="true" tabindex="0" aria-controls="gf-show-0">Acceso</button><button type="button" role="tab" id="gf-tab-1" aria-selected="false" tabindex="-1" aria-controls="gf-show-1">Recibos</button><button type="button" role="tab" id="gf-tab-2" aria-selected="false" tabindex="-1" aria-controls="gf-show-2">Garantía</button></div>
+<div class="gf-demos"><div id="gf-show-0" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-0"><svg viewBox="0 0 140 120" aria-hidden="true"><rect x="14" y="25" width="108" height="74" rx="14" fill="url(#gx-film)" stroke="#b9f1ff55"/><path d="M28 43h32M28 80h16m6 0h16m6 0h16" stroke="#c4eef799" stroke-width="3" stroke-linecap="round"/><g class="gf-float"><circle cx="96" cy="56" r="28" fill="#102c38" stroke="#99edff99"/><path d="M89 44v24l19-12z" fill="#a6f8f4"/></g></svg><div><h4>Primero recibes tu acceso</h4><p>Elige tu plan. Cuando te entreguemos el acceso, haces tu primer pago.</p></div></div><div id="gf-show-1" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-1" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(-9 70 60)"><rect x="25" y="19" width="76" height="90" rx="8" fill="url(#gx-film)"/></g><g class="gf-float"><path d="M42 11h72v93l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6z" fill="#243747" stroke="#bcf8ff66"/><path d="M54 32h27M54 46h47M54 58h34" stroke="#b8dfef99" stroke-width="3" stroke-linecap="round"/><path d="m78 78 6 6 13-14" fill="none" stroke="#8df1d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Tus pagos dejan constancia</h4><p>En Mi Espacio puedes consultar tus recibos, revisar fechas de pago y seguir tus renovaciones.</p></div></div><div id="gf-show-2" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-2" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M70 9Q95 23 113 24v31q0 32-43 55Q27 87 27 55V24Q49 22 70 9Z" fill="url(#gx-film)" stroke="#a3ebff77"/><g class="gf-float"><path d="M47 39h49a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H68l-13 9v-9h-8a8 8 0 0 1-8-8V47a8 8 0 0 1 8-8Z" fill="#192d42" stroke="#bff7ff88"/><path d="m62 56 7 7 13-14" fill="none" stroke="#9cf4eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Si falla tu acceso, repórtalo</h4><p>En Soporte, elige la plataforma y reporta la falla. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></div></div></section>
+<section class="gf-story gf-loyalty feature-card reveal" id="gf-rewards">
+<h3>Tu lealtad tiene recompensa</h3>
+<p>Desliza para ver cuánto puedes ahorrar con tus pagos puntuales.</p>
+<div class="gf-read"><output for="gf-months" id="gf-discount">3%</output><div><strong id="gf-count">4 pagos seguidos</strong><span id="gf-next">5 más para llegar al 6%</span></div></div>
+<div class="gf-scale"><div class="gf-ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><input type="range" id="gf-months" value="4" min="1" max="9" step="1" aria-label="Ejemplo de pagos consecutivos a tiempo" aria-valuetext="4 pagos, 3% de descuento"></div>
+<div class="gf-milestones"><span>4 pagos · 3%</span><span>9 pagos · 6%</span></div>
 <button type="button" onclick="openModal('modal-lealtad')">Cómo conservar tu racha ›</button></section>
 <section class="gf-story gf-invite reveal"><div class="gf-free">1<span>mes gratis</span></div><div><h3>Invita a un amigo</h3><p>Si es cliente nuevo y mantiene al menos dos perfiles elegibles pagados durante tres meses seguidos, puedes recibir una mensualidad gratis en el cuarto mes.</p><button type="button" onclick="openModal('modal-referidos')">Ver bases de referidos ›</button></div></section>
 
@@ -1116,6 +1140,25 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 const root=document.getElementById('view-inicio'), box=document.getElementById('gx-orbit'), catalog=document.getElementById('catalog-container');
 if(!root||!box||!catalog)return;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
+// La comparación pública solo usa el catálogo y las referencias vigentes de Mi Espacio.
+let referenceRequest;
+const data=window.GOXION_V2_DATA;
+function description(plan,id){
+ const own=String(plan.beneficios||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+ const base=typeof INFO_SERVICIOS!=='undefined'?INFO_SERVICIOS[id]:'';
+ const info=own||base||'';
+ const facts=[];
+ if(/perfil/i.test(info))facts.push(/\bPIN\b/i.test(info)?'Perfil con PIN':'Perfil individual');
+ if(/\b4K\b/i.test(info)&&!/sin 4k|no incluye 4k/i.test(info))facts.push('hasta 4K');
+ if(/dolby atmos/i.test(info))facts.push('Dolby Atmos');
+ if(/sin anuncios/i.test(info))facts.push('sin anuncios');
+ if(/descargas/i.test(info)&&!/sin descargas/i.test(info))facts.push('descargas');
+ if(facts.length>=2&&!/\b(?:standard|estándar|básico|con anuncios)\b/i.test(plan.nombre)){
+  const sentence=new Intl.ListFormat('es-MX',{type:'conjunction'}).format(facts);
+  return sentence[0].toUpperCase()+sentence.slice(1)+'.';
+ }
+ return (own||info.split(/(?<=\.)\s+/)[0]||plan.nombre);
+}
 function setup(box,offers){
  const q=s=>box.querySelector(s),rail=q('.go-rail'),name=q('.go-name'),price=q('.go-price'),expand=q('.go-expand'),detail=q('.go-detail'),plans=q('.go-plans');
  let groups=[],tiles=[],selected=-1,frame=0,lastKey='',pending=false;
@@ -1123,8 +1166,32 @@ const money=v=>'$'+Number(v).toLocaleString('es-MX',{maximumFractionDigits:2});
 const isCombo=p=>/\bcombo\b|\s\+\s|(?:netflix|disney\+?|max|hbo|prime|spotify|youtube|vix)\s*\+\s*(?:netflix|disney|hbo|max|prime|spotify|youtube|vix)/i.test(p.nombre||'');
 
 const dots=q('.go-dots'),badge=q('.go-badge');
+function compare(g){
+ const plan=g?.featured,slot=plans.querySelector('.go-compare');
+ if(!slot||!plan||!data||!Number.isFinite(+plan.precio)||+plan.precio<=0||slot.childElementCount)return;
+ if(/standard|est.ndar|b.sico|con anuncios|combo|cuenta completa|anual|trimestr/i.test(plan.nombre))return;
+ referenceRequest??=data.getPriceReferences().catch(()=>[]);
+ referenceRequest.then(refs=>{
+  if(!slot.isConnected||groups[selected]!==g||slot.childElementCount)return;
+  const result=data.savings({servicios:[{nombre:plan.nombre,monto:plan.precio}]},refs);
+  if(!result||!Number.isFinite(result.retail)||result.difference<=0)return;
+  const ref=result.entries[0].reference;
+  const chart=document.createElement('div');chart.className='go-cost';
+  const line=(label,amount,percent)=>{
+   const row=document.createElement('div'),caption=document.createElement('span'),value=document.createElement('b');
+   caption.textContent=label;value.textContent=money(amount);
+   row.style.setProperty('--cost',percent+'%');row.append(caption,value);chart.append(row);
+  };
+  line('Perfil GOXION',result.goxion,100*result.goxion/result.retail);
+  line('Suscripción completa · '+ref.plan,result.retail,100);
+  const foot=document.createElement('p');foot.textContent=money(result.difference)+' menos al mes';
+  const date=document.createElement('small');date.textContent='Referencia en MXN del '+new Date(ref.revisado_el+'T00:00:00Z').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  chart.append(foot,date);slot.append(chart);
+ });
+}
 function fold(open){
  box.classList.toggle('go-expanded',open);
+ if(open&&!offers)compare(groups[selected]);
  detail.hidden=false;detail.inert=!open;
  expand.setAttribute('aria-expanded',String(open));
  tiles[selected]?.setAttribute('aria-expanded',String(open));
@@ -1171,9 +1238,19 @@ function update(i){
  price.textContent=!available.length?'Sin cupo por ahora':amounts.length?(available.length>1?'Desde ':'')+money(Math.min(...amounts)):'Consultar precio';
  plans.replaceChildren();
  const summary=document.createElement('div');
- summary.className='go-plan';
- summary.textContent=available.length>1?available.length+' planes con cupo':available.length?('Disponible · '+available[0].nombre):'Sin cupo por ahora';
+ if(!offers&&available.length){
+  const candidate=available.find(p=>p.precio!=null&&+p.precio===Math.min(...amounts))||available[0];
+  g.featured=candidate;
+  const title=document.createElement('b'),desc=document.createElement('p'),comparison=document.createElement('div');
+  summary.className='go-benefits';comparison.className='go-compare';
+  title.textContent=candidate.nombre;desc.textContent=description(candidate,g.id);
+  if(candidate.nombre!==g.label)summary.append(title);
+  summary.append(desc,comparison);
+ }else{
+  summary.className='go-plan';summary.textContent=available.length?'Disponible · '+available[0].nombre:'Sin cupo por ahora';
+ }
  plans.append(summary);
+ if(!offers&&box.classList.contains('go-expanded'))compare(g);
  expand.hidden=false;
 }
 function paint(){
@@ -1258,7 +1335,7 @@ function route(g){
  }
  const card=document.getElementById('brand-card-'+g.id),head=card?.querySelector('.brand-header');if(!head)return;
  if(!card.classList.contains('expanded'))head.click();
- const n=window.catalogGroups[g.id]?.plans.indexOf(g.plans.find(p=>+p.disponibles>0)||g.plans[0]);
+ const n=window.catalogGroups[g.id]?.plans.indexOf(g.featured||g.plans.find(p=>+p.disponibles>0)||g.plans[0]);
  const pill=card.querySelectorAll('.plan-pill')[n];if(pill&&!pill.disabled)pill.click();
  requestAnimationFrame(()=>{head.focus({preventScroll:true});head.scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})})
 }
@@ -1278,15 +1355,37 @@ render();
 }
 setup(box,false);
 setup(document.getElementById('gx-offers'),true);
-const reasons=root.querySelectorAll('.gf-question');
-reasons.forEach(btn=>btn.addEventListener('click',()=>{
- const opening=btn.getAttribute('aria-expanded')!=='true';
- reasons.forEach(b=>{
-  const active=opening&&b===btn;
-  b.setAttribute('aria-expanded',String(active));
-  document.getElementById(b.getAttribute('aria-controls')).inert=!active;
+const tabs=[...root.querySelectorAll('.gf-tabs [role=tab]')];
+function selectReason(n){
+ tabs.forEach((tab,i)=>{
+  const chosen=i===n,panel=document.getElementById(tab.getAttribute('aria-controls'));
+  tab.tabIndex=chosen?0:-1;tab.setAttribute('aria-selected',String(chosen));
+  panel.inert=!chosen;panel.setAttribute('aria-hidden',String(!chosen));
  });
-}));
+ tabs[0].parentNode.style.setProperty('--current',n);
+}
+tabs.forEach((tab,i)=>{
+ tab.addEventListener('click',()=>selectReason(i));
+ tab.addEventListener('keydown',e=>{
+  const n={Home:0,End:2,ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3}[e.key];
+  if(typeof n!=='number')return;
+  e.preventDefault();selectReason(n);tabs[n].focus();
+ });
+});
+const slider=root.querySelector('#gf-months'),reward=root.querySelector('#gf-rewards');
+function previewStreak(){
+ const n=Number(slider.value),pct=n>=9?6:n>=4?3:0;
+ const left=(n<4?4:9)-n,percent=reward.querySelector('output');
+ reward.style.setProperty('--stage',((n-1)/8*100)+'%');
+ reward.classList.toggle('gf-top',n===9);
+ reward.querySelectorAll('.gf-ticks i').forEach((i,k)=>i.classList.toggle('on',k<n));
+ if(percent.textContent!==pct+'%'&&!motion.matches&&percent.animate)percent.animate([{opacity:.42,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+ percent.textContent=pct+'%';
+ reward.querySelector('#gf-count').textContent=n===1?'1 pago puntual':n+' pagos seguidos';
+ reward.querySelector('#gf-next').textContent=n===9?'Descuento máximo':left+' más para llegar al '+(n<4?3:6)+'%';
+ slider.setAttribute('aria-valuetext',n+(n===1?' pago, ':' pagos, ')+pct+'% de descuento');
+}
+slider.addEventListener('input',previewStreak);previewStreak();
 // Trazos originales del paquete PulsoIcon 6.2.0 (CityPulso, ISC), ya integrado en GOXION.
  // Una sola respuesta expresiva al entrar cada paso al viewport; las otras superficies conservan su runtime.
  if(typeof IntersectionObserver==='function'){
