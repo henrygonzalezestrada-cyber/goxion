@@ -352,7 +352,14 @@
             });
 
             const empty = document.getElementById('gx-catalog-empty');
-            if (empty) empty.hidden = visible > 0;
+            if (empty) {
+                empty.hidden = visible > 0;
+                const noCombos = gxCatalogActiveFilter === 'combos' && !cards.some(card => card.dataset.gxCombo === '1');
+                const heading = empty.querySelector('strong');
+                const hint = empty.querySelector('small');
+                if (heading) heading.textContent = noCombos ? 'Por ahora no hay combos publicados' : 'No encontramos coincidencias';
+                if (hint) hint.textContent = noCombos ? 'Selecciona Todos para explorar las plataformas individuales.' : 'Prueba con otro nombre o cambia el filtro.';
+            }
         }
 
         function cargarCatalogo(data) {
