@@ -66,7 +66,7 @@
 #view-inicio .btn-shimmer.gx-welcome-trigger:not(.gx-welcome-source-active)::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation-duration:4.8s}
 #view-inicio .btn-shimmer.gx-welcome-trigger:hover{box-shadow:0 8px 22px rgba(126,65,200,.21);transform:none}
 #view-inicio .btn-shimmer.gx-welcome-trigger:active{transform:scale(.98)}
-#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,.go-scene,#guest-action-card){
+#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,#guest-action-card){
  background:rgba(8,8,12,.371)!important;-webkit-backdrop-filter:blur(11.75px) saturate(1);backdrop-filter:blur(11.75px) saturate(1);
  border:1px solid rgba(255,255,255,.035)!important;border-radius:19px;
  box-shadow:0 15px 36px rgba(0,0,0,.23),inset 0 0 0 100vmax rgba(255,255,255,.046);color:#f4f7ff
@@ -107,7 +107,7 @@
 #view-inicio .go-showcase .go-expand,#view-inicio .go-showcase .go-open{background:rgba(255,255,255,.12);border-radius:30px;font-size:12px;font-weight:600;padding:0 16px;min-height:44px;white-space:nowrap;color:#eafaff}
 #view-inicio .go-showcase .go-expand:after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg);margin-left:9px;transition:transform .32s}
 #view-inicio .go-showcase .go-expand[aria-expanded=true]:after{transform:translateY(1px) rotate(225deg)}
-#view-inicio .go-showcase .go-plan{font-size:12px;line-height:1.6;padding:11px 0;box-shadow:inset 0 1px #ffffff12;color:#dbe1eb}
+#view-inicio .go-showcase .go-plan{font-size:12px;line-height:1.6;padding:11px 0;color:#dbe1eb}
 #view-inicio .go-showcase .go-plan b{color:#eef2fa;font-weight:550;text-align:right;overflow-wrap:anywhere}
 #view-inicio .go-plan span{color:#bac3d2;flex:none}
 #view-inicio .go-showcase .go-plan:nth-last-child(2) b{color:#94e5df}
@@ -138,7 +138,7 @@
 #view-inicio .go-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 #view-inicio .go-showcase .go-head h2{margin:0}
 #view-inicio .go-showcase .go-all{min-height:44px;font-size:13px;font-weight:550;color:#a6e7ee;padding:0 4px}
-#view-inicio .go-scene{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden}
+#view-inicio .go-scene{background:rgba(6,6,10,.72);border:0;border-radius:0;box-shadow:none;container-type:inline-size;position:relative;isolation:isolate;overflow:hidden}
 #view-inicio .go-art{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden}
 #view-inicio .go-pane{position:relative;flex:1;min-width:0;overflow:hidden;display:grid;place-items:center;background:#08080c}
 #view-inicio .go-pane img{position:absolute;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%;transform:scale(1);transition:transform var(--unfold,550ms ease)}
@@ -219,22 +219,28 @@
 #view-inicio :is(.gf-why,.gf-invite) p{color:#d1d6e1}
 #view-inicio #gf-rewards{position:relative;isolation:isolate;overflow:hidden;padding:21px 6% 8px;border-radius:20px;margin-bottom:24px;background:linear-gradient(118deg,#0a1c26,#13142a 54%,#251844)}
 #view-inicio #gf-rewards p{color:#d9dfed}
-#view-inicio #gf-rewards::before,#view-inicio #gf-rewards::after{content:"";position:absolute;inset:-30%;pointer-events:none;z-index:-1;animation:gf-water 12s ease-in-out infinite alternate paused}
-#view-inicio #gf-rewards::before{background:radial-gradient(ellipse 24% 13% at 34% 60%,#6cfaff30,transparent 95%),radial-gradient(ellipse 38% 26% at 35% 69%,#009fa844,transparent),radial-gradient(ellipse 30% 41% at 73% 36%,#ad63ff54,transparent)}
-#view-inicio #gf-rewards::after{background:radial-gradient(ellipse 20% 6% at 59% 63%,#a8a3ff34,transparent),radial-gradient(ellipse 35% 16% at 71% 70%,#9557ff47,transparent),radial-gradient(ellipse 24% 11% at 24% 32%,#7de5ff29,transparent);animation-duration:8s;animation-direction:alternate-reverse}
-@keyframes gf-water{0%{transform:translate3d(-8%,-7%,0) rotate(-17deg) scale(1.08,.9)}50%{transform:translate3d(5%,6%,0) rotate(12deg) scale(.9,1.18)}100%{transform:translate3d(12%,-4%,0) rotate(-7deg) scale(1.16,1)}}
-@media(prefers-reduced-motion:no-preference){#view-inicio #gf-rewards.gf-lit::before,#view-inicio #gf-rewards.gf-lit::after{animation-play-state:running}}
+#view-inicio #gf-rewards canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.91}
+#view-inicio #gf-rewards{ text-shadow:0 1px 6px #060718a6}
+#view-inicio .gf-pair div{color:#b9faff}
+#view-inicio .gf-pair div+div{color:#eedfff}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ #view-inicio .gf-invite .gf-free b{background:radial-gradient(ellipse at 40% 45%,#f6fdff 1%,#90fafa 12%,transparent 34%) 0% 0%/235% 214%,radial-gradient(ellipse at 52% 52%,#fff 0%,#e7c0ff 18%,transparent 42%) 90% 100%/230% 247%,linear-gradient(145deg,#8ecbff,#ac89ff 62%,#f5d7ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:gf-pearl 6s ease-in-out infinite alternate paused}
+ #view-inicio .gf-invite.gf-lit .gf-free b{animation-play-state:running}
+}
+@keyframes gf-pearl{0%{background-position:10% 0%,100% 60%,center}48%{background-position:64% 55%,12% 75%,center}100%{background-position:24% 96%,67% 5%,center}}
+@media(forced-colors:active){#view-inicio .gf-invite .gf-free b{color:CanvasText}}
+
 #view-inicio #guest-action-card{padding:18px;margin:30px 0 4px}
 #view-inicio .gf-space-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #view-inicio .gf-space-head h3{margin:0}
 #view-inicio .gf-controls{display:flex;align-items:center}
 #view-inicio .gf-controls[hidden]{display:none}
 #view-inicio .gf-controls button:not(.btn-primary){display:grid;place-items:center;width:26px;color:#d5dee7}
-#view-inicio .gf-controls .gf-pause:not(.btn-primary){width:36px}
+
 #view-inicio .gf-controls .gf-dot:before{content:"";width:6px;height:6px;background:#ffffff54;border-radius:6px;transition:width .35s,background .35s}
 #view-inicio .gf-controls [aria-current=true]:before{background:#a8e9ef;width:15px}
-#view-inicio .gf-pause:before{content:"";width:4px;height:12px;border-inline:3px solid;box-sizing:content-box}
-#view-inicio .gf-pause[data-stopped=true]:before{width:0;height:0;border:7px solid transparent;border-left:10px solid;margin-left:7px}
+
+
 #view-inicio .gf-slides{margin:12px 0 23px}
 #view-inicio .gf-slides.gf-ready{gap:0;touch-action:pan-y pinch-zoom}
 #view-inicio .gf-ready li{grid-area:1/1;grid-template-columns:clamp(74px,22vw,118px) minmax(0,1fr);gap:14px}
@@ -530,7 +536,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <button type="button" onclick="openModal('modal-lealtad')">Cómo conservar tu racha ›</button></section>
 <section class="gf-story gf-invite reveal"><div class="gf-free"><b>1</b><span>mes gratis</span></div><div><h3>Invita a un amigo</h3><p>Si es cliente nuevo y paga al menos dos perfiles elegibles durante tres meses seguidos, puedes recibir una mensualidad gratis en el cuarto mes.</p><button type="button" onclick="openModal('modal-referidos')">Ver bases de referidos ›</button></div></section>
 <section class="gf-story" id="guest-action-card" aria-roledescription="carrusel" aria-labelledby="gx-space-preview">
-<div class="gf-space-head"><h3 id="gx-space-preview">Mi Espacio</h3><div class="gf-controls" hidden><button type="button" class="gf-pause" aria-label="Pausar beneficios"></button></div></div>
+<div class="gf-space-head"><h3 id="gx-space-preview">Mi Espacio</h3><div class="gf-controls" hidden></div></div>
 <ul class="gf-benefits gf-slides" role="list">
 <li><span class="gf-art" data-icon="wallet" aria-hidden="true"></span><div><h4>Tus servicios y tu ahorro</h4><p>Revisa tus plataformas activas y cuánto ahorras al mes.</p></div></li>
 <li><span class="gf-art" data-icon="calender" aria-hidden="true"></span><div><h4>Próximos pagos</h4><p>Consulta la fecha y el importe de cada renovación.</p></div></li>
@@ -1380,24 +1386,64 @@ if(typeof IntersectionObserver==='function'&&!motion.matches){
  },{threshold:.45});
  root.querySelectorAll('.gf-why .gf-art,.gf-pair dd,.gf-free b').forEach(el=>appear.observe(el));
 }
-// E1m · una tarjeta, un temporizador, sin desplazar las acciones.
+// E1n · una tarjeta, un temporizador, sin desplazar las acciones.
 {
  const card=root.querySelector('#guest-action-card'), water=root.querySelector('#gf-rewards');
- const deck=card.querySelector('.gf-slides'), items=Array.from(deck.children), controls=card.querySelector('.gf-controls'), pause=controls.querySelector('.gf-pause');
- let at=0,timer,visible=false,lit=false,stopped=motion.matches,hover=false,start=null;
+ const deck=card.querySelector('.gf-slides'), items=Array.from(deck.children), controls=card.querySelector('.gf-controls');
+ let at=0,timer,visible=false,lit=false,focused=false,hover=false,start=null;
+ // E1n · Campo de color deformado en dos pasos, sin vídeo ni filtros a pantalla completa.
+ const film=document.createElement('canvas');
+ film.width=196;film.height=108;film.setAttribute('aria-hidden','true');
+ const ink=film.getContext('2d',{alpha:false});
+ const pixels=ink?.createImageData(film.width,film.height);
+ let frame=0,last=0,phase=1.4;
+ function paint(t){
+  const data=pixels.data,{sin,cos}=Math;
+  let k=0;
+  for(let j=0;j<108;j++){
+   const y=j/108, wave=sin(y*5+t*.83),swirl=cos(y*3.6-t*.71);
+   for(let i=0;i<196;i++){
+    const x=i/196;
+    const a=6*x+1.55*wave+.74*sin(4*x+5*y-t);
+    const b=5*y+1.35*sin(5*x-t*.64)+.65*swirl;
+    const u=a+.96*sin(b+t*.68),v=b+1.18*cos(a-t*.41);
+    const flow=sin(u+t*.52)+.72*cos(v-t*.7)+.29*sin(2*u+v+t);
+    const edge=1/(1+24*flow*flow), pool=.5+.5*sin(v+.72*u+t);
+    const mix=Math.min(1,Math.max(0,x*1.38-.2+.24*sin(v+t*.43)));
+    const l=(.32+.54*pool+.55*edge)*(.46+.54*y);
+    data[k++]=8+(6+85*mix)*l+edge*12;
+    data[k++]=12+(86-55*mix)*l+edge*13;
+    data[k++]=26+(96+46*mix)*l+edge*23;
+    data[k++]=255;
+   }
+  }
+  ink.putImageData(pixels,0,0);
+ }
+ function tick(now){
+  if(now-last>=49){phase+=Math.min(now-last,85)*.00043;last=now;paint(phase)}
+  frame=requestAnimationFrame(tick);
+ }
+ function light(on){
+  if(!ink)return;
+  if(on&&!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+  if(!on&&frame){cancelAnimationFrame(frame);frame=0}
+ }
+ if(ink){paint(phase);water.prepend(film)}
+ const invite=root.querySelector('.gf-invite');
+ let invited=false;
  const dots=items.map((item,i)=>{
   const dot=document.createElement('button');dot.type='button';dot.className='gf-dot';
   dot.setAttribute('aria-label','Mostrar '+item.querySelector('h4').textContent);
-  dot.addEventListener('click',()=>{stopped=true;show(i);});controls.insertBefore(dot,pause);return dot;
+  dot.addEventListener('click',()=>{show(i);});controls.append(dot);return dot;
  });
  function sync(){
   clearTimeout(timer);
   const active=!document.hidden && root.classList.contains('active');
-  water.classList.toggle('gf-lit',lit && active && !motion.matches);
-  pause.dataset.stopped=String(stopped);
-  pause.setAttribute('aria-label',stopped?'Reproducir beneficios':'Pausar beneficios');
-  deck.setAttribute('aria-live',stopped?'polite':'off');
-  if(active && visible && !hover && !stopped && !start)timer=setTimeout(()=>show(at+1),6500);
+  light(lit && active && !motion.matches);
+  invite.classList.toggle('gf-lit',invited && active && !motion.matches);
+  const auto=active && visible && !hover && !focused && !motion.matches && !start;
+  deck.setAttribute('aria-live',auto?'off':'polite');
+  if(auto)timer=setTimeout(()=>show(at+1),5000);
  }
  function show(index,init=false){
   const next=(index+items.length)%items.length, dir=index<at?-1:1;
@@ -1414,25 +1460,26 @@ if(typeof IntersectionObserver==='function'&&!motion.matches){
   }
   at=next;sync();
  }
- pause.addEventListener('click',()=>{stopped=!stopped;sync()});
+
  deck.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;sync()}});
  deck.addEventListener('pointerleave',()=>{hover=false;sync()});
  deck.addEventListener('pointerdown',e=>{if(e.isPrimary){start=[e.clientX,e.clientY];deck.setPointerCapture(e.pointerId);sync()}});
  deck.addEventListener('pointerup',e=>{
   if(!start||!e.isPrimary)return;
   const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.35){stopped=true;show(at+(dx<0?1:-1))}else sync();
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.35){show(at+(dx<0?1:-1))}else sync();
  });
  deck.addEventListener('pointercancel',()=>{start=null;sync()});
- card.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stopped=true;show(at+(e.key==='ArrowRight'?1:-1));dots[at].focus()}});
- card.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==pause){stopped=true;sync()}});
+ card.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1));dots[at].focus()}});
+ card.addEventListener('focusin',e=>{focused=e.target.matches(':focus-visible');sync()});
+ card.addEventListener('focusout',()=>{focused=false;sync()});
  document.addEventListener('visibilitychange',sync);
- motion.addEventListener('change',()=>{if(motion.matches)stopped=true;sync()});
+ motion.addEventListener('change',sync);
  if(typeof IntersectionObserver==='function'){
   const watch=new IntersectionObserver(entries=>{
-   for(const e of entries){const on=e.isIntersecting&&e.intersectionRatio>=.3;if(e.target===deck)visible=on;else lit=on}
+   for(const e of entries){const on=e.isIntersecting&&e.intersectionRatio>=.3;if(e.target===deck)visible=on;else if(e.target===invite)invited=on;else lit=on}
    sync()
-  },{threshold:[0,.3]});watch.observe(deck);watch.observe(water);
+  },{threshold:[0,.3]});watch.observe(deck);watch.observe(water);watch.observe(invite);
  }else visible=true;
  deck.classList.add('gf-ready');controls.hidden=false;show(0,true);
 }
