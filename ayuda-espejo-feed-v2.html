@@ -66,7 +66,7 @@
 #view-inicio .btn-shimmer.gx-welcome-trigger:not(.gx-welcome-source-active)::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation-duration:4.8s}
 #view-inicio .btn-shimmer.gx-welcome-trigger:hover{box-shadow:0 8px 22px rgba(126,65,200,.21);transform:none}
 #view-inicio .btn-shimmer.gx-welcome-trigger:active{transform:scale(.98)}
-#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,.go-scene){
+#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,.go-scene,#guest-action-card){
  background:rgba(8,8,12,.371)!important;-webkit-backdrop-filter:blur(11.75px) saturate(1);backdrop-filter:blur(11.75px) saturate(1);
  border:1px solid rgba(255,255,255,.035)!important;border-radius:19px;
  box-shadow:0 15px 36px rgba(0,0,0,.23),inset 0 0 0 100vmax rgba(255,255,255,.046);color:#f4f7ff
@@ -189,30 +189,58 @@
 #view-inicio .go-cost p{color:#96e9e2;font-size:17px;font-weight:600;letter-spacing:-.03em;margin-bottom:0}
 #view-inicio .go-cost small{color:#a4b1c3;font-size:11px}
 /* La selección conserva la altura al cambiar de escena. */
-/* E1l · Beneficios públicos en flujo continuo. */
+/* Beneficios públicos */
 #view-inicio .gf-art{display:block;width:100%;max-width:144px;justify-self:center;aspect-ratio:1;background:transparent center / contain no-repeat;filter:url(#gf-glacier);user-select:none;-webkit-user-select:none}
-#view-inicio #guest-action-card{padding:0;margin:32px 0 4px}
+
 #view-inicio .gf-entry{display:flex;gap:10px;margin:3px 0 0}
 #view-inicio .gf-entry button.btn-primary{margin:0;box-shadow:none!important;border:0!important;min-height:48px}
-#view-inicio :is(.gf-guide,.gf-invite){position:relative;isolation:isolate}
-#view-inicio :is(.gf-guide,.gf-invite)::before{content:"";position:absolute;inset:-14px -10px;pointer-events:none;z-index:-1;background:#06070dc4;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px);-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+
+
 #view-inicio .gf-benefits{margin:18px 0 23px;list-style:none;padding:0;display:grid;gap:22px}
 #view-inicio .gf-benefits li{display:grid;align-items:center;grid-template-columns:clamp(62px,19vw,94px) minmax(0,1fr);gap:clamp(14px,4vw,24px)}
 #view-inicio .gf-benefits h4{color:#f2f5fb;font-size:16px;font-weight:650;line-height:1.28;letter-spacing:-.025em;margin:0 0 4px;text-wrap:balance}
 #view-inicio .gf-story p{text-wrap:pretty}
 #view-inicio .gf-story button:not(.btn-primary){padding:0;text-align:left}
 #view-inicio .gf-story :focus-visible{outline:2px solid #95deee;outline-offset:2px}
-#view-inicio #gf-rewards{position:relative;isolation:isolate;overflow:hidden;padding:21px 6% 8px;border-radius:20px;margin-bottom:24px;background:radial-gradient(ellipse at 100% 95%,#58388677,transparent 64%),#131522ed;box-shadow:inset 0 0 0 1px #ffffff0d;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px)}
-#view-inicio #gf-rewards:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 145% 125%,transparent 0 8px,#c1b0ff24 9px,transparent 10px 14px);mask-image:linear-gradient(115deg,transparent 53%,black);-webkit-mask-image:linear-gradient(115deg,transparent 53%,black)}
+
+
 #view-inicio .gf-pair{margin:21px 0 7px;display:grid;grid-template-columns:1fr 1fr;text-align:center}
 #view-inicio .gf-pair div{display:flex;flex-direction:column-reverse;gap:6px;justify-content:flex-end;color:#a1ebf1}
-#view-inicio .gf-pair div+div{border-left:1px solid #ffffff1c;color:#d6bcff}
+#view-inicio .gf-pair div+div{color:#e0cbff}
 #view-inicio .gf-pair dt{font-size:12px;font-weight:500;color:#e4e7f3}
 #view-inicio .gf-pair dd{margin:0;font-size:clamp(48px,14vw,66px);font-weight:800;line-height:1;letter-spacing:-.06em}
 #view-inicio .gf-pair small{font-size:.55em;vertical-align:top;display:inline-block;margin:4px 0 0 4px}
 #view-inicio .gf-invite{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;padding:12px 3px 0}
 #view-inicio .gf-free{display:grid;text-align:center;gap:6px;color:#d1b7ff}
 #view-inicio .gf-free b{font:900 78px/.91 system-ui,sans-serif;letter-spacing:-.06em}
+/* E1m · Luz difusa únicamente bajo la lectura, sin panel de fondo. */
+#view-inicio :is(.gf-why,.gf-invite){position:relative;isolation:isolate;text-shadow:0 1px 4px #000,0 0 12px #0009}
+#view-inicio :is(.gf-why,.gf-invite)::before{content:"";position:absolute;pointer-events:none;inset:-12px -9px;z-index:-1;background:rgba(3,3,5,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);--fade:radial-gradient(ellipse 67% 68% at 59% 50%,black 40%,transparent 86%);mask-image:var(--fade);-webkit-mask-image:var(--fade)}
+#view-inicio :is(.gf-why,.gf-invite) p{color:#d1d6e1}
+#view-inicio #gf-rewards{position:relative;isolation:isolate;overflow:hidden;padding:21px 6% 8px;border-radius:20px;margin-bottom:24px;background:linear-gradient(118deg,#0a1c26,#13142a 54%,#251844)}
+#view-inicio #gf-rewards p{color:#d9dfed}
+#view-inicio #gf-rewards::before,#view-inicio #gf-rewards::after{content:"";position:absolute;inset:-30%;pointer-events:none;z-index:-1;animation:gf-water 12s ease-in-out infinite alternate paused}
+#view-inicio #gf-rewards::before{background:radial-gradient(ellipse 24% 13% at 34% 60%,#6cfaff30,transparent 95%),radial-gradient(ellipse 38% 26% at 35% 69%,#009fa844,transparent),radial-gradient(ellipse 30% 41% at 73% 36%,#ad63ff54,transparent)}
+#view-inicio #gf-rewards::after{background:radial-gradient(ellipse 20% 6% at 59% 63%,#a8a3ff34,transparent),radial-gradient(ellipse 35% 16% at 71% 70%,#9557ff47,transparent),radial-gradient(ellipse 24% 11% at 24% 32%,#7de5ff29,transparent);animation-duration:8s;animation-direction:alternate-reverse}
+@keyframes gf-water{0%{transform:translate3d(-8%,-7%,0) rotate(-17deg) scale(1.08,.9)}50%{transform:translate3d(5%,6%,0) rotate(12deg) scale(.9,1.18)}100%{transform:translate3d(12%,-4%,0) rotate(-7deg) scale(1.16,1)}}
+@media(prefers-reduced-motion:no-preference){#view-inicio #gf-rewards.gf-lit::before,#view-inicio #gf-rewards.gf-lit::after{animation-play-state:running}}
+#view-inicio #guest-action-card{padding:18px;margin:30px 0 4px}
+#view-inicio .gf-space-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#view-inicio .gf-space-head h3{margin:0}
+#view-inicio .gf-controls{display:flex;align-items:center}
+#view-inicio .gf-controls[hidden]{display:none}
+#view-inicio .gf-controls button:not(.btn-primary){display:grid;place-items:center;width:26px;color:#d5dee7}
+#view-inicio .gf-controls .gf-pause:not(.btn-primary){width:36px}
+#view-inicio .gf-controls .gf-dot:before{content:"";width:6px;height:6px;background:#ffffff54;border-radius:6px;transition:width .35s,background .35s}
+#view-inicio .gf-controls [aria-current=true]:before{background:#a8e9ef;width:15px}
+#view-inicio .gf-pause:before{content:"";width:4px;height:12px;border-inline:3px solid;box-sizing:content-box}
+#view-inicio .gf-pause[data-stopped=true]:before{width:0;height:0;border:7px solid transparent;border-left:10px solid;margin-left:7px}
+#view-inicio .gf-slides{margin:12px 0 23px}
+#view-inicio .gf-slides.gf-ready{gap:0;touch-action:pan-y pinch-zoom}
+#view-inicio .gf-ready li{grid-area:1/1;grid-template-columns:clamp(74px,22vw,118px) minmax(0,1fr);gap:14px}
+#view-inicio .gf-ready li[aria-hidden=true]{visibility:hidden;pointer-events:none}
+@media(max-width:370px){#view-inicio #guest-action-card{padding:13px}#view-inicio .gf-space-head h3{font-size:17px}#view-inicio .gf-controls button.gf-dot{width:24px}#view-inicio .gf-ready li{grid-template-columns:62px minmax(0,1fr);gap:10px}#view-inicio .gf-entry button.btn-primary{padding:12px 5px!important;font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){#view-inicio .gf-controls .gf-dot:before{transition:none}}
 #view-inicio .gf-free span{font-size:12px;font-weight:600;line-height:1.5}
 @media(max-width:380px){#view-inicio .go-showcase .go-caption{padding:13px 12px}#view-inicio .go-showcase .go-expand{padding:0 10px}#view-inicio .gf-invite{column-gap:12px}#view-inicio .hiw-title{font-size:13px}}
 
@@ -501,9 +529,9 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <dl class="gf-pair"><div><dt>4 pagos seguidos</dt><dd>3<small>%</small></dd></div><div><dt>9 pagos seguidos</dt><dd>6<small>%</small></dd></div></dl>
 <button type="button" onclick="openModal('modal-lealtad')">Cómo conservar tu racha ›</button></section>
 <section class="gf-story gf-invite reveal"><div class="gf-free"><b>1</b><span>mes gratis</span></div><div><h3>Invita a un amigo</h3><p>Si es cliente nuevo y paga al menos dos perfiles elegibles durante tres meses seguidos, puedes recibir una mensualidad gratis en el cuarto mes.</p><button type="button" onclick="openModal('modal-referidos')">Ver bases de referidos ›</button></div></section>
-<section class="gf-story gf-guide" id="guest-action-card" aria-labelledby="gx-space-preview">
-<h3 id="gx-space-preview">Mi Espacio</h3>
-<ul class="gf-benefits" role="list">
+<section class="gf-story" id="guest-action-card" aria-roledescription="carrusel" aria-labelledby="gx-space-preview">
+<div class="gf-space-head"><h3 id="gx-space-preview">Mi Espacio</h3><div class="gf-controls" hidden><button type="button" class="gf-pause" aria-label="Pausar beneficios"></button></div></div>
+<ul class="gf-benefits gf-slides" role="list">
 <li><span class="gf-art" data-icon="wallet" aria-hidden="true"></span><div><h4>Tus servicios y tu ahorro</h4><p>Revisa tus plataformas activas y cuánto ahorras al mes.</p></div></li>
 <li><span class="gf-art" data-icon="calender" aria-hidden="true"></span><div><h4>Próximos pagos</h4><p>Consulta la fecha y el importe de cada renovación.</p></div></li>
 <li><span class="gf-art" data-icon="gift" aria-hidden="true"></span><div><h4>Misiones y cupones</h4><p>Completa misiones y reclama tus cupones antes de que venzan.</p></div></li>
@@ -1350,7 +1378,63 @@ if(typeof IntersectionObserver==='function'&&!motion.matches){
   el.animate([{transform:art?'perspective(420px) translateY(13px) rotateY('+tilt+'deg) rotateZ('+tilt/2+'deg) scale(.87)':'translateY(10px) scale(.93)',opacity:.42},{transform:'none',opacity:1}],{duration:art?680:510,delay,fill:'backwards',easing:'cubic-bezier(.18,.82,.24,1)'});
  }
  },{threshold:.45});
- root.querySelectorAll('.gf-art,.gf-pair dd,.gf-free b').forEach(el=>appear.observe(el));
+ root.querySelectorAll('.gf-why .gf-art,.gf-pair dd,.gf-free b').forEach(el=>appear.observe(el));
+}
+// E1m · una tarjeta, un temporizador, sin desplazar las acciones.
+{
+ const card=root.querySelector('#guest-action-card'), water=root.querySelector('#gf-rewards');
+ const deck=card.querySelector('.gf-slides'), items=Array.from(deck.children), controls=card.querySelector('.gf-controls'), pause=controls.querySelector('.gf-pause');
+ let at=0,timer,visible=false,lit=false,stopped=motion.matches,hover=false,start=null;
+ const dots=items.map((item,i)=>{
+  const dot=document.createElement('button');dot.type='button';dot.className='gf-dot';
+  dot.setAttribute('aria-label','Mostrar '+item.querySelector('h4').textContent);
+  dot.addEventListener('click',()=>{stopped=true;show(i);});controls.insertBefore(dot,pause);return dot;
+ });
+ function sync(){
+  clearTimeout(timer);
+  const active=!document.hidden && root.classList.contains('active');
+  water.classList.toggle('gf-lit',lit && active && !motion.matches);
+  pause.dataset.stopped=String(stopped);
+  pause.setAttribute('aria-label',stopped?'Reproducir beneficios':'Pausar beneficios');
+  deck.setAttribute('aria-live',stopped?'polite':'off');
+  if(active && visible && !hover && !stopped && !start)timer=setTimeout(()=>show(at+1),6500);
+ }
+ function show(index,init=false){
+  const next=(index+items.length)%items.length, dir=index<at?-1:1;
+  if(!init && next===at){sync();return}
+  items.forEach((li,i)=>{
+   li.setAttribute('aria-hidden',String(i!==next));
+   dots[i].setAttribute('aria-current',String(i===next));
+  });
+  if(!init && !motion.matches && deck.animate){
+   items[at].animate([{opacity:1,visibility:'visible'},{opacity:0,visibility:'visible'}],{duration:165,easing:'ease-out'});
+   const [art,copy]=items[next].children;
+   art.animate([{opacity:0,transform:'perspective(380px) translateX('+dir*16+'px) rotateY('+dir*32+'deg) scale(.82)'},{opacity:1,transform:'none'}],{duration:590,easing:'cubic-bezier(.18,.8,.21,1)'});
+   copy.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{delay:105,fill:"backwards",duration:420,easing:'ease-out'});
+  }
+  at=next;sync();
+ }
+ pause.addEventListener('click',()=>{stopped=!stopped;sync()});
+ deck.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;sync()}});
+ deck.addEventListener('pointerleave',()=>{hover=false;sync()});
+ deck.addEventListener('pointerdown',e=>{if(e.isPrimary){start=[e.clientX,e.clientY];deck.setPointerCapture(e.pointerId);sync()}});
+ deck.addEventListener('pointerup',e=>{
+  if(!start||!e.isPrimary)return;
+  const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.35){stopped=true;show(at+(dx<0?1:-1))}else sync();
+ });
+ deck.addEventListener('pointercancel',()=>{start=null;sync()});
+ card.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stopped=true;show(at+(e.key==='ArrowRight'?1:-1));dots[at].focus()}});
+ card.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==pause){stopped=true;sync()}});
+ document.addEventListener('visibilitychange',sync);
+ motion.addEventListener('change',()=>{if(motion.matches)stopped=true;sync()});
+ if(typeof IntersectionObserver==='function'){
+  const watch=new IntersectionObserver(entries=>{
+   for(const e of entries){const on=e.isIntersecting&&e.intersectionRatio>=.3;if(e.target===deck)visible=on;else lit=on}
+   sync()
+  },{threshold:[0,.3]});watch.observe(deck);watch.observe(water);
+ }else visible=true;
+ deck.classList.add('gf-ready');controls.hidden=false;show(0,true);
 }
 // Trazos originales del paquete PulsoIcon 6.2.0 (CityPulso, ISC), ya integrado en GOXION.
  // Una sola respuesta expresiva al entrar cada paso al viewport; las otras superficies conservan su runtime.
