@@ -106,6 +106,64 @@
 #view-inicio .feature-badge{box-shadow:none}
 @media(max-width:360px){#view-inicio .teaser-card{padding:13px 5px}#view-inicio .teaser-title{font-size:12px}#view-inicio .hiw-num{font-size:70px}#view-inicio .dynamic-combo{gap:3px}}
 @media(prefers-reduced-motion:reduce){#view-inicio .pop-logo.active,#view-inicio .combo-logo,#view-inicio .btn-shimmer::before,#btn-login-submit.gx-success::before{animation:none!important}#view-inicio .pop-logo{transition:none!important}}
+
+/* E1d · Portadas de contenido y jerarquía editorial de GOXION. */
+#view-inicio .reveal{transition:opacity .39s ease,transform .49s cubic-bezier(.22,.82,.24,1)}
+#view-inicio .reveal:not(.active){transform:translateY(14px)}
+#view-inicio .section-title{font-size:17px;letter-spacing:-.035em;line-height:1.3;color:#e3e6ef;font-weight:650;margin-bottom:12px}
+#view-inicio .teaser-grid{gap:11px;margin-bottom:30px}
+#view-inicio .e1d-cover,#gx-e1d-catalog-hero{--e1d-tone:#58416e;--e1d-mid:#25263d;--e1d-end:#101218;position:relative;display:block;isolation:isolate;overflow:hidden;width:100%;height:clamp(176px,49vw,222px);padding:0;border:0!important;border-radius:18px;background:var(--e1d-mid);color:#fff;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.16);backdrop-filter:none;-webkit-backdrop-filter:none;transform-origin:top left}
+#view-inicio .e1d-cover[data-e1d-mode="combos"],#gx-e1d-catalog-hero[data-e1d-mode="combos"]{--e1d-tone:#235f70;--e1d-mid:#26344e;--e1d-end:#10151e}
+#view-inicio .e1d-cover:hover{box-shadow:0 6px 22px rgba(0,0,0,.16)}
+#view-inicio .e1d-cover:active{transform:scale(.978)}
+#view-inicio .e1d-art,#gx-e1d-catalog-hero .e1d-art{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;width:100%;height:100%;padding:0 7px 49px;overflow:hidden;margin:0;isolation:isolate;background:radial-gradient(ellipse at 60% 10%,var(--e1d-tone),transparent 72%),linear-gradient(138deg,var(--e1d-mid),var(--e1d-end));gap:5px}
+#view-inicio .e1d-art::before{display:none}
+.e1d-artwash{position:absolute;inset:-20%;z-index:-1;background-image:var(--e1d-wash,none),var(--e1d-wash2,none);background-size:77% 86%,61% 83%;background-position:10% 0,90% 10%;background-repeat:no-repeat;filter:blur(25px) saturate(1.28);opacity:.65;pointer-events:none}
+#view-inicio .e1d-art .pop-logo,#gx-e1d-catalog-hero .e1d-art-logo{width:min(61%,112px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:20%;box-shadow:0 10px 25px rgba(0,0,0,.25);transform:scale(.94) translateY(5px);transition:opacity .36s ease,transform .48s cubic-bezier(.22,.82,.24,1)}
+#view-inicio .e1d-art .pop-logo.active{transform:none;animation:none}
+#view-inicio .e1d-art .combo-logo,#gx-e1d-catalog-hero[data-e1d-mode="combos"] .e1d-art-logo{position:relative;width:min(38%,77px);height:auto;aspect-ratio:1;border-radius:19%;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.24);transform:none;animation:none;flex-shrink:0}
+#view-inicio .e1d-art .e1c-combo-join,#gx-e1d-catalog-hero .e1c-combo-join{font-size:20px;color:rgba(231,247,255,.86);flex:0 0 14px;text-align:center;font-weight:400}
+.e1d-caption{position:absolute;z-index:2;inset:auto 0 0;display:flex;flex-direction:column;justify-content:end;min-height:78px;gap:4px;padding:24px 25px 13px 13px;overflow:hidden;background:linear-gradient(180deg,transparent,rgba(8,10,15,.62) 46%,rgba(8,10,15,.89) 100%);text-align:left}
+.e1d-caption::before{content:"";position:absolute;inset:0;z-index:-1;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px);mask-image:linear-gradient(transparent,#000 67%);-webkit-mask-image:linear-gradient(transparent,#000 67%)}
+#view-inicio .e1d-caption .teaser-title{font-size:clamp(14px,3.9vw,17px);font-weight:650;letter-spacing:-.035em;line-height:1.15}
+#view-inicio .e1d-caption .teaser-price{color:#d2e2ec;font-weight:450;font-size:11px;line-height:1.3;margin:0}
+#view-inicio .e1d-caption .teaser-price::after{display:none}
+.e1d-arrow{position:absolute;right:13px;bottom:19px;width:8px;height:8px;border-right:1.6px solid #e0f3f8;border-top:1.6px solid #e0f3f8;transform:rotate(45deg)}
+#gx-e1d-catalog-hero{height:clamp(204px,58vw,268px);margin:0 0 20px;pointer-events:none;box-shadow:none}
+#gx-e1d-catalog-hero[hidden]{display:none!important}
+#gx-e1d-catalog-hero .e1d-art-logo{width:min(37%,153px);transform:none}
+#gx-e1d-catalog-hero[data-e1d-mode="combos"] .e1d-art-logo{width:min(30%,111px)}
+#gx-e1d-catalog-hero .e1d-art{gap:14px;padding-bottom:54px}
+#gx-e1d-catalog-hero .e1d-caption{padding:30px 20px 16px}
+#gx-e1d-catalog-hero .e1d-caption strong{font-size:24px;font-weight:650;letter-spacing:-.04em;line-height:1.15}
+#gx-e1d-catalog-hero .e1d-caption small{color:#d7e2eb;font-size:12px}
+#view-inicio .hiw-grid{gap:1px;overflow:hidden;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.04),transparent),rgba(8,8,12,.32);margin-bottom:29px}
+#view-inicio .hiw-step{border-radius:0;background:transparent;box-shadow:none;min-height:80px;backdrop-filter:none;-webkit-backdrop-filter:none;padding:15px 16px}
+#view-inicio .hiw-step+.hiw-step{box-shadow:inset 0 1px rgba(255,255,255,.055)}
+#view-inicio .hiw-num{font-size:77px;color:rgba(164,200,218,.125)}
+#view-inicio .hiw-title{font-size:15px;gap:9px;color:#c1e9ef}
+#view-inicio .e1d-pulso{width:20px;height:20px;flex:none;vertical-align:middle;color:#9edbe3}
+#view-inicio .benefits-grid{gap:4px 12px;margin-bottom:19px}
+#view-inicio .benefit-box{position:relative;text-align:left;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:11px 4px 13px;border-radius:0}
+#view-inicio .benefit-box:nth-child(-n+2){box-shadow:0 1px rgba(255,255,255,.055)}
+#view-inicio .benefit-icon{font-size:22px;line-height:1.4;margin-bottom:5px}
+#view-inicio .benefit-title{font-size:13px;font-weight:650;color:#e3e7ef}
+#view-inicio .benefit-desc{font-size:11px}
+#view-inicio .e1d-support-story{background:linear-gradient(132deg,rgba(53,94,104,.16),transparent 68%),rgba(8,8,12,.37)}
+#view-inicio #guest-action-card{background:radial-gradient(ellipse at 92% 0,rgba(123,88,190,.29),transparent 59%),radial-gradient(ellipse at 0 100%,rgba(52,146,160,.18),transparent 70%),rgba(12,15,23,.58);border-radius:20px;padding:20px 18px}
+#view-inicio #guest-action-card .feature-title{font-size:22px;letter-spacing:-.045em;line-height:1.2}
+#view-inicio #guest-action-card .rotating-benefits-container{background:rgba(7,10,16,.23);border:0;box-shadow:none;border-radius:13px}
+#view-inicio #guest-action-card .rotating-benefit-item .e1d-pulso{width:23px;height:23px;margin-right:4px}
+#view-inicio .e1d-loyalty{background:linear-gradient(140deg,rgba(84,130,147,.10),transparent 60%),rgba(8,8,12,.37)}
+#view-inicio .e1d-levels{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+#view-inicio .e1d-levels .e1-level-row{padding:12px!important;display:block!important;background:rgba(255,255,255,.035)!important;font-size:10px;color:#c4cbd7;line-height:1.4}
+#view-inicio .e1d-percent{color:#a5dfe5;font-size:43px;line-height:1.05;font-weight:750;letter-spacing:-.07em;margin-bottom:4px}
+#view-inicio .e1d-percent span{font-size:23px;font-weight:650}
+#view-inicio .e1-level-row:nth-child(2) .e1d-percent{color:#b6a3f2}
+#view-inicio .e1d-referrals{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:14px 3px}
+@media(max-width:360px){.e1d-caption{padding-left:10px;padding-right:21px}.e1d-arrow{right:10px}#view-inicio .e1d-art .e1c-combo-join{font-size:17px;flex-basis:11px}#view-inicio .e1d-art{gap:3px}}
+@media(prefers-reduced-motion:reduce){#view-inicio .reveal,#view-inicio .e1d-cover{transition:none!important}#view-inicio .reveal{transform:none!important}}
+
 #btn-login-submit.gx-success{background:rgba(255,255,255,.08)!important;color:#8ee2b9!important;box-shadow:none!important;border-color:transparent!important}
 #btn-login-submit.gx-success::before{content:"";display:inline-block;width:7px;height:13px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(42deg);margin-right:9px;animation:e1-confirm .28s ease both}
 @keyframes e1-confirm{from{opacity:0;transform:translateY(-2px) rotate(42deg) scale(.6)}to{opacity:1;transform:translateY(-2px) rotate(42deg) scale(1)}}
@@ -338,42 +396,40 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 </div>
 <div class="section-title reveal">Explora los servicios</div>
 <div class="teaser-grid reveal">
-<div class="teaser-card" role="button" tabindex="0" onclick="gxE1OpenCatalog(false)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();gxE1OpenCatalog(false);}">
-<div class="dynamic-popular">
-<img class="pop-logo active" onerror="this.src='logo2.PNG'" src="logos/netflix.PNG"/>
-<img class="pop-logo" onerror="this.src='logo2.PNG'" src="logos/disney.PNG"/>
-<img class="pop-logo" onerror="this.src='logo2.PNG'" src="logos/hbo-max.PNG"/>
+<button type="button" class="teaser-card e1d-cover" data-e1d-mode="platforms" onclick="gxE1OpenCatalog(false,this)">
+<span class="e1d-art dynamic-popular" aria-hidden="true"><span class="e1d-artwash"></span>
+<img alt="" class="pop-logo active" onerror="this.src='logo2.PNG'" src="logos/netflix.PNG"/>
+<img alt="" class="pop-logo" onerror="this.src='logo2.PNG'" src="logos/disney.PNG"/>
+<img alt="" class="pop-logo" onerror="this.src='logo2.PNG'" src="logos/hbo-max.PNG"/>
 
-</div>
-<div class="teaser-title">Catálogo individual</div>
-<div class="teaser-price">Ver plataformas</div>
-</div>
-<div class="teaser-card" role="button" tabindex="0" onclick="gxE1OpenCatalog(true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();gxE1OpenCatalog(true);}">
-<div class="dynamic-combo">
-<img class="combo-logo left" id="combo-img-left" onerror="if(!this.src.endsWith('/logos/youtube.PNG'))this.src='logos/youtube.PNG'" src="logos/hbo-max.PNG"/>
+</span>
+<span class="e1d-caption"><span class="teaser-title">Catálogo individual</span><span class="teaser-price">Ver plataformas</span><span class="e1d-arrow" aria-hidden="true"></span></span>
+</button>
+<button type="button" class="teaser-card e1d-cover" data-e1d-mode="combos" onclick="gxE1OpenCatalog(true,this)">
+<span class="e1d-art dynamic-combo" aria-hidden="true"><span class="e1d-artwash"></span>
+<img alt="" class="combo-logo left" id="combo-img-left" onerror="if(!this.src.endsWith('/logos/youtube.PNG'))this.src='logos/youtube.PNG'" src="logos/hbo-max.PNG"/>
 <span class="e1c-combo-join" aria-hidden="true">+</span>
-<img class="combo-logo right" id="combo-img-right" onerror="if(!this.src.endsWith('/logos/youtube.PNG'))this.src='logos/youtube.PNG'" src="logos/prime-video.PNG"/>
+<img alt="" class="combo-logo right" id="combo-img-right" onerror="if(!this.src.endsWith('/logos/youtube.PNG'))this.src='logos/youtube.PNG'" src="logos/prime-video.PNG"/>
 
-</div>
-<div class="teaser-title">Combos Premium</div>
-<div class="teaser-price">Ver combinaciones</div>
-</div>
+</span>
+<span class="e1d-caption"><span class="teaser-title">Combos Premium</span><span class="teaser-price">Ver combinaciones</span><span class="e1d-arrow" aria-hidden="true"></span></span>
+</button>
 </div>
 <div class="section-title reveal">¿Cómo funciona Goxion?</div>
 <div class="hiw-grid reveal">
 <div class="hiw-step">
 <div class="hiw-num">01</div>
-<div class="hiw-title"><span>🛒</span> Elige tu servicio</div>
+<div class="hiw-title"><svg class="e1d-pulso" data-e1d-pulso="circle-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg> Elige tu servicio</div>
 <div class="hiw-desc">Escoge tu plataforma en el catálogo.</div>
 </div>
 <div class="hiw-step">
 <div class="hiw-num">02</div>
-<div class="hiw-title"><span>🚀</span> Recibe tu acceso</div>
+<div class="hiw-title"><svg class="e1d-pulso" data-e1d-pulso="check-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></svg> Recibe tu acceso</div>
 <div class="hiw-desc">Solicita tu servicio y recibe tus accesos.</div>
 </div>
 <div class="hiw-step">
 <div class="hiw-num">03</div>
-<div class="hiw-title"><span>💳</span> Realiza tu pago</div>
+<div class="hiw-title"><svg class="e1d-pulso" data-e1d-pulso="receipt-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 16H8"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg> Realiza tu pago</div>
 <div class="hiw-desc">Paga cuando tengas tus accesos.</div>
 </div>
 </div>
@@ -400,7 +456,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="benefit-desc">Cuentas y datos gestionados de forma privada.</div>
 </div>
 </div>
-<div class="feature-card reveal">
+<div class="feature-card reveal e1d-support-story">
 <div class="feature-title">Estamos contigo después de tu compra</div>
 <div class="feature-desc">Consulta tus instrucciones y gestiona tu servicio desde tu cuenta. Si necesitas ayuda:</div>
 <div class="timeline-box">
@@ -420,19 +476,19 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 </div>
 <div class="feature-card reveal has-promo-card" id="guest-action-card">
 
-<div class="feature-title" style="margin-top: 0;">Todo bajo control en tu Espacio</div>
+<div class="feature-title" style="margin-top: 0;">Todo en Mi Espacio</div>
 <div class="feature-desc">Gestiona tus servicios, pagos y beneficios en Mi Espacio.</div>
 <div class="rotating-benefits-container">
 <div class="rotating-benefit-item active">
-<span>🧾</span>
+<svg class="e1d-pulso" data-e1d-pulso="receipt-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 16H8"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg>
 <div class="rotating-benefit-text">Consulta tus compras y recibos al instante</div>
 </div>
 <div class="rotating-benefit-item">
-<span>🔄</span>
+<svg class="e1d-pulso" data-e1d-pulso="refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
 <div class="rotating-benefit-text">Administra tus renovaciones fácilmente</div>
 </div>
 <div class="rotating-benefit-item">
-<span>🎁</span>
+<svg class="e1d-pulso" data-e1d-pulso="gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14"></path><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"></path><rect x="3" y="7" width="18" height="4" rx="1"></rect></svg>
 <div class="rotating-benefit-text">Desbloquea cupones y beneficios exclusivos</div>
 </div>
 <div class="rotating-benefit-item">
@@ -445,20 +501,13 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <button class="btn-primary" onclick="openAuthSheet()" style="flex: 1; padding: 14px; font-size: 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; color: #fff;">Iniciar sesión</button>
 </div>
 </div>
-<div class="feature-card reveal">
-<div class="feature-title">⭐ Tu lealtad te da más</div>
+<div class="feature-card reveal e1d-loyalty">
+<div class="feature-title">Tu lealtad te da más</div>
 <div class="feature-desc">Renueva a tiempo y sube de nivel automáticamente.</div>
-<div class="e1-level-row" style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
-<div style="font-size: 13px; font-weight: 700;">Nivel 1 (4 pagos puntuales)</div>
-<div style="color: var(--neon-blue); font-weight: 800;">3% OFF</div>
-</div>
-<div class="e1-level-row" style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
-<div style="font-size: 13px; font-weight: 700;">Nivel 2 (9 pagos puntuales)</div>
-<div style="color: var(--neon-purple); font-weight: 800;">6% OFF</div>
-</div>
+<div class="e1d-levels"><div class="e1-level-row"><div class="e1d-percent">3<span>%</span></div><div>Nivel 1 · 4 pagos puntuales</div></div><div class="e1-level-row"><div class="e1d-percent">6<span>%</span></div><div>Nivel 2 · 9 pagos puntuales</div></div></div>
 <div class="link-discreto" onclick="openModal('modal-lealtad')">Ver reglas de lealtad completas</div>
 </div>
-<div class="feature-card reveal">
+<div class="feature-card reveal e1d-referrals">
 <div class="feature-title">Invita a tus amigos</div>
 <div class="feature-desc">Por cada referido que contrate y mantenga su suscripción activa, obtén un mes gratis.</div>
 <button class="btn-primary" onclick="openModal('modal-referidos')" style="background: rgba(255,255,255,0.1); box-shadow: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; margin-top: 10px;">Ver programa de referidos</button>
@@ -1066,8 +1115,60 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <script src="./preview/mi-espacio-v2/goxy-identity.js?v=pilot-polish-20261126"></script>
 <script defer src="./preview/mi-espacio-v2/pulsoicon-preview-k3.js?v=k3d-20261127"></script>
 <script src="./assets/js/ayuda/24-push-piloto.js?v=k5-n4-20261129"></script>
-<script id="e1-evolution-runtime">function gxE1OpenCatalog(combos){switchTab('catalogo');const filters=document.getElementById('gx-catalog-filters');if(!filters)return;const selector=combos?'[data-e1-combos]':'.gx-catalog-filter-chip';const select=()=>{const chip=filters.querySelector(selector);if(!chip)return false;chip.click();return true;};if(!select()){const observer=new MutationObserver(()=>{if(!document.getElementById('view-catalogo')?.classList.contains('active')||select())observer.disconnect()});observer.observe(filters,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),5000);}}
-(()=>{const imgs=document.querySelectorAll('#view-inicio .combo-logo');const animations=new WeakMap();imgs.forEach((img,i)=>{const enter=()=>{if(!img.naturalWidth||!img.animate||matchMedia('(prefers-reduced-motion: reduce)').matches||!document.getElementById('view-inicio')?.classList.contains('active'))return;animations.get(img)?.cancel();animations.set(img,img.animate([{opacity:.45,transform:'translateY(4px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:360,delay:i*65,easing:'cubic-bezier(.22,.82,.24,1)'}));};img.addEventListener('load',enter);if(img.complete)enter();});})();</script>
+<script id="e1-evolution-runtime">
+/* E1d: la portada se convierte en encabezado del catálogo, sin paso adicional. */
+function gxE1OpenCatalog(combos,source){
+ const view=document.getElementById('view-catalogo');
+ const tag='gx-e1d-catalog-hero';
+ const before=source?.getBoundingClientRect();
+ document.getElementById(tag)?.remove();
+ let hero=null;
+ if(source&&view&&document.getElementById('view-inicio')?.classList.contains('active')){
+   hero=document.createElement('section');hero.id=tag;hero.dataset.e1dMode=combos?'combos':'platforms';
+   const art=source.querySelector('.e1d-art').cloneNode(true);
+   art.setAttribute('aria-hidden','true');art.classList.remove('dynamic-combo','dynamic-popular');
+   art.querySelectorAll('.pop-logo:not(.active)').forEach(el=>el.remove());
+   art.querySelectorAll('img').forEach(el=>{el.removeAttribute('id');el.removeAttribute('onerror');el.className='e1d-art-logo';});
+   const caption=document.createElement('div');caption.className='e1d-caption';
+   const title=document.createElement('strong');title.textContent=combos?'Combos Premium':'Catálogo de plataformas';
+   const sub=document.createElement('small');sub.textContent=combos?'Encuentra planes que combinan servicios':'Explora planes y disponibilidad';
+   caption.append(title,sub);hero.append(art,caption);view.prepend(hero);
+ }
+ switchTab('catalogo');
+ if(hero){
+   window.scrollTo({top:0,behavior:'instant'});
+   const after=hero.getBoundingClientRect();
+   if(before?.width&&after.width&&hero.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     hero.animate([{transform:'translate('+(before.left-after.left)+'px,'+(before.top-after.top)+'px) scale('+(before.width/after.width)+','+(before.height/after.height)+')',borderRadius:'18px',opacity:.88},{transform:'none',borderRadius:'18px',opacity:1}],{duration:420,easing:'cubic-bezier(.22,.82,.24,1)'});
+   }
+ }
+ const filters=document.getElementById('gx-catalog-filters');if(!filters)return;const selector=combos?'[data-e1-combos]':'.gx-catalog-filter-chip';
+ const select=()=>{const chip=filters.querySelector(selector);if(!chip)return false;chip.click();return true;};
+ if(!select()){const observer=new MutationObserver(()=>{if(!view?.classList.contains('active')||select())observer.disconnect()});observer.observe(filters,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),5000);}
+}
+(()=>{
+ const root=document.getElementById('view-inicio'),view=document.getElementById('view-catalogo');if(!root||!view)return;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const wash=(art)=>{const logos=[...art.querySelectorAll('.pop-logo.active,.combo-logo')];for(let i=0;i<2;i++){let src=logos[i]?.src;art.style.setProperty(i?'--e1d-wash2':'--e1d-wash',src?'url('+JSON.stringify(src)+')':'none');}};
+ root.querySelectorAll('.e1d-art').forEach(art=>{
+   wash(art);new MutationObserver(()=>wash(art)).observe(art,{subtree:true,attributes:true,attributeFilter:['src','class']});
+ });
+ new MutationObserver(()=>{if(!view.classList.contains('active'))document.getElementById('gx-e1d-catalog-hero')?.remove()}).observe(view,{attributes:true,attributeFilter:['class']});
+ document.getElementById('goxion-main-nav')?.addEventListener('click',e=>{if(e.target.closest('[data-goxion-tab="catalogo"]'))document.getElementById('gx-e1d-catalog-hero')?.remove()},true);
+ const animations=new WeakMap();root.querySelectorAll('.combo-logo').forEach((img,i)=>{
+ const enter=()=>{if(!img.naturalWidth||!img.animate||motion.matches||!root.classList.contains('active'))return;animations.get(img)?.cancel();animations.set(img,img.animate([{opacity:.45,transform:'translateY(4px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:360,delay:i*65,easing:'cubic-bezier(.22,.82,.24,1)'}));};img.addEventListener('load',enter);
+ });
+ // Trazos originales del paquete PulsoIcon 6.2.0 (CityPulso, ISC), ya integrado en GOXION.
+ // Una sola respuesta expresiva al entrar cada paso al viewport; las otras superficies conservan su runtime.
+ if(typeof IntersectionObserver==='function'){
+ const io=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting||!root.classList.contains('active'))continue;const icon=entry.target;io.unobserve(icon);if(motion.matches||!icon.animate)continue;
+   const name=icon.dataset.e1dPulso;
+   if(name==='check-check'){[...icon.children].forEach((path,i)=>{path.setAttribute('pathLength','1');path.style.strokeDasharray='1 1';path.animate([{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:550,delay:i*150,easing:'ease-in-out'});});}
+   else if(name==='circle-plus'){[...icon.children].slice(1).forEach((path,i)=>{path.style.transformBox='view-box';path.style.transformOrigin='12px 12px';path.animate([{transform:'rotate(0deg)'},{transform:'rotate(90deg)'},{transform:'rotate(0deg)'}],{duration:480,delay:i*55,easing:'ease-in-out'});});}
+   else if(name==='receipt-text'){[...icon.children].slice(0,3).forEach((path,i)=>{path.style.transformBox='view-box';path.style.transformOrigin='8px 12px';path.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:400,delay:i*70,easing:'ease-in-out'});});}
+ }},{threshold:.65});root.querySelectorAll('.hiw-title .e1d-pulso').forEach(el=>io.observe(el));
+ }
+})();</script>
 </body>
 </html>
 
