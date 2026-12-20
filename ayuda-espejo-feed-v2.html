@@ -223,7 +223,9 @@
 #view-inicio #gf-months::-moz-range-track{background:#ffffff42;height:3px}
 #view-inicio #gf-months::-moz-range-progress{background:#a4e3ed}
 #view-inicio #gf-months::-moz-range-thumb{height:20px;width:20px;background:#efffff;border:0;border-radius:50%}
-#view-inicio .gf-milestones{display:flex;justify-content:space-between;font-size:12px;color:#d5ddee;margin-bottom:8px}
+#view-inicio .gf-milestones{position:relative;text-align:right;font-size:12px;color:#d5ddee;margin-bottom:8px}
+#view-inicio .gf-milestones span:first-child{position:absolute;left:calc(37.5% + 2.5px);transform:translateX(-50%)}
+#view-inicio #gf-months:focus-visible{outline:1px solid #a9eaef;outline-offset:3px;border-radius:12px}
 @media(prefers-reduced-motion:reduce){#view-inicio .gf-story *,#view-inicio .gf-tabs:after{transition:none!important}}
 #view-inicio .gf-invite{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;padding:16px 3px 0}
 #view-inicio .gf-free{display:flex;flex-direction:column;align-items:center;font-size:64px;color:#ccafff;letter-spacing:-.04em}
@@ -499,7 +501,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <section class="gf-story gf-why reveal" aria-labelledby="gx-reasons"><h3 id="gx-reasons">¿Por qué elegir GOXION?</h3>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="gx-film" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8eeeff" stop-opacity=".55"/><stop offset=".6" stop-color="#498cba" stop-opacity=".27"/><stop offset="1" stop-color="#9877ff" stop-opacity=".36"/></linearGradient></defs></svg>
 <div class="gf-tabs" role="tablist" aria-labelledby="gx-reasons"><button type="button" role="tab" id="gf-tab-0" aria-selected="true" tabindex="0" aria-controls="gf-show-0">Acceso</button><button type="button" role="tab" id="gf-tab-1" aria-selected="false" tabindex="-1" aria-controls="gf-show-1">Recibos</button><button type="button" role="tab" id="gf-tab-2" aria-selected="false" tabindex="-1" aria-controls="gf-show-2">Garantía</button></div>
-<div class="gf-demos"><div id="gf-show-0" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-0"><svg viewBox="0 0 140 120" aria-hidden="true"><rect x="14" y="25" width="108" height="74" rx="14" fill="url(#gx-film)" stroke="#b9f1ff55"/><path d="M28 43h32M28 80h16m6 0h16m6 0h16" stroke="#c4eef799" stroke-width="3" stroke-linecap="round"/><g class="gf-float"><circle cx="96" cy="56" r="28" fill="#102c38" stroke="#99edff99"/><path d="M89 44v24l19-12z" fill="#a6f8f4"/></g></svg><div><h4>Primero recibes tu acceso</h4><p>Elige tu plan. Cuando te entreguemos el acceso, haces tu primer pago.</p></div></div><div id="gf-show-1" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-1" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(-9 70 60)"><rect x="25" y="19" width="76" height="90" rx="8" fill="url(#gx-film)"/></g><g class="gf-float"><path d="M42 11h72v93l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6z" fill="#243747" stroke="#bcf8ff66"/><path d="M54 32h27M54 46h47M54 58h34" stroke="#b8dfef99" stroke-width="3" stroke-linecap="round"/><path d="m78 78 6 6 13-14" fill="none" stroke="#8df1d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Tus pagos dejan constancia</h4><p>En Mi Espacio puedes consultar tus recibos, revisar fechas de pago y seguir tus renovaciones.</p></div></div><div id="gf-show-2" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-2" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M70 9Q95 23 113 24v31q0 32-43 55Q27 87 27 55V24Q49 22 70 9Z" fill="url(#gx-film)" stroke="#a3ebff77"/><g class="gf-float"><path d="M47 39h49a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H68l-13 9v-9h-8a8 8 0 0 1-8-8V47a8 8 0 0 1 8-8Z" fill="#192d42" stroke="#bff7ff88"/><path d="m62 56 7 7 13-14" fill="none" stroke="#9cf4eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Si falla tu acceso, repórtalo</h4><p>En Soporte, elige la plataforma y reporta la falla. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></div></div></section>
+<div class="gf-demos"><div id="gf-show-0" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-0"><svg viewBox="0 0 140 120" aria-hidden="true"><rect x="14" y="25" width="108" height="74" rx="14" fill="url(#gx-film)" stroke="#b9f1ff55"/><path d="M28 43h32M28 80h16m6 0h16m6 0h16" stroke="#c4eef799" stroke-width="3" stroke-linecap="round"/><g class="gf-float"><circle cx="96" cy="56" r="28" fill="#102c38" stroke="#99edff99"/><path d="M89 44v24l19-12z" fill="#a6f8f4"/></g></svg><div><h4>Primero recibes tu acceso</h4><p>Elige tu plan. Cuando te entreguemos el acceso, haces tu primer pago.</p></div></div><div id="gf-show-1" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-1" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(-9 70 60)"><rect x="25" y="19" width="76" height="90" rx="8" fill="url(#gx-film)"/></g><g class="gf-float"><path d="M42 11h72v93l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6z" fill="#243747" stroke="#bcf8ff66"/><path d="M54 32h27M54 46h47M54 58h34" stroke="#b8dfef99" stroke-width="3" stroke-linecap="round"/><path d="m78 78 6 6 13-14" fill="none" stroke="#8df1d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Tus recibos, siempre a mano</h4><p>En Mi Espacio puedes consultar cada recibo, revisar tus fechas de pago y seguir tus renovaciones.</p></div></div><div id="gf-show-2" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-2" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M70 9Q95 23 113 24v31q0 32-43 55Q27 87 27 55V24Q49 22 70 9Z" fill="url(#gx-film)" stroke="#a3ebff77"/><g class="gf-float"><path d="M47 39h49a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H68l-13 9v-9h-8a8 8 0 0 1-8-8V47a8 8 0 0 1 8-8Z" fill="#192d42" stroke="#bff7ff88"/><path d="m62 56 7 7 13-14" fill="none" stroke="#9cf4eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Si falla tu acceso, repórtalo</h4><p>En Soporte, elige la plataforma y reporta la falla. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></div></div></section>
 <section class="gf-story gf-loyalty feature-card reveal" id="gf-rewards">
 <h3>Tu lealtad tiene recompensa</h3>
 <p>Desliza para ver cuánto puedes ahorrar con tus pagos puntuales.</p>
@@ -1153,7 +1155,7 @@ function description(plan,id){
  if(/dolby atmos/i.test(info))facts.push('Dolby Atmos');
  if(/sin anuncios/i.test(info))facts.push('sin anuncios');
  if(/descargas/i.test(info)&&!/sin descargas/i.test(info))facts.push('descargas');
- if(facts.length>=2&&!/\b(?:standard|estándar|básico|con anuncios)\b/i.test(plan.nombre)){
+ if(facts.length>=2&&!/\b(?:excepto|excluye|sin acceso|no incluye|no admite|sin descargas|sin PIN)\b/i.test(info)&&!/\b(?:standard|estándar|básico|con anuncios)\b/i.test(plan.nombre)){
   const sentence=new Intl.ListFormat('es-MX',{type:'conjunction'}).format(facts);
   return sentence[0].toUpperCase()+sentence.slice(1)+'.';
  }
@@ -1191,7 +1193,11 @@ function compare(g){
 }
 function fold(open){
  box.classList.toggle('go-expanded',open);
- if(open&&!offers)compare(groups[selected]);
+ if(!offers&&groups[selected]){
+  const chosen=groups[selected];
+  name.textContent=open&&chosen.featured?chosen.featured.nombre:chosen.label;
+  if(open)compare(chosen);
+ }
  detail.hidden=false;detail.inert=!open;
  expand.setAttribute('aria-expanded',String(open));
  tiles[selected]?.setAttribute('aria-expanded',String(open));
@@ -1241,10 +1247,10 @@ function update(i){
  if(!offers&&available.length){
   const candidate=available.find(p=>p.precio!=null&&+p.precio===Math.min(...amounts))||available[0];
   g.featured=candidate;
-  const title=document.createElement('b'),desc=document.createElement('p'),comparison=document.createElement('div');
+  const desc=document.createElement('p'),comparison=document.createElement('div');
   summary.className='go-benefits';comparison.className='go-compare';
-  title.textContent=candidate.nombre;desc.textContent=description(candidate,g.id);
-  if(candidate.nombre!==g.label)summary.append(title);
+  desc.textContent=description(candidate,g.id);
+  if(box.classList.contains('go-expanded'))name.textContent=candidate.nombre;
   summary.append(desc,comparison);
  }else{
   summary.className='go-plan';summary.textContent=available.length?'Disponible · '+available[0].nombre:'Sin cupo por ahora';
