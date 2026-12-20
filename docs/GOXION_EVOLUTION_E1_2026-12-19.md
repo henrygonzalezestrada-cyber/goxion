@@ -70,3 +70,10 @@ Referencias consultadas y decisiones de diseño
 ## E1n · 20 de diciembre · Revisión del espejo público
 
 Candidato 4078645a81f19adf35e900c22e5322c06917c455 en ayuda-espejo-feed-v2.html. Plataformas y promociones salen de la regla de cristal compartido. Sin contornos, radios ni sombras del contenedor. Se conserva el foco de teclado. Lealtad usa un campo de color deformado en un canvas de 196 × 108 con frecuencia limitada y Referidos lleva el reflejo dentro del número. Mi Espacio avanza cada 5 s, sin control visible de reproducción. Gesto e indicadores siguen disponibles. Pausa por foco de teclado, puntero sobre el contenido, pestaña oculta o movimiento reducido. Pendiente valoración en Safari físico. Sin cambios en la oficial.
+
+## E1o · 20 de diciembre · Portada sin sesión, solo espejo
+
+Candidato ca37ba59df4e35577edadb7d9bb9dbe8e1d468c9. Recupera el radio original de 19 px sin borde ni sombra en plataformas y promociones. Degradados lineales en Lealtad y el 1 de referidos. La rotación de Mi Espacio se separa de Lealtad y Referidos, admite gesto, cancela capturas interrumpidas y vuelve a avanzar después de 5 s. Con teclado se pausa al enfocar los indicadores. Con movimiento reducido se conserva navegación manual.
+
+La bienvenida sigue al cierre del splash. El selector público tiene respuesta elástica. El descuento ilumina la zona de contacto y comparte el color con la apertura. La imagen, precio y detalle de planes tienen tiempos coordinados. El acceso inferior se abre desde el botón pulsado con confirmación de éxito actualizada.
+Para integrar, portar solamente los cambios de origen, marcador y retorno de preview/mi-espacio-v2/e1o-interactions.js respecto a assets/js/ayuda/07-production-interactions-js.js. El primero es copia exclusiva de este espejo. Conservar el motor único de autenticación y el resto del JS vigente. Sin modificación en la oficial. Pendiente Safari físico y validación con credenciales.
