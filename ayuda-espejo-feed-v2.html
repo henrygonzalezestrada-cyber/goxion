@@ -135,7 +135,7 @@
 #gx-orbit .go-pane{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-width:0;overflow:hidden;isolation:isolate;background:var(--tint)}
 #gx-orbit .go-pane img{display:block;pointer-events:none;user-select:none}
 #gx-orbit .go-pane .go-back{position:absolute;inset:-12%;height:124%;width:124%;object-fit:cover;filter:blur(21px) saturate(1.3);z-index:-1}
-#gx-orbit .go-front{width:100%;height:100%;object-fit:contain;transform:translateY(-9%) scale(1.14);transition:transform .5s cubic-bezier(.2,.8,.2,1);mask-image:radial-gradient(ellipse 55% 55% at center,#000 72%,transparent 94%);-webkit-mask-image:radial-gradient(ellipse 55% 55% at center,#000 72%,transparent 94%)}
+#gx-orbit .go-front{width:100%;height:100%;object-fit:contain;transform:translateY(-6%) scale(.93);transition:transform .5s cubic-bezier(.2,.8,.2,1);mask-image:radial-gradient(ellipse 50% 50% at center,#000 69%,transparent 99%);-webkit-mask-image:radial-gradient(ellipse 50% 50% at center,#000 69%,transparent 99%)}
 #gx-orbit .go-art.pair .go-front{transform:translateY(-10%) scale(1.02)}
 #gx-orbit .go-art.pair .go-pane:first-child{margin-right:-5%;flex:1.1;z-index:1;clip-path:polygon(0 0,100% 0,83% 100%,0 100%)}
 #gx-orbit .go-art.pair .go-pane:nth-child(2){margin-left:-5%;flex:1.1}
@@ -149,11 +149,16 @@
 #gx-orbit .go-caption:after{background:linear-gradient(transparent,rgba(7,8,15,.48) 42%,rgba(7,9,15,.94) 100%)}
 #gx-orbit #go-expand{pointer-events:auto;flex:none;background:rgba(255,255,255,.14)}
 #gx-orbit.go-expanded .go-rail{height:min(100cqw,430px)}
-#gx-orbit.go-expanded.go-combos .go-rail{height:min(69cqw,325px)}
+#gx-orbit.go-expanded.go-combos .go-rail{height:min(61cqw,325px)}
 #gx-orbit.go-expanded .go-caption{margin-top:0;background:#0a0d14}
 #gx-orbit.go-expanded .go-caption:before{opacity:0}
 #gx-orbit.go-expanded .go-caption:after{inset:0;background:linear-gradient(#ffffff07,transparent)}
-#gx-orbit.go-expanded .go-art .go-pane .go-front{mask-image:none;-webkit-mask-image:none;transform:scale(1)}
+#gx-orbit.go-expanded .go-art .go-pane .go-front,#gx-orbit.go-expanded .go-art.pair .go-pane:nth-child(n) .go-front{transform:none;mask-image:radial-gradient(closest-side,#000 81%,transparent 100%);-webkit-mask-image:radial-gradient(closest-side,#000 81%,transparent 100%)}
+#gx-orbit.go-expanded .go-art.pair .go-pane:nth-child(n){flex:1;margin:0;clip-path:none}
+#gx-orbit .go-art:not(.pair) .go-front{width:auto;max-width:100%;height:100%;aspect-ratio:1;flex:none}
+#gx-orbit .go-art.pair .go-front{height:auto;aspect-ratio:1;flex:none}
+#gx-orbit.go-expanded .go-art.pair .go-pane:nth-child(n) .go-front{mask-image:linear-gradient(transparent,#000 10% 90%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 10% 90%,transparent)}
+#gx-orbit.go-expanded .go-art:not(.pair) .go-front{mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
 #gx-orbit.go-expanded .go-art.pair .go-pane{clip-path:none;margin:0}
 #gx-orbit .go-back{opacity:.9}
 #gx-orbit .go-controls{display:flex;align-items:center;gap:3px}
@@ -1168,7 +1173,7 @@ function render(){
  }
  tiles=groups.map((g,i)=>{
   const t=document.createElement('button'),art=document.createElement('span');t.type='button';t.className='go-tile';t.setAttribute('aria-label',g.label);
-  art.className='go-art'+(g.images.length>2?' pair triple':g.images.length>1?' pair':'');g.images.forEach(url=>{const pane=document.createElement('span'),back=img(url),front=img(url);pane.className='go-pane';back.className='go-back';front.className='go-front';pane.append(back,front);art.append(pane)});t.append(art);
+  art.className='go-art'+(g.images.length>2?' pair triple':g.images.length>1?' pair':'');if(g.id==='netflix'&&!combos)art.style.background='#030303';g.images.forEach(url=>{const pane=document.createElement('span'),back=img(url),front=img(url);pane.className='go-pane';if(g.id==='netflix'&&!combos)pane.style.background='#030303';back.className='go-back';front.className='go-front';pane.append(back,front);art.append(pane)});t.append(art);
   t.addEventListener('click',()=>{if(i===selected)fold(detail.hidden);else move(i)});
   t.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tiles.length-1:Math.max(0,Math.min(tiles.length-1,i+(e.key==='ArrowRight'?1:-1)));tiles[n].focus({preventScroll:true});move(n)});
   rail.append(t);return t
