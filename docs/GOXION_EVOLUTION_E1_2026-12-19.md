@@ -77,3 +77,8 @@ Candidato ca37ba59df4e35577edadb7d9bb9dbe8e1d468c9. Recupera el radio original d
 
 La bienvenida sigue al cierre del splash. El selector público tiene respuesta elástica. El descuento ilumina la zona de contacto y comparte el color con la apertura. La imagen, precio y detalle de planes tienen tiempos coordinados. El acceso inferior se abre desde el botón pulsado con confirmación de éxito actualizada.
 Para integrar, portar solamente los cambios de origen, marcador y retorno de preview/mi-espacio-v2/e1o-interactions.js respecto a assets/js/ayuda/07-production-interactions-js.js. El primero es copia exclusiva de este espejo. Conservar el motor único de autenticación y el resto del JS vigente. Sin modificación en la oficial. Pendiente Safari físico y validación con credenciales.
+
+## E1p · 20 de diciembre · Navegación, promoción y referidos
+
+Candidato 1e56ba3dbb5c8d248e02f5403e779d7db34f1a1a en ayuda-espejo-feed-v2.html. Se eliminan las dos reglas elásticas y el observador de navegación de E1o. Vuelve a regir el movimiento original de la cápsula. Se retira la capa estática que anulaba el brillo de 4.8 s en la promoción. Se conserva la respuesta al toque.
+En Referidos, el 1 utiliza tres degradados radiales con posiciones y tamaños independientes y una iluminación difusa local. Movimiento reducido conserva la composición fija. Lealtad y el temporizador de Mi Espacio no cambian. Pendiente valoración en iPhone. Solo espejo.
