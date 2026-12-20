@@ -140,7 +140,7 @@
 #view-inicio .go-showcase.go-pair.go-expanded .go-rail{height:50cqw}
 #view-inicio .pair .go-pane img{height:calc(100% - 46px);top:0;transition:height var(--unfold),transform var(--unfold)}
 #view-inicio .go-expanded .pair .go-pane img{height:100%}
-#view-inicio .pair .go-pane:after{content:"";position:absolute;inset:auto 0 45px;height:34px;background:linear-gradient(transparent,#08080c);transition:opacity .24s}
+#view-inicio .pair .go-pane:after{content:"";position:absolute;inset:auto 0 40px;height:58px;background:linear-gradient(transparent,rgba(8,8,12,.10) 23%,rgba(8,8,12,.66) 64%,#08080c 88%);transition:opacity .28s}
 #view-inicio .go-expanded .pair .go-pane:after,#view-inicio .go-expanded .go-badge{opacity:0}
 #view-inicio .go-badge{transition:opacity .24s}
 #view-inicio .go-showcase .go-caption:before,#view-inicio .go-showcase .go-caption:after{content:"";position:absolute;inset:-44px 0 0;z-index:-1;pointer-events:none;transition:opacity var(--unfold)}
@@ -414,7 +414,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
                 <details class="gx-welcome-eligibility-note"><summary>Clientes nuevos · Perfiles individuales</summary><p>No aplica a promociones, combos ni cuentas completas.</p></details>
 </div>
 <section class="reveal go-showcase" id="gx-orbit" aria-labelledby="gx-orbit-title" hidden>
-<div class="go-head"><h2 class="section-title" id="gx-orbit-title">Plataformas destacadas</h2><button type="button" class="go-all">Ver todas</button></div>
+<div class="go-head"><h2 class="section-title" id="gx-orbit-title">Plataformas destacadas</h2><button type="button" class="go-all" aria-label="Ver todas las plataformas en el catálogo">Ver todas</button></div>
 <div class="go-scene">
 
 <div class="go-rail" role="group" aria-label="Desliza para explorar plataformas"></div>
@@ -1112,7 +1112,7 @@ function update(i){
   t.setAttribute('aria-current',String(i===k));
   t.setAttribute('aria-expanded',String(i===k&&box.classList.contains('go-expanded')));
  });
- if(selected>=0&&!motion.matches&&name.parentElement.animate)name.parentElement.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+ if(name.textContent&&!motion.matches&&name.parentElement.animate)name.parentElement.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
  name.textContent=g.label;
  q('.go-open').textContent=g.promo?'Consultar promoción':offers?'Ver combo':'Ver planes en el catálogo';
  if(g.promo){
