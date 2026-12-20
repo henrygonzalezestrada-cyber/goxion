@@ -13,3 +13,15 @@ Objetivo autorizado: verificar, no modificar reglas, datos ni interfaces. QA en 
 Lectura de producción: 2 ciclos B2 pendientes al momento de la consulta, ninguno con cupón de misiones activo aplicable a ciclo. No demuestra ausencia de incidencias históricas; sí que no se detectó el patrón en los ciclos abiertos. No se modificó producción.
  
 Causa: trigger canónico reserva cupón en periodo vigente; el ciclo B2 congela las atribuciones, y el escritor de abono rechaza diferencias (protección contable). No omitir la guarda. Propuesta a aprobar: conciliar el nuevo beneficio en el dueño único dentro de una transacción, atribuir sólo a obligaciones pendientes, preservar pagos y descuentos previos, gestionar saldo a favor si beneficio excede saldo según regla que acuerde Henry; no diferir cupón por defecto ni inventar pagos. Repetir QA de ambas rutas, reintentos, saldo insuficiente y paridad. No se ha implementado ningún ajuste. No cerrar el pendiente ni publicar hasta que se acuerde y certifique solución. Scripts reproducibles en supabase/tests/b2_lealtad_misiones_qa_20261219.sql.
+
+## Candidato de corrección, 19/dic · QA reversible aprobada
+Henry autorizó conciliar el cupón tardío en las obligaciones pendientes y guardar el excedente como saldo a favor. Se conserva el motor único y la base porcentual. El saldo a favor es un beneficio comercial de monto fijo para el siguiente periodo, no un ingreso. Código en docs/sql/b2_mision_tardia_candidato_20261219.sql, commit 35ecdb2. Se corrige además referencia inválida de promoción en el cierre B2 ordenado existente, usando la tabla de aplicaciones que emplea el escritor de abonos. No cambios en las tres interfaces, Edge o producción.
+
+Prueba reversible con DDL provisional (eliminado por rollback), funciones del QA, escenarios sintéticos:
+- cupón posterior al ciclo sin pagos: $94 subtotal, $6 lealtad, $9.40 misión, total $78.60; paridad contrato/quote/lote Admin PASS;
+- cupón posterior a un vencimiento pagado: primer cargo intacto, segundo $32.73; recibo $78.60 y consumo único PASS;
+- saldo pendiente $5 con cupón $9.40: $5 aplicado, excedente $4.40 reservado, cierre de $83 de pagos reales, siguiente periodo $83.60; reintento de reclamo y abonos, consumo único del crédito $4.40 PASS;
+- mora devengada $4.90: $96.03 antes, $86.63 después; mora preservada, guarda de atribución inmutable PASS;
+- ACL helper: service_role EXECUTE, authenticated/anon denegados PASS. QA sin persistencia; oficial sin columna nueva y sin fixtures en consulta posterior. Sin publicación.
+
+Limitaciones del candidato: no se han certificado combinación con otros beneficios que cambien simultáneamente, ciclo anticipado ya preparado, saldo sólo de mora sin principal, ni crédito que cubra una mensualidad futura completa (el iniciador actual prohíbe cargos de importe cero). Mantener protección de esos casos; no declarar el candidato listo para despliegue general hasta revisar estos límites y acordar soporte si corresponde. No instalar en producción sin aprobación y revisión de dependencias actualizadas. El punto 6 PR #268 no se vincula al cambio financiero.
