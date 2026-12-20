@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
+import {mkdirSync} from 'node:fs';
 import './admin-feed-siete-dias.test.mjs';
 import './admin-recordatorio-copiar.test.mjs';
 import './admin-account-cancellation-preflight.test.mjs';
@@ -27,6 +28,7 @@ try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
+  const altas=[],calendarios=[],created=new Map(),confirmed=new Map();
   let agreementUpdated=false,reminderReads=0,whatsAppAttempts=0;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.supabase={};window.GOXION_REALTIME={connect(){},disconnect(){},getStatus(){return 'SUBSCRIBED';}};});
@@ -68,7 +70,19 @@ try{
     const cargos=agreementUpdated?rows.map((r,i)=>i===1?{...r,prorroga_estado:'aprobada',fecha_pactada:day(2),mora_centavos:0,total_centavos:4900}:r):rows;
     return json({ok:true,resultado:{ok:true,cargos,comprobante_en_revision:false}});
    }
-   if(action==='simular_calendario_beta')return json({ok:true,calendario:{servicios:[]},persistencia:{configuracion:{},accesos:{}}});
+   if(action==='simular_calendario_beta'){
+    const items=[...created.values()].filter(x=>x.cliente_id===data.cliente_id);
+    return json({ok:true,calendario:{servicios:items.map(x=>({id:x.alta_id,cliente_servicio_id:x.alta_id,nombre:x.nombre,fecha_vencimiento:confirmed.get(x.alta_id)?.cobertura_hasta||null,cobertura_confirmada:confirmed.has(x.alta_id),monto_base_centavos:x.monto*100,unidad:1}))},persistencia:{configuracion:Object.fromEntries(items.filter(x=>confirmed.has(x.alta_id)).map(x=>[x.alta_id,{...confirmed.get(x.alta_id),dia_original:confirmed.get(x.alta_id).dia_corte,cobertura_confirmada:true}])),accesos:Object.fromEntries(items.map(x=>[x.alta_id,x.alta_id]))}});
+   }
+   if(endpoint==='admin-acciones'&&action==='agregar_servicio_cliente'){
+    altas.push(data);const retry=created.has(data.alta_id);created.set(data.alta_id,data);
+    if(data.cliente_id===id&&!retry&&altas.length===1)return route.abort();
+    return json({ok:true,servicio:{id:data.alta_id},fecha_confirmada:data.cliente_id===id});
+   }
+   if(action==='guardar_calendario_beta'){
+    calendarios.push(data);for(const u of data.unidades)confirmed.set(u.acceso_id,u);
+    return json({ok:true});
+   }
    if(action==='promocion_adquirir'||action==='admin_contratar_prepago'){
     const retry=writes.some(w=>w.data.cliente_id===data.cliente_id&&w.data.promocion_id===data.promocion_id);
     writes.push({endpoint,action,data});
@@ -167,6 +181,64 @@ try{
 
   await reopen(regular);
   await checkPackage(regular,today);
+  // Same component: use activation day by default; a different payment date is explicit.
+  await reopen(id);
+  const mode=value=>dlg.locator('input[name=mode][value='+value+']');
+  const other=dlg.locator('input[name=date]');
+  assert.equal(await mode('today').isChecked(),true);
+  assert.equal(await other.isVisible(),false);
+  await select.selectOption(vix);
+  assert.equal(await select.locator('option:checked').innerText(),'Vix Premium · $49');
+  assert.match(await info.innerText(),/1 contratación activa/);
+  mkdirSync('artifacts/admin-alta',{recursive:true});
+  await page.screenshot({path:'artifacts/admin-alta/'+bt.name()+'-'+width+'.png'});
+  await button('Agregar con esta fecha').click();
+  await button('Completar alta').waitFor({timeout:15000});
+  assert.equal(altas.length,1);
+  assert.equal(altas[0].fecha,today);
+  assert.equal(altas[0].dia_corte,Number(today.slice(-2)));
+  await button('Completar alta').click();
+  await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+  assert.deepEqual(altas[1],altas[0]);assert.equal(created.size,1);assert.equal(calendarios.length,0);
+  await reopen(regular);
+  assert.equal(await mode('today').isChecked(),true);
+  await select.selectOption(prime);await mode('other').check();
+  await other.waitFor();await button('Agregar con esta fecha').click();
+  await dlg.getByText('Elige una fecha de pago válida.',{exact:true}).waitFor();
+  assert.equal(altas.length,2);
+  await other.fill(day(3));
+  await button('Agregar con esta fecha').click();
+  await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+  assert.equal(altas.length,3);assert.equal(altas[2].fecha,day(3));assert.equal(altas[2].dia_corte,Number(day(3).slice(-2)));
+  assert.equal(calendarios.length,1);assert.equal(calendarios[0].contrato_id,altas[2].alta_id);
+  assert.equal(calendarios[0].unidades[0].cobertura_hasta,day(3));
+  assert.equal(calendarios[0].unidades[0].dia_corte,Number(day(3).slice(-2)));
+  assert.equal(created.size,2);
+  await reopen(regular);
+  await select.selectOption(prime);
+  const habitual=mode('same');
+  if(await habitual.count()){
+   const expected=await habitual.getAttribute('data-date');
+   await habitual.check();assert.equal(await other.isVisible(),false);
+   await button('Agregar con esta fecha').click();
+   await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+   assert.equal(altas[3].fecha,expected);assert.equal(altas[3].dia_corte,15);
+   assert.equal(created.size,3);assert.equal(calendarios.length,2);
+  }
+  await reopen(id);
+  await select.selectOption(prime);await mode('other').check();await other.fill(day(4));
+  const b2Before=altas.length,calBefore=calendarios.length;
+  await button('Agregar con esta fecha').click();
+  await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+  assert.equal(altas.length,b2Before+1);assert.equal(altas.at(-1).fecha,day(4));
+  assert.equal(altas.at(-1).dia_corte,Number(day(4).slice(-2)));assert.equal(calendarios.length,calBefore);
+  await reopen(regular);
+  const monthlyBefore=altas.length;
+  await select.selectOption(prime);assert.equal(await mode('today').isChecked(),true);
+  await button('Agregar con esta fecha').click();
+  await dlg.getByText('Servicio y fecha confirmados.',{exact:true}).waitFor();
+  assert.equal(altas.length,monthlyBefore+1);assert.equal(altas.at(-1).fecha,today);
+  assert.equal(altas.at(-1).dia_corte,Number(today.slice(-2)));assert.equal(calendarios.length,calBefore+1);
   // A background refresh invalidates access dates. Keep the active B2 agreement usable.
   await reopen(id,'agreement');
   const dates=dlg.locator('#agreement-dates');
