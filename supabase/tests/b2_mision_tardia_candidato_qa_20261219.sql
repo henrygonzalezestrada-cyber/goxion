@@ -173,7 +173,7 @@ end $function$
 CREATE OR REPLACE FUNCTION goxion_motor.aplicar_mision_b2_v1(p_beneficio uuid)
 RETURNS jsonb LANGUAGE plpgsql SET search_path TO '' AS $fn$
 declare bp record; cl record; ci record; v jsonb; q jsonb; x jsonb; 
- total bigint; cup bigint; applied bigint; excess bigint; before_total bigint; after_total bigint;
+ total bigint; cup bigint; applied bigint; excess bigint; before_total bigint; after_total bigint; free_capacity bigint;
  today date:=(now() at time zone 'America/Merida')::date; z record; old_scope text;
 begin
  select * into bp from public.beneficios_programados where id=p_beneficio and origen='misiones' and activo;
@@ -185,14 +185,19 @@ begin
  if cl.pago_en_revision or exists(select 1 from public.goxion_b2_comprobantes where cliente_id=cl.id and estado='reportado') then raise exception 'B2_CUPON_COMPROBANTE_EN_REVISION';end if;
  perform 1 from public.goxion_b2_cargos where ciclo_id=ci.id order by id for update;
  v:=public.goxion_b2_validar_atribuciones(cl.id,ci.periodo);
- if v->>'ok' is distinct from 'true' or jsonb_array_length(coalesce(v->'errores','[]'::jsonb))<>0 then raise exception 'B2_CUPON_FUENTES_NO_CONCILIADAS';end if;
- select value into x from jsonb_array_elements(v->'faltantes') where value->>'fuente'='programado' and value->>'referencia_id'=bp.id::text;
+ if v->>'ok' is distinct from 'true' then raise exception 'B2_CUPON_FUENTES_NO_CONCILIADAS';end if;
+ select value into x from jsonb_array_elements(v->'fuentes') where value->>'fuente'='programado' and value->>'referencia_id'=bp.id::text;
  if x is null then
    if v->>'conciliado'='true' then return jsonb_build_object('aplicado',false);end if;
    raise exception 'B2_CUPON_FUENTES_NO_CONCILIADAS';
  end if;
- if jsonb_array_length(v->'faltantes')<>1 or (x->>'asignado')::bigint<>0 then raise exception 'B2_CUPON_OTROS_BENEFICIOS_REQUIEREN_CONCILIACION';end if;
- cup:=(x->>'esperado')::bigint;
+ if exists(select 1 from public.goxion_b2_atribuciones_comerciales where cliente_id=cl.id and periodo=ci.periodo and referencia_id=bp.id) then return jsonb_build_object('aplicado',false);end if;
+ cup:=(x->>'monto_centavos')::bigint;
+ -- Restablecer el escenario previo al cupón para proteger beneficios ya asignados.
+ update public.beneficios_programados set b2_tope_mision_centavos=0 where id=bp.id;
+ v:=public.goxion_b2_validar_atribuciones(cl.id,ci.periodo);
+ if v->>'ok' is distinct from 'true' or v->>'conciliado' is distinct from 'true' then raise exception 'B2_CUPON_FUENTES_NO_CONCILIADAS';end if;
+ free_capacity:=greatest(0,(v->>'subtotal_centavos')::bigint-(v->>'lealtad_oficial_centavos')::bigint-(v->>'total_centavos')::bigint);
  q:=public.goxion_b2_cotizar_ciclo(cl.id,ci.periodo,today);
  if q->>'ok' is distinct from 'true' then raise exception 'B2_CUPON_SIN_COTIZACION';end if;
  before_total:=(q->>'total_pendiente_centavos')::bigint;
@@ -212,21 +217,30 @@ begin
    where id=z.id;
  end loop;
  select coalesce(sum(principal_pendiente_centavos),0) into total from public.goxion_b2_cargos where ciclo_id=ci.id and not liquidado;
- applied:=least(total,cup); excess:=cup-applied;
- if applied=0 then raise exception 'B2_CUPON_SIN_PRINCIPAL_REQUIERE_CONCILIACION';end if;
+ applied:=least(total,cup,free_capacity);
+ update public.beneficios_programados set b2_tope_mision_centavos=applied where id=bp.id;
+ v:=public.goxion_b2_validar_atribuciones(cl.id,ci.periodo);
+ if applied>0 and (v->>'ok' is distinct from 'true' or jsonb_array_length(v->'errores')<>0 or jsonb_array_length(v->'faltantes')<>1 or not exists(select 1 from jsonb_array_elements(v->'faltantes') j where j->>'referencia_id'=bp.id::text and (j->>'esperado')::bigint=applied and (j->>'asignado')::bigint=0)) then
+   applied:=0;
+   update public.beneficios_programados set b2_tope_mision_centavos=0 where id=bp.id;
+ end if;
+ excess:=cup-applied;
  if excess>0 then
-  update public.beneficios_programados set b2_tope_mision_centavos=applied where id=bp.id;
   -- El crédito es un beneficio comercial, no una entrada de caja.
   insert into public.beneficios_programados(cliente_id,origen,origen_ref,concepto,tipo,valor,modo,periodo_inicio,prioridad,estado,activo)
   values(cl.id,'otro','b2-saldo-mision:'||bp.id::text,'Saldo a favor de Misiones','monto',excess::numeric/100,'una_vez_elegible',(ci.periodo+interval '1 month')::date,51,'programado',true)
   on conflict (origen,origen_ref) where origen_ref is not null do nothing;
  end if;
+ if applied=0 then
+  insert into public.beneficio_aplicaciones(beneficio_id,cliente_id,periodo,monto_aplicado,estado) values(bp.id,cl.id,ci.periodo,0,'consumido') on conflict(beneficio_id,periodo) do nothing;
+  update public.beneficios_programados set periodos_consumidos=1,estado='consumido',activo=false,consumido_at=coalesce(consumido_at,now()),updated_at=now() where id=bp.id;
+ end if;
  old_scope:=coalesce(pg_catalog.current_setting('goxion.b2_mision_atribucion',true),'');
  perform pg_catalog.set_config('goxion.b2_mision_atribucion',bp.id::text,true);
  for z in
   with weights as (select id,cliente_acceso_id,principal_pendiente_centavos,
-    floor(principal_pendiente_centavos::numeric*applied/total)::bigint base,
-    principal_pendiente_centavos::numeric*applied/total-floor(principal_pendiente_centavos::numeric*applied/total) frac
+    floor(principal_pendiente_centavos::numeric*applied/nullif(total,0))::bigint base,
+    principal_pendiente_centavos::numeric*applied/nullif(total,0)-floor(principal_pendiente_centavos::numeric*applied/nullif(total,0)) frac
     from public.goxion_b2_cargos where ciclo_id=ci.id and not liquidado and principal_pendiente_centavos>0),
   ranked as (select *,row_number() over(order by frac desc,id) rn,sum(base) over() sb from weights)
   select id,cliente_acceso_id,(base+case when rn<=applied-sb then 1 else 0 end)::integer cents from ranked
@@ -246,7 +260,6 @@ begin
  after_total:=(q->>'total_pendiente_centavos')::bigint;
  if after_total is distinct from before_total-applied then raise exception 'B2_CUPON_SALDO_NO_CONCILIADO';end if;
  if not exists(select 1 from public.goxion_b2_cargos where ciclo_id=ci.id and not liquidado) then
-   if not exists(select 1 from public.goxion_b2_abonos_aprobados a join public.goxion_b2_cargos b on b.id=a.cargo_id where b.ciclo_id=ci.id and a.monto_centavos>0) then raise exception 'B2_CUPON_CIERRE_SIN_PAGO_REQUIERE_CONCILIACION';end if;
    perform goxion_motor.cerrar_ciclo_b2_ordenado_v1(cl.id,ci.id);
  end if;
  return jsonb_build_object('aplicado',true,'principal_centavos',applied,'saldo_favor_centavos',excess);
@@ -319,38 +332,48 @@ $function$
 ;
 CREATE OR REPLACE FUNCTION goxion_motor.preparar_saldo_mision_b2_v1(p_cliente uuid,p_periodo date)
 RETURNS void LANGUAGE plpgsql SET search_path TO '' AS $fn$
-declare f jsonb; x jsonb; total bigint; credit bigint; z record; bid uuid;
+declare f jsonb; fin jsonb; x jsonb; total bigint; credit bigint; z record; bid uuid; v_pct numeric; v_loyal bigint; assigned bigint;
 begin
- -- El iniciador oficial ya bloqueó al cliente y comprobó el calendario.
  if exists(select 1 from public.goxion_b2_ciclos where cliente_id=p_cliente and periodo=p_periodo) then return;end if;
  f:=public.goxion_b2_fuentes_comerciales(p_cliente,p_periodo);
  if f->>'ok' is distinct from 'true' then return;end if;
+ fin:=public.goxion_estado_financiero(p_cliente);
+ v_pct:=coalesce((fin->'lealtad'->>'porcentaje')::numeric,0);
+ v_loyal:=coalesce((f->>'lealtad_oficial_centavos')::bigint,0);
  for x in select s.value from jsonb_array_elements(f->'fuentes') s
    join public.beneficios_programados bp on bp.id=(s.value->>'referencia_id')::uuid
    where s.value->>'fuente'='programado' and bp.cliente_id=p_cliente and bp.origen='otro' and bp.origen_ref like 'b2-saldo-mision:%'
  loop
    bid:=(x->>'referencia_id')::uuid;credit:=(x->>'monto_centavos')::bigint;
    if exists(select 1 from public.goxion_b2_atribuciones_comerciales where cliente_id=p_cliente and periodo=p_periodo and referencia_id=bid) then continue;end if;
-   select coalesce(sum(greatest(0,cal.precio_centavos-coalesce(a.cents,0))),0) into total
-   from public.goxion_calendario_accesos cal join public.cliente_accesos ac on ac.id=cal.cliente_acceso_id and ac.activo
-   join public.cliente_servicios cs on cs.id=ac.cliente_servicio_id and cs.activo and not goxion_motor.es_contrato_prepago_v1(cs.id)
-   left join lateral (select sum(monto_centavos) cents from public.goxion_b2_atribuciones_comerciales where cliente_id=p_cliente and periodo=p_periodo and cliente_acceso_id=cal.cliente_acceso_id) a on true
-   where cal.cliente_id=p_cliente and cal.estado='verificado';
-   if total<credit or total=0 then raise exception 'B2_SALDO_FAVOR_BASE_INSUFICIENTE';end if;
+   assigned:=0;
+   -- Distribuir el total oficial de lealtad exactamente como iniciar_ciclo,
+   -- antes de repartir el crédito. La base neta evita dejar cargos negativos.
    for z in
-   with capacity as (
-     select cal.cliente_acceso_id,greatest(0,cal.precio_centavos-coalesce(a.cents,0)) capacity
+   with bases as (
+     select cal.cliente_acceso_id,cal.precio_centavos,coalesce(a.cents,0) comercial,
+       round(greatest(0,cal.precio_centavos-coalesce(a.promo,0)-coalesce(a.bloqueo,0))*v_pct/100)::bigint peso
      from public.goxion_calendario_accesos cal join public.cliente_accesos ac on ac.id=cal.cliente_acceso_id and ac.activo
      join public.cliente_servicios cs on cs.id=ac.cliente_servicio_id and cs.activo and not goxion_motor.es_contrato_prepago_v1(cs.id)
-     left join lateral (select sum(monto_centavos) cents from public.goxion_b2_atribuciones_comerciales where cliente_id=p_cliente and periodo=p_periodo and cliente_acceso_id=cal.cliente_acceso_id) a on true
+     left join lateral (select sum(monto_centavos) cents,sum(monto_centavos) filter(where fuente='promocion') promo,sum(bloqueo_lealtad_centavos) bloqueo from public.goxion_b2_atribuciones_comerciales where cliente_id=p_cliente and periodo=p_periodo and cliente_acceso_id=cal.cliente_acceso_id) a on true
      where cal.cliente_id=p_cliente and cal.estado='verificado'
-   ), w as (select cliente_acceso_id,floor(capacity::numeric*credit/total)::bigint base,capacity::numeric*credit/total-floor(capacity::numeric*credit/total) frac from capacity where capacity>0),
-   rank as (select *,sum(base) over() sb,row_number() over(order by frac desc,cliente_acceso_id) rn from w)
-   select cliente_acceso_id,(base+case when rn<=credit-sb then 1 else 0 end)::int cents from rank
+   ), lw as (select *,coalesce(peso::numeric*v_loyal/nullif(sum(peso) over(),0),0) exacto from bases),
+   lr as (select *,floor(exacto)::bigint base_ley,row_number() over(order by exacto-floor(exacto) desc,cliente_acceso_id) rn,sum(floor(exacto)) over() sum_base from lw),
+   capacity as (select cliente_acceso_id,greatest(0,precio_centavos-comercial-base_ley-case when rn<=v_loyal-sum_base then 1 else 0 end) capacity from lr),
+   w as (select *,sum(capacity) over() cap_total from capacity where capacity>0),
+   r as (select *,floor(capacity::numeric*credit/nullif(cap_total,0))::bigint base,
+      capacity::numeric*credit/nullif(cap_total,0)-floor(capacity::numeric*credit/nullif(cap_total,0)) frac from w),
+   rank as (select *,sum(base) over() sb,row_number() over(order by frac desc,cliente_acceso_id) rn from r)
+   select cliente_acceso_id,cap_total,(base+case when rn<=credit-sb then 1 else 0 end)::int cents from rank
    loop
-    if z.cents>0 then insert into public.goxion_b2_atribuciones_comerciales(cliente_id,periodo,fuente,referencia_id,cliente_acceso_id,monto_centavos,bloqueo_lealtad_centavos,justificacion,validado_por)
-    values(p_cliente,p_periodo,'programado',bid,z.cliente_acceso_id,z.cents,0,'Saldo a favor de misión aplicado al nuevo ciclo','sistema:b2-mision');end if;
+    if z.cap_total<credit then raise exception 'B2_SALDO_FAVOR_BASE_INSUFICIENTE';end if;
+    if z.cents>0 then 
+     insert into public.goxion_b2_atribuciones_comerciales(cliente_id,periodo,fuente,referencia_id,cliente_acceso_id,monto_centavos,bloqueo_lealtad_centavos,justificacion,validado_por)
+     values(p_cliente,p_periodo,'programado',bid,z.cliente_acceso_id,z.cents,0,'Saldo a favor de misión aplicado al nuevo ciclo','sistema:b2-mision');
+     assigned:=assigned+z.cents;
+    end if;
    end loop;
+   if assigned<>credit then raise exception 'B2_SALDO_FAVOR_NO_DISTRIBUIDO';end if;
  end loop;
 end $fn$;
 REVOKE ALL ON FUNCTION goxion_motor.preparar_saldo_mision_b2_v1(uuid,date) FROM PUBLIC, anon, authenticated;
@@ -508,7 +531,7 @@ begin
    if abs(v_loyalty_target-v_loyalty_current)>v_n*100 then
       raise exception 'B2_LEALTAD_REDONDEO_NO_CONCILIADO';end if;
    with weights as (
-     select id,descuento_vigente_centavos,
+     select id,cliente_acceso_id,descuento_vigente_centavos,
        floor(descuento_vigente_centavos::numeric*v_loyalty_target/
          nullif(v_loyalty_current,0))::bigint base,
        (descuento_vigente_centavos::numeric*v_loyalty_target/
@@ -518,7 +541,7 @@ begin
      from public.goxion_b2_cargos where ciclo_id=v_ciclo.id
    ), ranked as (
      select id,base,
-       row_number() over(order by fraction desc,id) rn,
+       row_number() over(order by fraction desc,cliente_acceso_id) rn,
        sum(base) over() suma_base
      from weights
    ), apportioned as (
@@ -540,9 +563,17 @@ begin
    raise exception 'B2_TOTAL_NO_COINCIDE_ESTADO_OFICIAL';
  end if;
 
- if exists(select 1 from public.goxion_b2_cargos
-  where ciclo_id=v_ciclo.id and principal_pendiente_centavos<=0)
+ -- Un cargo íntegramente cubierto por saldo a favor no exige pago ficticio.
+ if exists(select 1 from public.goxion_b2_cargos b
+  where b.ciclo_id=v_ciclo.id and (b.principal_pendiente_centavos<0 or (b.principal_pendiente_centavos=0 and not exists(
+    select 1 from public.goxion_b2_atribuciones_comerciales a
+    join public.beneficios_programados bp on bp.id=a.referencia_id and bp.origen='otro' and bp.origen_ref like 'b2-saldo-mision:%'
+    where a.cliente_id=p_cliente_id and a.periodo=p_periodo and a.cliente_acceso_id=b.cliente_acceso_id and a.fuente='programado'))))
  then raise exception 'B2_CARGO_CUBIERTO_POR_BENEFICIO_REQUIERE_REVISION';end if;
+ update public.goxion_b2_cargos set liquidado=true where ciclo_id=v_ciclo.id and principal_pendiente_centavos=0 and mora_pendiente_centavos=0;
+ if not exists(select 1 from public.goxion_b2_cargos where ciclo_id=v_ciclo.id and not liquidado) then
+   perform goxion_motor.cerrar_ciclo_b2_ordenado_v1(p_cliente_id,v_ciclo.id);
+ end if;
  return jsonb_build_object('ok',true,'ciclo_id',v_ciclo.id,'accesos',v_creados,
   'porcentaje_lealtad',v_pct,'repetida',false,'modo','b2_por_acceso',
   'cobrable',false,'advertencia','Ciclo creado, aún no hay pagos aprobados');
@@ -718,6 +749,11 @@ select coalesce(sum(monto_centavos),0) into v_sum
 from public.goxion_b2_abonos_aprobados a
 join public.goxion_b2_cargos b on b.id=a.cargo_id
 where b.ciclo_id=v_ciclo.id;
+if v_sum=0 then
+ if not exists(select 1 from public.goxion_b2_atribuciones_comerciales a join public.beneficios_programados bp on bp.id=a.referencia_id and ((bp.origen='otro' and bp.origen_ref like 'b2-saldo-mision:%') or (bp.origen='misiones' and a.validado_por='sistema:b2-mision'))
+ where a.cliente_id=p_cliente_id and a.periodo=v_ciclo.periodo and a.fuente='programado') then raise exception 'B2_CIERRE_SIN_INGRESO_NO_AUTORIZADO';end if;
+ v_streak=case when v_lealtad_perdida then 0 else v_ciclo.racha_inicio end;
+end if;
 v_label=(array['enero', 'febrero','marzo','abril','mayo','junio',
 'julio','agosto','septiembre','octubre','noviembre','diciembre'])
 [extract(month from v_ciclo.periodo)::integer]
@@ -734,9 +770,9 @@ perform pg_catalog.set_config('goxion.b2_recibo_autorizado',v_ciclo.id::text,tru
 insert into public.pagos(cliente_id,fecha,periodo,monto,estado,notas,
 puntual,lealtad_efecto,racha_resultado)
 values(p_cliente_id,v_hoy,v_label, v_sum::numeric/100,'pagado',
-'B2: liquidación de vencimientos por acceso',
+case when v_sum=0 then 'B2: mensualidad cubierta con beneficios (sin ingreso)' else 'B2: liquidación de vencimientos por acceso' end,
 not v_lealtad_perdida,
-case when v_lealtad_perdida then 'reinicio' else 'sumo' end,v_streak);
+case when v_lealtad_perdida then 'reinicio' when v_sum=0 then 'sin_cambio' else 'sumo' end,v_streak);
 perform pg_catalog.set_config('goxion.b2_recibo_autorizado','',true);
 -- Sólo el recibo consolidado dispara el consumo existente de beneficios.
 -- Comprobar el mismo monto/origen; cualquier diferencia revierte el recibo
@@ -842,6 +878,52 @@ end if;
 return jsonb_build_object('cerrado',true,'siguiente',v_siguiente,'error_siguiente',v_error_siguiente,
 'convertido',v_convertido,'error_conversion',v_error_conversion,'fechas',v_fechas);
 end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.goxion_notify_pago_cliente()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_should_notify boolean := false;
+  v_periodo text;
+begin
+  if TG_OP = 'INSERT' then
+    v_should_notify := lower(coalesce(new.estado,'')) = 'pagado';
+  elsif TG_OP = 'UPDATE' then
+    v_should_notify := lower(coalesce(new.estado,'')) = 'pagado'
+      and lower(coalesce(old.estado,'')) <> 'pagado';
+  end if;
+
+  if not v_should_notify then
+    return new;
+  end if;
+
+  v_periodo := nullif(trim(coalesce(new.periodo,'')), '');
+
+  insert into public.cliente_notificaciones(
+    cliente_id,tipo,titulo,mensaje,referencia,prioridad,dedupe_key
+  )
+  select
+    new.cliente_id,
+    'pago_acreditado',
+    case when new.monto=0 and new.notas='B2: mensualidad cubierta con beneficios (sin ingreso)' then 'Periodo cubierto' else 'Pago acreditado' end,
+    case when new.monto=0 and new.notas='B2: mensualidad cubierta con beneficios (sin ingreso)' then 'Tu mensualidad' || case when v_periodo is not null then ' de ' || v_periodo else '' end || ' quedó cubierta con tus beneficios.' else 'Tu pago de $' || trim(to_char(new.monto,'FM999999990.00')) ||
+      case when v_periodo is not null then ' para ' || v_periodo else '' end ||
+      ' quedó registrado correctamente.' end,
+    new.id::text,
+    2,
+    'pago:' || new.id::text
+  where not exists (
+    select 1 from public.cliente_notificaciones
+    where cliente_id=new.cliente_id and dedupe_key='pago:' || new.id::text
+  );
+
+  return new;
+end;
+$function$
 ;
 
 $ddl$;
@@ -1068,6 +1150,83 @@ begin
 end $qa$;
 select resultado from gx_benef_qa_result;$test3$; select resultado into item from gx_benef_qa_result; results:=results||jsonb_build_array(item); drop table gx_benef_qa_result; exception when others then results:=results||jsonb_build_array(jsonb_build_object('case',4,'error',sqlerrm));end;
   results:=results||jsonb_build_array(jsonb_build_object('acl_service_role',has_function_privilege('service_role','goxion_motor.aplicar_mision_b2_v1(uuid)','EXECUTE'),'acl_auth_denegado',not has_function_privilege('authenticated','goxion_motor.aplicar_mision_b2_v1(uuid)','EXECUTE'),'acl_anon_denegado',not has_function_privilege('anon','goxion_motor.aplicar_mision_b2_v1(uuid)','EXECUTE')));
+begin execute $extra0$create temporary table gx_benef_qa_result (resultado jsonb) on commit drop;
+do $qa$
+declare
+ cid uuid:=gen_random_uuid(); ca uuid:=gen_random_uuid(); cb uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
+ a uuid; b uuid; benef uuid; p date:=date '2026-12-01'; hoy date:=(now() at time zone 'America/Merida')::date;
+ f jsonb; z jsonb; r jsonb; op1 uuid:=gen_random_uuid(); op2 uuid:=gen_random_uuid();
+ c1 record; c2 record; result jsonb; remain bigint; m numeric; n int; st text; check_total bigint;
+begin
+ if hoy<>date '2026-12-19' then raise exception 'QA_FECHA_CAMBIO'; end if;
+ begin
+  insert into public.clientes(id,clave,folio,nombre,dia_pago,estado,pagos_puntuales,periodo_pendiente,promo_nuevo_elegible)
+  values(cid,'QA-BENEF-B2-'||cid,'QA-BENEF-B2-'||cid,'QA-BENEF-B2-'||cid,25,'pendiente',10,p,false);
+  insert into public.cliente_servicios(id,cliente_id,servicio_id,nombre,monto,activo)
+   select ca,cid,id,nombre,precio,true from public.servicios where id='73153fff-3c21-474a-8d77-5cd578128ae3';
+  insert into public.cliente_servicios(id,cliente_id,servicio_id,nombre,monto,activo)
+   select cb,cid,id,nombre,precio,true from public.servicios where id='5283c4de-dbb4-4062-a813-ed3b51cd094f';
+  select id into strict a from public.cliente_accesos where cliente_servicio_id=ca and activo;
+  select id into strict b from public.cliente_accesos where cliente_servicio_id=cb and activo;
+  insert into public.goxion_calendario_accesos(cliente_acceso_id,cliente_servicio_id,cliente_id,cobertura_hasta,dia_corte,precio_centavos,estado,verificado_en)
+  values (a,ca,cid,p+3+18,22,4900,'verificado',now()),(b,cb,cid,p+26,27,4500,'verificado',now())
+  on conflict(cliente_acceso_id) do update set cobertura_hasta=excluded.cobertura_hasta,dia_corte=excluded.dia_corte,precio_centavos=excluded.precio_centavos,estado='verificado',verificado_en=now();
+  insert into public.beneficios_programados(cliente_id,origen,origen_ref,concepto,tipo,valor,modo,periodo_inicio,prioridad,estado,activo)
+  values(cid,'otro','b2-saldo-mision:'||g::text,'Saldo a favor de Misiones','monto',100,'una_vez_elegible',p,51,'programado',true) returning id into benef;
+  r:=public.goxion_b2_activar_cliente(cid,p,true,'QA cobertura con saldo');
+  result:=jsonb_build_object('caso','cobertura_total','activacion',r,'estado',(select estado from public.goxion_b2_ciclos where cliente_id=cid and periodo=p),'recibo',(select sum(monto) from public.pagos where cliente_id=cid and public.goxion_periodo_pago_canonico(periodo)=p),'abonos',(select count(*) from public.goxion_b2_abonos_aprobados a join public.goxion_b2_cargos b on b.id=a.cargo_id where b.cliente_id=cid and b.periodo=p),'consumo',(select sum(monto_aplicado) from public.beneficio_aplicaciones where beneficio_id=benef),'residual',(select sum(valor) from public.beneficios_programados where origen_ref='b2-saldo-mision:'||benef::text),'periodo',(select periodo_pendiente from public.clientes where id=cid),'siguiente',(select sum(principal_pendiente_centavos) from public.goxion_b2_cargos where cliente_id=cid and periodo=p+interval '1 month'),'racha',(select pagos_puntuales from public.clientes where id=cid));
+  if result->>'estado'<>'liquidado' or (result->>'recibo')::numeric<>0 or (result->>'abonos')::int<>0 or (result->>'consumo')::numeric<>88 or (result->>'residual')::numeric<>12 or (result->>'siguiente')::numeric<>7600 or (result->>'racha')::int<>10 then raise exception 'QA_COBERTURA_TOTAL %',result;end if;
+  if not exists(select 1 from public.cliente_notificaciones where cliente_id=cid and titulo='Periodo cubierto') then raise exception 'QA_AVISO_COBERTURA';end if;
+  result:=result||jsonb_build_object('ok',true,'aviso','Periodo cubierto');
+  raise exception 'QA_ROLLBACK' using errcode='GX901';
+ exception when sqlstate 'GX901' then if sqlerrm<>'QA_ROLLBACK' then raise;end if;
+ end;
+ if exists(select 1 from public.clientes where id=cid) or exists(select 1 from public.pagos where cliente_id=cid) or exists(select 1 from public.beneficio_aplicaciones where cliente_id=cid) then raise exception 'QA_NO_REVERTIDO';end if;
+ insert into gx_benef_qa_result values(result||jsonb_build_object('rollback',true));
+end $qa$;
+select resultado from gx_benef_qa_result;$extra0$; select resultado into item from gx_benef_qa_result; results:=results||jsonb_build_array(item); drop table gx_benef_qa_result; exception when others then results:=results||jsonb_build_array(jsonb_build_object('case','extra0','error',sqlerrm));end;
+begin execute $extra1$create temporary table gx_benef_qa_result (resultado jsonb) on commit drop;
+do $qa$
+declare
+ cid uuid:=gen_random_uuid(); ca uuid:=gen_random_uuid(); cb uuid:=gen_random_uuid(); g uuid:=gen_random_uuid();
+ a uuid; b uuid; benef uuid; p date:=date '2026-12-01'; hoy date:=(now() at time zone 'America/Merida')::date;
+ f jsonb; z jsonb; r jsonb; op1 uuid:=gen_random_uuid(); op2 uuid:=gen_random_uuid();
+ c1 record; c2 record; result jsonb; remain bigint; m numeric; n int; st text; check_total bigint;
+begin
+ if hoy<>date '2026-12-19' then raise exception 'QA_FECHA_CAMBIO'; end if;
+ begin
+  insert into public.clientes(id,clave,folio,nombre,dia_pago,estado,pagos_puntuales,periodo_pendiente,promo_nuevo_elegible)
+  values(cid,'QA-BENEF-B2-'||cid,'QA-BENEF-B2-'||cid,'QA-BENEF-B2-'||cid,25,'pendiente',10,p,false);
+  insert into public.cliente_servicios(id,cliente_id,servicio_id,nombre,monto,activo)
+   select ca,cid,id,nombre,precio,true from public.servicios where id='73153fff-3c21-474a-8d77-5cd578128ae3';
+  insert into public.cliente_servicios(id,cliente_id,servicio_id,nombre,monto,activo)
+   select cb,cid,id,nombre,precio,true from public.servicios where id='5283c4de-dbb4-4062-a813-ed3b51cd094f';
+  select id into strict a from public.cliente_accesos where cliente_servicio_id=ca and activo;
+  select id into strict b from public.cliente_accesos where cliente_servicio_id=cb and activo;
+  insert into public.goxion_calendario_accesos(cliente_acceso_id,cliente_servicio_id,cliente_id,cobertura_hasta,dia_corte,precio_centavos,estado,verificado_en)
+  values (a,ca,cid,p+3+18,22,4900,'verificado',now()),(b,cb,cid,p+26,27,4500,'verificado',now())
+  on conflict(cliente_acceso_id) do update set cobertura_hasta=excluded.cobertura_hasta,dia_corte=excluded.dia_corte,precio_centavos=excluded.precio_centavos,estado='verificado',verificado_en=now();
+  insert into public.beneficios_programados(cliente_id,origen,origen_ref,concepto,tipo,valor,modo,periodo_inicio,prioridad,estado,activo)
+  values(cid,'otro','qa-manual:'||g::text,'Descuento especial previo','monto',80,'una_vez_elegible',p,100,'programado',true) returning id into benef;
+  z:=public.goxion_b2_guardar_atribuciones(cid,p,jsonb_build_array(
+  jsonb_build_object('fuente','programado','referencia_id',benef,'cliente_acceso_id',a,'monto_centavos',4170,'justificacion','QA beneficio previo'),
+  jsonb_build_object('fuente','programado','referencia_id',benef,'cliente_acceso_id',b,'monto_centavos',3830,'justificacion','QA beneficio previo')),'QA beneficio previo');
+  r:=public.goxion_b2_activar_cliente(cid,p,true,'QA coexistencia');
+  select * into strict c1 from public.goxion_b2_cargos where cliente_id=cid and periodo=p and cliente_acceso_id=a;
+  r:=public.goxion_b2_aprobar_abono(cid,c1.id,100,c1.principal_pendiente_centavos,op1,'QA abono previo');
+  if r->>'ok' is distinct from 'true' then raise exception 'QA_ABONO %',r;end if;
+  insert into public.gamificacion(id,cliente_id,descuento,cupon_reclamado,cupon_reclamado_ciclo,cupon_reclamado_at)
+  values(g,cid,10,true,1,now()) on conflict(cliente_id) do update set descuento=10,cupon_reclamado=true,cupon_reclamado_ciclo=1,cupon_reclamado_at=now();
+  result:=jsonb_build_object('caso','coexistencia','anterior',(select sum(monto_aplicado) from public.beneficio_aplicaciones where beneficio_id=benef),'misiones',(select sum(ba.monto_aplicado) from public.beneficio_aplicaciones ba join public.beneficios_programados bp on bp.id=ba.beneficio_id where bp.cliente_id=cid and bp.origen='misiones'),'recibo',(select sum(monto) from public.pagos where cliente_id=cid and public.goxion_periodo_pago_canonico(periodo)=p),'credito',(select sum(valor) from public.beneficios_programados where cliente_id=cid and origen_ref like 'b2-saldo-mision:%'));
+  if (result->>'anterior')::numeric is distinct from 80 or (result->>'misiones')::numeric is distinct from 7 or (result->>'recibo')::numeric is distinct from 1 or (result->>'credito')::numeric is distinct from 2.4 then raise exception 'QA_COEXISTENCIA %',result;end if;
+  result:=result||jsonb_build_object('ok',true);
+  raise exception 'QA_ROLLBACK' using errcode='GX901';
+ exception when sqlstate 'GX901' then if sqlerrm<>'QA_ROLLBACK' then raise;end if;
+ end;
+ if exists(select 1 from public.clientes where id=cid) or exists(select 1 from public.pagos where cliente_id=cid) or exists(select 1 from public.beneficio_aplicaciones where cliente_id=cid) then raise exception 'QA_NO_REVERTIDO';end if;
+ insert into gx_benef_qa_result values(result||jsonb_build_object('rollback',true));
+end $qa$;
+select resultado from gx_benef_qa_result;$extra1$; select resultado into item from gx_benef_qa_result; results:=results||jsonb_build_array(item); drop table gx_benef_qa_result; exception when others then results:=results||jsonb_build_array(jsonb_build_object('case','extra1','error',sqlerrm));end;
   raise exception 'QA_DDL_ROLLBACK' using errcode='GX902';
  exception when sqlstate 'GX902' then if sqlerrm<>'QA_DDL_ROLLBACK' then raise;end if;end;
  insert into gx_fix_results values(results);
