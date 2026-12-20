@@ -1,4 +1,4 @@
--- CANDIDATO NO CERTIFICADO. No ejecutar en producción. Validar de forma reversible sólo en entorno QA.
+-- CANDIDATO QA: NO ejecutar en producción sin autorización, certificación y revisión de dependencias.
 ALTER TABLE public.beneficios_programados ADD COLUMN IF NOT EXISTS b2_tope_mision_centavos integer CHECK (b2_tope_mision_centavos is null or (origen='misiones' and b2_tope_mision_centavos>=0));
 CREATE OR REPLACE FUNCTION public.goxion_beneficios_periodo(p_cliente_id uuid, p_periodo date, p_subtotal numeric, p_disponible numeric)
  RETURNS jsonb
@@ -686,4 +686,154 @@ begin
   return new;
 end;
 $function$
+;
+CREATE OR REPLACE FUNCTION goxion_motor.cerrar_ciclo_b2_ordenado_v1(p_cliente_id uuid, p_ciclo uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+v_cliente record; v_ciclo record; v_lealtad_perdida boolean; v_hoy date:=(now() at time zone 'America/Merida')::date;
+v_streak int;v_label text;v_sum bigint;v_item record;v_fechas int;
+v_siguiente jsonb;v_error_siguiente text;v_convertido jsonb;v_error_conversion text;v_next_id uuid;
+begin
+select * into v_cliente from public.clientes where id=p_cliente_id for update;
+select * into v_ciclo from public.goxion_b2_ciclos where id=p_ciclo and cliente_id=p_cliente_id for update;
+if not found or v_ciclo.estado<>'pendiente' or v_ciclo.periodo<>v_cliente.periodo_pendiente
+or exists(select 1 from public.goxion_b2_cargos b where b.ciclo_id=p_ciclo and not b.liquidado) then
+return jsonb_build_object('cerrado',false);end if;
+v_lealtad_perdida:=v_ciclo.lealtad_perdida;
+v_streak=case when v_lealtad_perdida then 0 else v_ciclo.racha_inicio+1 end;
+update public.goxion_b2_ciclos set
+estado='liquidado',liquidado_en=now(),racha_aplicada=true
+where id=v_ciclo.id and estado='pendiente';
+if not found then raise exception 'Ciclo ya cerrado';end if;
+select coalesce(sum(monto_centavos),0) into v_sum
+from public.goxion_b2_abonos_aprobados a
+join public.goxion_b2_cargos b on b.id=a.cargo_id
+where b.ciclo_id=v_ciclo.id;
+v_label=(array['enero', 'febrero','marzo','abril','mayo','junio',
+'julio','agosto','septiembre','octubre','noviembre','diciembre'])
+[extract(month from v_ciclo.periodo)::integer]
+|| ' de ' ||
+extract(year from v_ciclo.periodo)::integer;
+if exists(select 1 from public.pagos where cliente_id=p_cliente_id
+and public.goxion_periodo_pago_canonico(periodo)=v_ciclo.periodo) then
+raise exception 'Pago global ya existe: impedir doble acreditación';
+end if;
+-- Sólo ESTA transacción puede insertar el recibo global B2.
+-- El trigger de guardia bloqueará cualquier aprobación mensual paralela.
+perform pg_catalog.set_config('goxion.b2_recibo_autorizado',v_ciclo.id::text,true);
+-- ÚNICO comprobante consolidado para historial y triggers existentes.
+insert into public.pagos(cliente_id,fecha,periodo,monto,estado,notas,
+puntual,lealtad_efecto,racha_resultado)
+values(p_cliente_id,v_hoy,v_label, v_sum::numeric/100,'pagado',
+'B2: liquidación de vencimientos por acceso',
+not v_lealtad_perdida,
+case when v_lealtad_perdida then 'reinicio' else 'sumo' end,v_streak);
+perform pg_catalog.set_config('goxion.b2_recibo_autorizado','',true);
+-- Sólo el recibo consolidado dispara el consumo existente de beneficios.
+-- Comprobar el mismo monto/origen; cualquier diferencia revierte el recibo
+-- y todas las aplicaciones de este comprobante.
+for v_item in
+select fuente,referencia_id,sum(monto_centavos) cents
+from public.goxion_b2_atribuciones_comerciales
+where cliente_id=p_cliente_id and periodo=v_ciclo.periodo
+group by fuente,referencia_id
+loop
+if v_item.fuente='programado' and not exists(
+select 1 from public.beneficio_aplicaciones a
+where a.beneficio_id=v_item.referencia_id
+and a.cliente_id=p_cliente_id and a.periodo=v_ciclo.periodo
+and a.estado='consumido'
+and round(a.monto_aplicado*100)::bigint=v_item.cents) then
+raise exception 'B2_CONSUMO_BENEFICIO_NO_COINCIDE';end if;
+if v_item.fuente='promocion' and not (
+exists(select 1 from public.promocion_adquisicion_aplicaciones a
+where a.adquisicion_id=v_item.referencia_id
+and a.cliente_id=p_cliente_id and a.periodo=v_ciclo.periodo
+and a.estado='consumido'
+and round(a.ahorro_aplicado*100)::bigint=v_item.cents)
+or exists(select 1 from public.promocion_aplicaciones a
+where a.asignacion_id=v_item.referencia_id
+and a.cliente_id=p_cliente_id and a.periodo=v_ciclo.periodo
+and a.estado='consumido'
+and round(a.ahorro_aplicado*100)::bigint=v_item.cents)) then
+raise exception 'B2_CONSUMO_PROMOCION_NO_COINCIDE';end if;
+if v_item.fuente='trato_justo' and exists(
+select 1 from public.trato_justo_compensaciones a
+where a.id=v_item.referencia_id and a.cliente_id=p_cliente_id and a.activo)
+then raise exception 'B2_CONSUMO_TRATO_JUSTO_NO_COINCIDE';end if;
+end loop;
+update public.clientes set
+pagos_puntuales=v_streak,estado='pagado',pago_en_revision=false,
+periodo_pendiente=(v_ciclo.periodo+interval '1 month')::date,
+pago_revision_estado='aprobado',pago_revision_mensaje=null,
+pago_revision_monto_faltante=0,pago_revision_updated_at=now()
+where id=p_cliente_id;
+-- Siguiente vencimiento de cada acceso (29/30/31 sujeto a mes).
+-- Sólo se renuevan los calendarios de accesos y servicios ACTIVOS:
+-- un calendario de un servicio ya cancelado no se toca (el trigger
+-- goxion_validar_calendario_acceso rechaza cualquier update de un
+-- calendario inactivo y revertiría el cierre entero). Mismo patrón
+-- que la regla por-cargo (Fase 2) y la conversión: de cuenta a activo.
+update public.goxion_calendario_accesos cal set
+cobertura_hasta=make_date(
+extract(year from v_ciclo.periodo+interval '1 month')::integer,
+extract(month from v_ciclo.periodo+interval '1 month')::integer,
+least(cal.dia_corte,
+extract(day from
+date_trunc('month', v_ciclo.periodo+interval '2 months')-interval '1 day')::integer)),
+verificado_en=now(),actualizado_por='b2:renovacion_acreditada'
+where cal.cliente_id=p_cliente_id and cal.estado='verificado'
+and exists(select 1 from public.goxion_b2_cargos b
+where b.ciclo_id=v_ciclo.id and b.cliente_acceso_id=cal.cliente_acceso_id)
+and exists(select 1 from public.cliente_accesos a
+join public.cliente_servicios s on s.id=a.cliente_servicio_id
+where a.id=cal.cliente_acceso_id and a.activo and s.activo and not goxion_motor.es_contrato_prepago_v1(s.id)
+and s.cliente_id=p_cliente_id);
+-- Conversión automática a fecha única (Fase 7, principio 9): si al
+-- cerrar el ciclo queda UNA sola fecha de cobro entre los calendarios
+-- verificados de los accesos activos, el régimen B2 se desactiva en
+-- esta misma operación y el cliente pasa a fecha única desde el
+-- siguiente periodo. La conversión vive dentro del propio motor
+-- (en el cierre de ciclo), no en otro proceso.
+-- Se mide en FECHAS, no en servicios: un cliente con un solo
+-- servicio pero dos fechas (Nayeli: Vix días 6 y 30) no se convierte.
+select count(distinct cal.dia_corte) into v_fechas
+from public.goxion_calendario_accesos cal
+join public.cliente_accesos a on a.id=cal.cliente_acceso_id
+join public.cliente_servicios s on s.id=a.cliente_servicio_id
+and s.activo and not goxion_motor.es_contrato_prepago_v1(s.id) and s.cliente_id=p_cliente_id
+where cal.cliente_id=p_cliente_id and cal.estado='verificado'
+and a.activo;
+if v_fechas=1 and not exists(select 1 from public.goxion_b2_ciclos where cliente_id=p_cliente_id and periodo=(v_ciclo.periodo+interval '1 month')::date and renovacion_anticipada and estado='pendiente') then
+begin
+v_convertido=public.goxion_b2_desactivar_cliente(
+p_cliente_id,true,'sistema:cierre-ciclo',
+'una sola fecha al cerrar el ciclo');
+exception when others then
+get stacked diagnostics v_error_conversion=MESSAGE_TEXT;
+end;
+end if;
+-- Si no se convirtió (más de una fecha, o la conversión falló), se
+-- prepara el siguiente ciclo B2 como hoy. Si la conversión falló,
+-- iniciar_ciclo fallará igual y quedará en revisión por Admin: el
+-- cierre NO se revierte por eso.
+if coalesce(v_convertido->>'regimen_activo','true')<>'false' then
+begin
+v_siguiente=public.goxion_b2_iniciar_ciclo(
+p_cliente_id,(v_ciclo.periodo+interval '1 month')::date);
+exception when others then
+get stacked diagnostics v_error_siguiente=MESSAGE_TEXT;
+end;
+end if;
+select id into v_next_id from public.goxion_b2_ciclos where cliente_id=p_cliente_id
+and periodo=(v_ciclo.periodo+interval '1 month')::date and estado='pendiente' and renovacion_anticipada;
+if v_next_id is not null and public.goxion_b2_anticipado_sin_beneficios_v1(p_cliente_id,(v_ciclo.periodo+interval '1 month')::date) and not exists(select 1 from public.goxion_b2_cargos where ciclo_id=v_next_id and not liquidado) then
+perform goxion_motor.cerrar_ciclo_b2_ordenado_v1(p_cliente_id,v_next_id);
+end if;
+return jsonb_build_object('cerrado',true,'siguiente',v_siguiente,'error_siguiente',v_error_siguiente,
+'convertido',v_convertido,'error_conversion',v_error_conversion,'fechas',v_fechas);
+end $function$
 ;
