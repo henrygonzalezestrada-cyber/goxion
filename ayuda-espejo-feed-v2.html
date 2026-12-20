@@ -120,7 +120,7 @@
 #view-inicio .gx-welcome-eligibility-note button{padding:5px 10px;color:#a8e8ef;font-size:12px}
 #view-inicio .go-showcase{margin-top:18px}
 #view-inicio .go-showcase .go-scene{container-type:inline-size;background:#101219;box-shadow:0 12px 30px #0003}
-#view-inicio .go-showcase .go-rail{display:flex;position:relative;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;height:clamp(255px,75vw,338px);transition:height .48s cubic-bezier(.2,.8,.2,1)}
+#view-inicio .go-showcase .go-rail{display:flex;position:relative;isolation:isolate;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;height:clamp(255px,75vw,338px);transition:height .48s cubic-bezier(.2,.8,.2,1)}
 #view-inicio .go-showcase .go-rail::-webkit-scrollbar{display:none}
 #view-inicio .go-showcase .go-tile{flex:0 0 100%;width:100%;height:100%;display:block;position:relative;padding:0;overflow:hidden;scroll-snap-align:center;user-select:none}
 #view-inicio .go-showcase .go-art{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden}
@@ -152,7 +152,7 @@
 #view-inicio .go-showcase.go-expanded .go-art.pair .go-pane:nth-child(n) .go-front{mask-image:linear-gradient(transparent,#000 10% 90%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 10% 90%,transparent)}
 #view-inicio .go-showcase.go-expanded .go-art:not(.pair) .go-front{mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
 #view-inicio .go-showcase.go-expanded .go-art.pair .go-pane{clip-path:none;margin:0}
-#view-inicio .go-showcase .go-back{opacity:.48}
+#view-inicio .go-showcase .go-back{opacity:.35}
 #view-inicio .go-showcase[hidden]{display:none!important}
 #view-inicio .go-showcase .section-title{margin:0 0 12px}
 #view-inicio .go-showcase .go-badge{position:absolute;z-index:1;top:14px;left:14px;pointer-events:none;background:#411b3fe0;color:#ffdaef;letter-spacing:.07em;font-size:11px;font-weight:700;padding:6px 11px;border-radius:9px;text-transform:uppercase}
@@ -1113,7 +1113,7 @@ function update(i){
   price.textContent=[g.amount,g.state||g.title].filter(Boolean).join(' · ');
   plans.replaceChildren();
   const line=document.createElement('div');line.className='go-plan';
-  line.textContent=[g.state?g.title:'',g.duration,g.saving].filter(Boolean).join(' · ')||'Consulta las condiciones de la oferta.';
+  line.textContent=[g.state?g.title:'',g.duration,g.saving.replace(/(\$\d+\.\d)\b/,'$10')].filter(Boolean).join(' · ')||'Consulta las condiciones de la oferta.';
   plans.append(line);expand.hidden=false;return
  }
  const available=g.plans.filter(p=>Number(p.disponibles)>0);
