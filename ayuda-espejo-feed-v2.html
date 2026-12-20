@@ -1050,11 +1050,7 @@ const root=document.getElementById('view-inicio'), box=document.getElementById('
 if(!root||!box||!catalog)return;
 const q=s=>box.querySelector(s),rail=q('.go-rail'),modes=[...box.querySelectorAll('.go-modes button')],name=q('#go-name'),price=q('#go-price'),expand=q('#go-expand'),detail=q('#go-detail'),plans=q('#go-plans'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 let groups=[],tiles=[],selected=-1,combos=false,frame=0,lastKey='',pending=false;
-const money=v=>'</script>
-</body>
-</html>
-
-+Number(v).toLocaleString('es-MX',{maximumFractionDigits:2});
+const money=v=>'$'+Number(v).toLocaleString('es-MX',{maximumFractionDigits:2});
 const isCombo=p=>/\bcombo\b|\s\+\s|(?:netflix|disney\+?|max|hbo|prime|spotify|youtube|vix)\s*\+\s*(?:netflix|disney|hbo|max|prime|spotify|youtube|vix)/i.test(p.nombre||'');
 const colors={netflix:'#951931',prime:'#0b5383',disney:'#074f6a',youtube:'#932135',crunchyroll:'#a74a20',max:'#493a92',hbo:'#493a92',vix:'#883429',google:'#31536c',microsoft:'#354788'};
 const ctx=q('canvas').getContext('2d');
@@ -1178,4 +1174,3 @@ render();
 })();</script>
 </body>
 </html>
-
