@@ -205,8 +205,6 @@
 #view-inicio .gf-invite{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:18px;padding:16px 3px 0}
 #view-inicio .gf-free{display:flex;flex-direction:column;align-items:center;font-size:64px;color:#ccafff;letter-spacing:-.04em}
 #view-inicio .gf-free span{font-size:12px;letter-spacing:0;line-height:1.5}
-#view-inicio .gf-care{padding:20px 19px 8px;}
-#view-inicio .gf-care p+p{margin-top:10px}
 @media(max-width:380px){#view-inicio .go-showcase .go-caption{padding:13px 12px}#view-inicio .go-showcase .go-expand{padding:0 10px}#view-inicio .gf-invite{column-gap:12px}#view-inicio .hiw-title{font-size:13px}}
 
 @media(prefers-reduced-motion:reduce){#view-inicio .go-showcase *,#view-inicio .go-showcase *:before,#view-inicio .go-showcase *:after{transition:none!important;animation:none!important}}
@@ -1156,12 +1154,14 @@ function update(i){
    line.className='go-plan';key.textContent=label;val.textContent=format(value);line.append(key,val);plans.append(line);
   };
   const included=[...g.promo.querySelectorAll('.gx-promo-detail-item strong')].map(el=>el.textContent.trim());
-  row('Incluye',included.join(' + ')||g.label);
+  const contents=included.join(' + ');
+  if(contents&&contents!==g.label)row('Incluye',contents);
   const facts=[...g.promo.querySelectorAll('.gx-promo-detail-facts > div')];
-  const fact=key=>read(facts.find(el=>read(el,'span')===key)||document.createElement('div'),'strong');
-  row('Duración',fact('Duración'));
+  const fact=key=>facts.find(el=>read(el,'span')===key)?.querySelector('strong')?.textContent.trim()||'';
+  const duration=fact('Duración');
+  row('Duración',/mes/i.test(g.title)?duration.replace(/^1 periodo$/,'1 mes').replace(/^(\d+) periodos$/,'$1 meses'):duration);
   row('Precio regular',read(g.promo,'.gx-promo-old-price'));
-  row('Con la oferta',fact('Precio promo')||g.amount);
+  row('Con la oferta',fact('Precio promo'));
   row('Ahorras',g.saving.replace(/^Ahorras\s*/i,''));
   row('Disponibilidad',g.state||fact('Disponibilidad'));
   expand.hidden=false;return
