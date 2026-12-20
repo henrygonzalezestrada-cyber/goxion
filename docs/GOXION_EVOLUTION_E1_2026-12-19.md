@@ -66,3 +66,7 @@ Referencias consultadas y decisiones de diseño
 - [MotionSites](https://motionsites.co/blog/3d-website-prompts). Limitar movimiento por sección y suspenderlo fuera de pantalla.
 - [Design Spells](https://designspells.com/spells/contributors-carousel-in-spotify-songdna). Agrupar elementos relacionados dentro de un espacio estable.
 - [Prompt Motion](https://prompt-motion.com/mengto-a7f4679) y [StepWindow](https://github.com/MengTo/Skills/blob/main/agent-skills/web-design/html-demo/scripts/StepWindow.jsx). Un solo reloj para el contenido y pausa explícita. Implementación propia sin React.
+
+## E1n · 20 de diciembre · Revisión del espejo público
+
+Candidato 4078645a81f19adf35e900c22e5322c06917c455 en ayuda-espejo-feed-v2.html. Plataformas y promociones salen de la regla de cristal compartido. Sin contornos, radios ni sombras del contenedor. Se conserva el foco de teclado. Lealtad usa un campo de color deformado en un canvas de 196 × 108 con frecuencia limitada y Referidos lleva el reflejo dentro del número. Mi Espacio avanza cada 5 s, sin control visible de reproducción. Gesto e indicadores siguen disponibles. Pausa por foco de teclado, puntero sobre el contenido, pestaña oculta o movimiento reducido. Pendiente valoración en Safari físico. Sin cambios en la oficial.
