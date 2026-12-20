@@ -24,4 +24,13 @@ Prueba reversible con DDL provisional (eliminado por rollback), funciones del QA
 - mora devengada $4.90: $96.03 antes, $86.63 después; mora preservada, guarda de atribución inmutable PASS;
 - ACL helper: service_role EXECUTE, authenticated/anon denegados PASS. QA sin persistencia; oficial sin columna nueva y sin fixtures en consulta posterior. Sin publicación.
 
-Limitaciones del candidato: no se han certificado combinación con otros beneficios que cambien simultáneamente, ciclo anticipado ya preparado, saldo sólo de mora sin principal, ni crédito que cubra una mensualidad futura completa (el iniciador actual prohíbe cargos de importe cero). Mantener protección de esos casos; no declarar el candidato listo para despliegue general hasta revisar estos límites y acordar soporte si corresponde. No instalar en producción sin aprobación y revisión de dependencias actualizadas. El punto 6 PR #268 no se vincula al cambio financiero.
+Limitaciones detectadas en la primera versión (ver resolución abajo): no se han certificado combinación con otros beneficios que cambien simultáneamente, ciclo anticipado ya preparado, saldo sólo de mora sin principal, ni crédito que cubra una mensualidad futura completa (el iniciador actual prohíbe cargos de importe cero). Mantener protección de esos casos; no declarar el candidato listo para despliegue general hasta revisar estos límites y acordar soporte si corresponde. No instalar en producción sin aprobación y revisión de dependencias actualizadas. El punto 6 PR #268 no se vincula al cambio financiero.
+
+## Cierre del punto 2 · preparación de publicación conjunta
+
+Candidato actualizado en f81c56b. QA focalizada, reversible y sin movimientos reales:
+- saldo a favor de $100, mensualidad de $88: cierre con recibo de $0 (sin ingreso ni abono), racha de 10 intacta, aviso «Periodo cubierto», $12 remanentes y siguiente saldo $76. PASS;
+- coexistencia de $80 de beneficio congelado, pago efectivo $1, cupón $9.40: $7 al principal pendiente, $2.40 saldo a favor, beneficio anterior intacto, recibo de $1. PASS;
+- regresión directa del saldo de $5: consumo original de $5, crédito $4.40 aplicado una sola vez, recibos reales $83 y $83.60. PASS.
+
+Se permite cap cero con crédito completo cuando no exista principal libre, sin descontar mora; no se reescriben otros beneficios históricos. No se certificó una fixture independiente de sólo mora, ni una renovación anticipada ya preparada: no había ciclos futuros abiertos en producción en la lectura previa. Se mantiene la protección de conciliación ante inconsistencias reales. No se repitió la suite general. La notificación de $0 se distingue de una acreditación monetaria. Los dos cambios quedan para una única ventana de publicación coordinada con PR #268; aún no se modifica la base ni se integra main.
