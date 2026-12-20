@@ -54,6 +54,7 @@
 <link rel="apple-touch-icon" href="./Logo individual.png">
 <link rel="stylesheet" href="./assets/css/push-pilot.css?v=k4b-20261128">
 <link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">
+<link rel="stylesheet" href="./preview/mi-espacio-v2/e1k-3dicons.css?v=1"/>
 <style id="e1-evolution-style">
 /* E1c: geometría jerárquica, cristal original y movimiento sin colisiones. Sólo Inicio público. */
 #view-inicio .e1c-hero{text-align:center;margin:14px 0 24px}
@@ -65,7 +66,7 @@
 #view-inicio .btn-shimmer.gx-welcome-trigger:not(.gx-welcome-source-active)::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation-duration:4.8s}
 #view-inicio .btn-shimmer.gx-welcome-trigger:hover{box-shadow:0 8px 22px rgba(126,65,200,.21);transform:none}
 #view-inicio .btn-shimmer.gx-welcome-trigger:active{transform:scale(.98)}
-#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,.go-scene,#guest-action-card){
+#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,.go-scene){
  background:rgba(8,8,12,.371)!important;-webkit-backdrop-filter:blur(11.75px) saturate(1);backdrop-filter:blur(11.75px) saturate(1);
  border:1px solid rgba(255,255,255,.035)!important;border-radius:19px;
  box-shadow:0 15px 36px rgba(0,0,0,.23),inset 0 0 0 100vmax rgba(255,255,255,.046);color:#f4f7ff
@@ -90,10 +91,10 @@
 #view-inicio .hiw-step{border:0!important;border-radius:0;background:transparent;box-shadow:none;min-height:80px;backdrop-filter:none;-webkit-backdrop-filter:none;padding:15px 16px}
 #view-inicio .hiw-step+.hiw-step{box-shadow:inset 0 1px rgba(255,255,255,.045)}
 #view-inicio .e1d-pulso{width:20px;height:20px;flex:none;vertical-align:middle;color:#9edbe3}
-#view-inicio #guest-action-card{border-radius:20px;padding:20px 18px}
-#view-inicio #guest-action-card .feature-title{font-size:22px;letter-spacing:-.045em;line-height:1.2}
-#view-inicio #guest-action-card .rotating-benefits-container{background:rgba(7,10,16,.23);border:0;box-shadow:none;border-radius:13px}
-#view-inicio #guest-action-card .rotating-benefit-item .e1d-pulso{width:23px;height:23px;margin-right:4px}
+
+
+
+
 @media(prefers-reduced-motion:reduce){#view-inicio .reveal,#view-inicio .e1d-cover{transition:none!important}#view-inicio .reveal{transform:none!important}}
 
 #view-inicio .go-showcase{margin:25px 0 30px;--unfold:580ms cubic-bezier(.25,.72,.22,1)}
@@ -175,7 +176,7 @@
 #view-inicio .gf-story{margin:0 0 29px}
 #view-inicio .gf-story h3{font-size:20px;font-weight:650;line-height:1.23;letter-spacing:-.035em;color:#f2f5fb;margin:0 0 9px}
 #view-inicio .gf-story p{color:#bcc6d6;font-size:13px;line-height:1.55;margin:0}
-#view-inicio .gf-story button{border:0;background:none;color:#9de1eb;font:inherit;font-size:12px;font-weight:600;min-height:42px;cursor:pointer}
+#view-inicio .gf-story button:not(.btn-primary){border:0;background:none;color:#9de1eb;font:inherit;font-size:12px;font-weight:600;min-height:42px;cursor:pointer}
 /* E1j · precio del perfil y referencia mensual */
 #view-inicio .go-benefits{font-size:14px;color:#e7ebf2;padding:0 0 8px}
 #view-inicio .go-benefits p{font-size:13px;line-height:1.5;color:#c9d3e0;margin:4px 0}
@@ -188,22 +189,26 @@
 #view-inicio .go-cost p{color:#96e9e2;font-size:17px;font-weight:600;letter-spacing:-.03em;margin-bottom:0}
 #view-inicio .go-cost small{color:#a4b1c3;font-size:11px}
 /* La selección conserva la altura al cambiar de escena. */
-#view-inicio .gf-why{margin-bottom:20px}
-#view-inicio .gf-tabs{display:grid;grid-template-columns:repeat(3,1fr);position:relative;box-shadow:inset 0 -1px #ffffff14}
-#view-inicio .gf-tabs:after{content:"";position:absolute;bottom:0;width:33.333%;height:2px;background:linear-gradient(90deg,transparent,#86e0ee 28% 72%,transparent);transform:translateX(calc(var(--current,0)*100%));transition:transform .43s cubic-bezier(.2,.78,.2,1)}
-#view-inicio .gf-tabs button{color:#acb5c7;font-size:13px;min-height:46px}
-#view-inicio .gf-tabs button[aria-selected=true]{color:#a0e9f0}
-#view-inicio .gf-demos{display:grid;align-items:center;overflow:hidden}
-#view-inicio .gf-demos [role=tabpanel]{grid-area:1/1;display:grid;grid-template-columns:29% 1fr;gap:16px;align-items:center;padding:22px 4px;transition:opacity .35s,transform .48s cubic-bezier(.2,.8,.2,1)}
-#view-inicio .gf-demos [inert]{opacity:0;transform:translateY(12px);pointer-events:none}
-#view-inicio .gf-demos svg{width:100%;max-width:152px;overflow:visible;transition:transform .52s cubic-bezier(.2,.8,.2,1)}
-#view-inicio .gf-demos [inert] svg{transform:translateX(-12px) scale(.9)}
-#view-inicio .gf-float{transition:transform .62s cubic-bezier(.2,.8,.2,1)}
-#view-inicio [inert] .gf-float{transform:translateY(16px)}
-#view-inicio .gf-demos h4{font-size:17px;line-height:1.25;color:#f5f6fc;letter-spacing:-.03em;margin:0 0 7px}
-#view-inicio .gf-demos p{font-size:13px;line-height:1.5}
+/* E1k · Dos recorridos independientes sin tarjetas ni avance automático. */
+#view-inicio .gf-tour{margin:0 0 24px;--tour-ease:cubic-bezier(.2,.76,.26,1)}
+#view-inicio .gf-tour h3{margin-bottom:8px}
+#view-inicio .gf-tour .gf-tabs{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));position:relative;box-shadow:inset 0 -1px #ffffff14}
+#view-inicio .gf-tabs:after{content:"";position:absolute;bottom:0;left:0;width:calc(100% / var(--count));height:2px;background:linear-gradient(90deg,transparent,#86e0ee 28% 72%,transparent);transform:translateX(calc(var(--current,0)*100%));transition:transform .45s var(--tour-ease)}
+#view-inicio .gf-tour .gf-tabs button{font-size:13px;font-weight:550;color:#a9b3c5;min-height:46px;padding:0;letter-spacing:-.015em}
+#view-inicio .gf-tour .gf-tabs button[aria-selected=true]{color:#a0e9f0}
+#view-inicio .gf-tour :focus-visible{outline:1px solid #95deee;outline-offset:-2px;border-radius:8px}
+#view-inicio .gf-demos{display:grid;align-items:center;overflow:hidden;touch-action:pan-y pinch-zoom}
+#view-inicio .gf-demos [role=tabpanel]{grid-area:1/1;display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:clamp(16px,4vw,24px);align-items:center;padding:22px 4px;transition:opacity .22s ease}
+#view-inicio .gf-demos [inert]{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+#view-inicio .gf-art{display:block;width:100%;max-width:144px;justify-self:center;aspect-ratio:1;background:transparent center / contain no-repeat;filter:url(#gf-glacier);user-select:none;-webkit-user-select:none}
+#view-inicio .gf-demos h4{font-size:17px;line-height:1.25;color:#f5f6fc;letter-spacing:-.03em;margin:0 0 7px;text-wrap:balance}
+#view-inicio .gf-demos p{font-size:13px;line-height:1.55;text-wrap:pretty}
 #view-inicio .gf-demos button{padding:0}
-#view-inicio .gf-free{font-weight:700;line-height:1.05}
+#view-inicio #guest-action-card{padding:0;margin:32px 0 4px}
+#view-inicio .gf-entry{display:flex;gap:10px;margin:3px 0 0}
+#view-inicio .gf-entry button.btn-primary{margin:0;box-shadow:none!important;border:0!important;min-height:48px}
+@media(max-width:420px){#view-inicio .gf-tour .gf-tabs button{font-size:12px}#view-inicio .gf-demos h4{font-size:16px}#view-inicio .gf-demos [role=tabpanel]{gap:14px;padding:19px 1px;grid-template-columns:29% 1fr}}
+@media(max-width:355px){#view-inicio .gf-tour .gf-tabs button{font-size:11px}}
 #view-inicio #gf-rewards{padding:22px 20px 10px;isolation:isolate;overflow:hidden;position:relative;margin-bottom:12px;background:linear-gradient(115deg,#10222ce8,#17152be8)!important;box-shadow:0 15px 36px #0003}
 #view-inicio #gf-rewards:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at var(--stage,38%) 100%,#68d7e71c,transparent 63%),radial-gradient(ellipse at 100% 5%,#966af22b,transparent 60%)}
 #view-inicio #gf-rewards p{color:#c7d1e1}
@@ -498,10 +503,33 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="hiw-desc">Paga una vez que tengas tu acceso.</div>
 </div>
 </div>
-<section class="gf-story gf-why reveal" aria-labelledby="gx-reasons"><h3 id="gx-reasons">¿Por qué elegir GOXION?</h3>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="gx-film" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8eeeff" stop-opacity=".55"/><stop offset=".6" stop-color="#498cba" stop-opacity=".27"/><stop offset="1" stop-color="#9877ff" stop-opacity=".36"/></linearGradient></defs></svg>
-<div class="gf-tabs" role="tablist" aria-labelledby="gx-reasons"><button type="button" role="tab" id="gf-tab-0" aria-selected="true" tabindex="0" aria-controls="gf-show-0">Acceso</button><button type="button" role="tab" id="gf-tab-1" aria-selected="false" tabindex="-1" aria-controls="gf-show-1">Recibos</button><button type="button" role="tab" id="gf-tab-2" aria-selected="false" tabindex="-1" aria-controls="gf-show-2">Garantía</button></div>
-<div class="gf-demos"><div id="gf-show-0" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-0"><svg viewBox="0 0 140 120" aria-hidden="true"><rect x="14" y="25" width="108" height="74" rx="14" fill="url(#gx-film)" stroke="#b9f1ff55"/><path d="M28 43h32M28 80h16m6 0h16m6 0h16" stroke="#c4eef799" stroke-width="3" stroke-linecap="round"/><g class="gf-float"><circle cx="96" cy="56" r="28" fill="#102c38" stroke="#99edff99"/><path d="M89 44v24l19-12z" fill="#a6f8f4"/></g></svg><div><h4>Primero recibes tu acceso</h4><p>Elige tu plan. Cuando te entreguemos el acceso, haces tu primer pago.</p></div></div><div id="gf-show-1" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-1" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(-9 70 60)"><rect x="25" y="19" width="76" height="90" rx="8" fill="url(#gx-film)"/></g><g class="gf-float"><path d="M42 11h72v93l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6z" fill="#243747" stroke="#bcf8ff66"/><path d="M54 32h27M54 46h47M54 58h34" stroke="#b8dfef99" stroke-width="3" stroke-linecap="round"/><path d="m78 78 6 6 13-14" fill="none" stroke="#8df1d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Tus recibos, siempre a mano</h4><p>En Mi Espacio puedes consultar cada recibo, revisar tus fechas de pago y seguir tus renovaciones.</p></div></div><div id="gf-show-2" role="tabpanel" tabindex="0" aria-labelledby="gf-tab-2" inert aria-hidden="true"><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M70 9Q95 23 113 24v31q0 32-43 55Q27 87 27 55V24Q49 22 70 9Z" fill="url(#gx-film)" stroke="#a3ebff77"/><g class="gf-float"><path d="M47 39h49a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H68l-13 9v-9h-8a8 8 0 0 1-8-8V47a8 8 0 0 1 8-8Z" fill="#192d42" stroke="#bff7ff88"/><path d="m62 56 7 7 13-14" fill="none" stroke="#9cf4eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><h4>Si falla tu acceso, repórtalo</h4><p>En Soporte, elige la plataforma y reporta la falla. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></div></div></section>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" focusable="false"><defs>
+<filter id="gf-glacier" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values=".45 .06 .25 0 0   .36 .64 .10 0 0   .25 .43 .95 0 0   0 0 0 1 0"/>
+</filter>
+</defs></svg>
+<section class="gf-story gf-why gf-tour reveal" aria-labelledby="gx-reasons">
+<h3 id="gx-reasons">¿Por qué elegir GOXION?</h3>
+<div class="gf-tabs" role="tablist" aria-labelledby="gx-reasons" style="--count:3">
+<button type="button" id="gx-reasons-tab-0" role="tab" aria-selected="true" tabindex="0" aria-controls="gx-reasons-panel-0">Acceso</button>
+<button type="button" id="gx-reasons-tab-1" role="tab" aria-selected="false" tabindex="-1" aria-controls="gx-reasons-panel-1">Recibos</button>
+<button type="button" id="gx-reasons-tab-2" role="tab" aria-selected="false" tabindex="-1" aria-controls="gx-reasons-panel-2">Garantía</button>
+</div>
+<div class="gf-demos">
+<div id="gx-reasons-panel-0" role="tabpanel" tabindex="0" aria-labelledby="gx-reasons-tab-0">
+<span class="gf-art" data-icon="key" aria-hidden="true"></span>
+<div><h4>Recibes tu acceso antes de pagar</h4><p>Elige tu plan y solicita el servicio. Haces tu primer pago cuando te entregamos el acceso.</p></div>
+</div>
+<div id="gx-reasons-panel-1" role="tabpanel" tabindex="0" aria-labelledby="gx-reasons-tab-1" inert aria-hidden="true">
+<span class="gf-art" data-icon="file-text" aria-hidden="true"></span>
+<div><h4>Cada pago tiene su recibo</h4><p>Consulta los pagos de tus plataformas y recupera tus recibos desde Mi Espacio.</p></div>
+</div>
+<div id="gx-reasons-panel-2" role="tabpanel" tabindex="0" aria-labelledby="gx-reasons-tab-2" inert aria-hidden="true">
+<span class="gf-art" data-icon="shield" aria-hidden="true"></span>
+<div><h4>Respaldo si falla tu acceso</h4><p>Reporta la falla en Soporte. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div>
+</div>
+</div>
+</section>
 <section class="gf-story gf-loyalty feature-card reveal" id="gf-rewards">
 <h3>Tu lealtad tiene recompensa</h3>
 <p>Desliza para ver cuánto puedes ahorrar con tus pagos puntuales.</p>
@@ -511,33 +539,37 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <button type="button" onclick="openModal('modal-lealtad')">Cómo conservar tu racha ›</button></section>
 <section class="gf-story gf-invite reveal"><div class="gf-free">1<span>mes gratis</span></div><div><h3>Invita a un amigo</h3><p>Si es cliente nuevo y mantiene al menos dos perfiles elegibles pagados durante tres meses seguidos, puedes recibir una mensualidad gratis en el cuarto mes.</p><button type="button" onclick="openModal('modal-referidos')">Ver bases de referidos ›</button></div></section>
 
-<div class="feature-card reveal has-promo-card" id="guest-action-card">
-
-<div class="feature-title" style="margin-top: 0;">Mi Espacio</div>
-
-<div class="rotating-benefits-container">
-<div class="rotating-benefit-item active">
-<svg class="e1d-pulso" data-e1d-pulso="receipt-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 16H8"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg>
-<div class="rotating-benefit-text">Consulta tus compras y recibos al instante</div>
+<section class="gf-story gf-tour reveal" id="guest-action-card" aria-labelledby="gx-space-preview">
+<h3 id="gx-space-preview">Mi Espacio</h3>
+<div class="gf-tabs" role="tablist" aria-labelledby="gx-space-preview" style="--count:4">
+<button type="button" id="gx-space-preview-tab-0" role="tab" aria-selected="true" tabindex="0" aria-controls="gx-space-preview-panel-0">Servicios</button>
+<button type="button" id="gx-space-preview-tab-1" role="tab" aria-selected="false" tabindex="-1" aria-controls="gx-space-preview-panel-1">Fechas</button>
+<button type="button" id="gx-space-preview-tab-2" role="tab" aria-selected="false" tabindex="-1" aria-controls="gx-space-preview-panel-2">Cupones</button>
+<button type="button" id="gx-space-preview-tab-3" role="tab" aria-selected="false" tabindex="-1" aria-controls="gx-space-preview-panel-3">Soporte</button>
 </div>
-<div class="rotating-benefit-item">
-<svg class="e1d-pulso" data-e1d-pulso="refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-<div class="rotating-benefit-text">Administra tus renovaciones fácilmente</div>
+<div class="gf-demos">
+<div id="gx-space-preview-panel-0" role="tabpanel" tabindex="0" aria-labelledby="gx-space-preview-tab-0">
+<span class="gf-art" data-icon="wallet" aria-hidden="true"></span>
+<div><h4>Tus plataformas en un solo lugar</h4><p>Entra a Mi Espacio para consultar tus servicios activos y revisar cuánto ahorras al mes.</p></div>
 </div>
-<div class="rotating-benefit-item">
-<svg class="e1d-pulso" data-e1d-pulso="gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14"></path><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"></path><rect x="3" y="7" width="18" height="4" rx="1"></rect></svg>
-<div class="rotating-benefit-text">Desbloquea cupones y beneficios exclusivos</div>
+<div id="gx-space-preview-panel-1" role="tabpanel" tabindex="0" aria-labelledby="gx-space-preview-tab-1" inert aria-hidden="true">
+<span class="gf-art" data-icon="calender" aria-hidden="true"></span>
+<div><h4>Tu próxima renovación</h4><p>Revisa cuándo vence cada servicio y cuánto te toca pagar.</p></div>
 </div>
-<div class="rotating-benefit-item">
-<span>💬</span>
-<div class="rotating-benefit-text">Solicita soporte técnico priorizado</div>
+<div id="gx-space-preview-panel-2" role="tabpanel" tabindex="0" aria-labelledby="gx-space-preview-tab-2" inert aria-hidden="true">
+<span class="gf-art" data-icon="gift" aria-hidden="true"></span>
+<div><h4>Recompensas por tus misiones</h4><p>Descubre las misiones disponibles y reclama tus cupones antes de que venzan.</p></div>
+</div>
+<div id="gx-space-preview-panel-3" role="tabpanel" tabindex="0" aria-labelledby="gx-space-preview-tab-3" inert aria-hidden="true">
+<span class="gf-art" data-icon="headphone" aria-hidden="true"></span>
+<div><h4>Ayuda con tu servicio</h4><p>Selecciona la plataforma que te da problemas, reporta la falla y consulta el seguimiento.</p></div>
 </div>
 </div>
-<div style="display: flex; gap: 10px; margin-top: 20px;">
+<div class="gf-entry">
 <button class="btn-primary" onclick="solicitarCuenta()" style="flex: 1; padding: 14px; font-size: 14px;">Crear cuenta</button>
 <button class="btn-primary" onclick="openAuthSheet()" style="flex: 1; padding: 14px; font-size: 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; color: #fff;">Iniciar sesión</button>
 </div>
-</div>
+</section>
 <div class="go-links reveal"><button type="button" onclick="openAuthSheet()">Recuperar mi acceso</button><button type="button" onclick="openModal('modal-terminos')">Términos de uso</button></div>
 <div class="final-cta reveal">
 <div style="font-size: 18px; font-weight: 800; color: #fff;">¿Dudas antes de comprar?</div>
@@ -1361,22 +1393,44 @@ render();
 }
 setup(box,false);
 setup(document.getElementById('gx-offers'),true);
-const tabs=[...root.querySelectorAll('.gf-tabs [role=tab]')];
-function selectReason(n){
+// El usuario controla el ritmo de cada sección. No se comparten selección ni temporizadores.
+root.querySelectorAll('.gf-tour').forEach(tour=>{
+ const bar=tour.querySelector('.gf-tabs'),stage=tour.querySelector('.gf-demos');
+ const tabs=[...bar.querySelectorAll('[role=tab]')],panels=[...stage.querySelectorAll('[role=tabpanel]')];
+ let current=0,origin=null;
+ function select(n,direction=Math.sign(n-current)){
+  if(n===current||n<0||n>=tabs.length)return;
+  current=n;
+  tabs.forEach((tab,i)=>{
+   const chosen=i===n;
+   tab.tabIndex=chosen?0:-1;tab.setAttribute('aria-selected',String(chosen));
+   panels[i].inert=!chosen;panels[i].setAttribute('aria-hidden',String(!chosen));
+  });
+  bar.style.setProperty('--current',String(n));
+  const [art,copy]=panels[n].children;
+  if(motion.matches||!art.animate)return;
+  const easing='cubic-bezier(.2,.76,.26,1)';
+  art.getAnimations().forEach(a=>a.cancel());copy.getAnimations().forEach(a=>a.cancel());
+  art.animate([{opacity:0,transform:'translateX('+direction*28+'px) rotate('+direction*7+'deg) scale(.88)'},{opacity:1,transform:'none'}],{duration:520,easing});
+  copy.animate([{opacity:0,transform:'translateX('+direction*12+'px)'},{opacity:1,transform:'none'}],{duration:390,delay:45,fill:'backwards',easing});
+ }
  tabs.forEach((tab,i)=>{
-  const chosen=i===n,panel=document.getElementById(tab.getAttribute('aria-controls'));
-  tab.tabIndex=chosen?0:-1;tab.setAttribute('aria-selected',String(chosen));
-  panel.inert=!chosen;panel.setAttribute('aria-hidden',String(!chosen));
+  tab.addEventListener('click',()=>select(i));
+  tab.addEventListener('keydown',e=>{
+   const n={Home:0,End:tabs.length-1,ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length}[e.key];
+   if(typeof n!=='number')return;
+   e.preventDefault();select(n);tabs[n].focus({preventScroll:true});
+  });
  });
- tabs[0].parentNode.style.setProperty('--current',n);
-}
-tabs.forEach((tab,i)=>{
- tab.addEventListener('click',()=>selectReason(i));
- tab.addEventListener('keydown',e=>{
-  const n={Home:0,End:2,ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3}[e.key];
-  if(typeof n!=='number')return;
-  e.preventDefault();selectReason(n);tabs[n].focus();
- });
+ stage.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:null},{passive:true});
+ stage.addEventListener('touchcancel',()=>{origin=null},{passive:true});
+ stage.addEventListener('touchend',e=>{
+  if(!origin)return;
+  const end=e.changedTouches[0],dx=origin.clientX-end.clientX,dy=origin.clientY-end.clientY;
+  origin=null;
+  if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const step=Math.sign(dx);select((current+step+tabs.length)%tabs.length,step);
+ },{passive:true});
 });
 const slider=root.querySelector('#gf-months'),reward=root.querySelector('#gf-rewards');
 function previewStreak(){
