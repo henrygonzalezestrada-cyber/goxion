@@ -82,3 +82,8 @@ Para integrar, portar solamente los cambios de origen, marcador y retorno de pre
 
 Candidato 1e56ba3dbb5c8d248e02f5403e779d7db34f1a1a en ayuda-espejo-feed-v2.html. Se eliminan las dos reglas elásticas y el observador de navegación de E1o. Vuelve a regir el movimiento original de la cápsula. Se retira la capa estática que anulaba el brillo de 4.8 s en la promoción. Se conserva la respuesta al toque.
 En Referidos, el 1 utiliza tres degradados radiales con posiciones y tamaños independientes y una iluminación difusa local. Movimiento reducido conserva la composición fija. Lealtad y el temporizador de Mi Espacio no cambian. Pendiente valoración en iPhone. Solo espejo.
+
+## E1q · 20 de diciembre · Portada en evaluación
+
+Solo ayuda-espejo-feed-v2.html, candidato 8f318b13cb01281ffe2b05534587bdd758aeb5be. Carruseles con anclaje al inicio de la imagen y cierre del gesto por posición real. El cambio de altura entre un combo y una plataforma espera el fin del desplazamiento. Corrección de posición residual al finalizar, con alternativa por inactividad. Se probó la lógica con desvíos en ambos sentidos a 360 px de ancho. Pendiente comprobar la inercia en Safari de iPhone.
+La sección abierta usa cristal neutro de mayor opacidad con desenfoque de 11.75 px. Lealtad conserva los dos descuentos y suma el isotipo original con luz difusa en cian y violeta. Sin cambios en el tamaño de los carruseles, la sesión privada ni la oficial.
