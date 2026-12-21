@@ -95,3 +95,7 @@ Solo ayuda-espejo-feed-v2.html, candidato 5517be55667923dec196467fae1bc3a9be0e3c
 ## E1s · 20 de diciembre · Desenfoque de las bases
 
 Espejo de Ayuda, ab10362. La zona inferior se extiende con una muestra desenfocada de la imagen de cada servicio, incluidos los dos lados del combo. Se retiran los fundidos a negro opaco. Se conserva una sombra neutra gradual para la lectura. Sin cambios de tamaño ni en el cristal abierto. En evaluación.
+
+## E1t · 21 de diciembre · Pulido del inicio público
+
+Espejo 9ba05b5. El destino solicitado por botón o teclado prevalece sobre la posición intermedia al abrir o ir al catálogo. Un gesto táctil o rueda horizontal devuelve el control al desplazamiento. Se ajusta el tiempo de expansión y se cancelan animaciones superpuestas. Se actualizan titular e icono de bienvenida, se sustituye la repetición del pago por información de renovación y se quitan los avatares predeterminados de reseñas. Sin cambios de precios, condiciones, opiniones originales ni versión oficial. Simulación de tres aperturas interrumpidas correcta. Falta validar en Safari físico antes de integrar.
