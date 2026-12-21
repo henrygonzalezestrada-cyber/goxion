@@ -99,3 +99,7 @@ Espejo de Ayuda, ab10362. La zona inferior se extiende con una muestra desenfoca
 ## E1t · 21 de diciembre · Pulido del inicio público
 
 Espejo 9ba05b5. El destino solicitado por botón o teclado prevalece sobre la posición intermedia al abrir o ir al catálogo. Un gesto táctil o rueda horizontal devuelve el control al desplazamiento. Se ajusta el tiempo de expansión y se cancelan animaciones superpuestas. Se actualizan titular e icono de bienvenida, se sustituye la repetición del pago por información de renovación y se quitan los avatares predeterminados de reseñas. Sin cambios de precios, condiciones, opiniones originales ni versión oficial. Simulación de tres aperturas interrumpidas correcta. Falta validar en Safari físico antes de integrar.
+
+## E2 · 21 de diciembre · Confianza y atención pública en evaluación
+
+Solo ayuda-espejo-feed-v2.html. Soporte conserva el indicador de bloqueo y presenta preguntas y contacto por WhatsApp sin enviar mensajes automáticamente. Horario de referencia de Ciudad de México. Vista previa local de Goxy con ejemplos ficticios, independiente del cliente privado. Contacto desplegable al pie de Inicio. Selector del lector con documentos existentes y garantía vertical, sin editar fuentes legales ni consentimiento. Comprobar Safari físico y cambio de sesión antes de migrar. Sin publicación en la oficial.
