@@ -66,7 +66,7 @@
 #view-inicio .btn-shimmer.gx-welcome-trigger:not(.gx-welcome-source-active)::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation-duration:4.8s}
 #view-inicio .btn-shimmer.gx-welcome-trigger:hover{box-shadow:0 8px 22px rgba(126,65,200,.21);transform:none}
 #view-inicio .btn-shimmer.gx-welcome-trigger:active{transform:scale(.98)}
-#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,#guest-action-card){
+#view-inicio :is(.hiw-grid,.feature-card,.benefit-box,.final-cta,#guest-action-card,.go-showcase.go-expanded .go-scene){
  background:rgba(8,8,12,.371)!important;-webkit-backdrop-filter:blur(11.75px) saturate(1);backdrop-filter:blur(11.75px) saturate(1);
  border:1px solid rgba(255,255,255,.035)!important;border-radius:19px;
  box-shadow:0 15px 36px rgba(0,0,0,.23),inset 0 0 0 100vmax rgba(255,255,255,.046);color:#f4f7ff
@@ -129,7 +129,7 @@
 #view-inicio .gx-welcome-eligibility-note p{margin:5px 0}
 #view-inicio .gx-welcome-eligibility-note button{padding:5px 10px;color:#a8e8ef;font-size:12px}
 #view-inicio .go-showcase{margin-top:18px}
-#view-inicio .go-showcase .go-rail{display:flex;position:relative;isolation:isolate;overflow:auto hidden;gap:0;padding:0;scroll-padding:0;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;height:clamp(250px,85cqw,478px);transition:height var(--unfold,550ms ease)}
+#view-inicio .go-showcase .go-rail{display:flex;position:relative;isolation:isolate;overflow:auto hidden;gap:0;padding:0;scroll-padding:0;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;height:clamp(188px,62cqw,348px);transition:height var(--unfold,550ms ease)}
 #view-inicio .go-showcase .go-rail::-webkit-scrollbar{display:none}
 #view-inicio .go-showcase .go-tile{flex:0 0 100%;width:100%;height:100%;display:block;position:relative;padding:0;overflow:hidden;scroll-snap-align:none start;min-width:0;box-sizing:border-box;user-select:none}
 #view-inicio .go-showcase .go-caption{position:relative;isolation:isolate;margin-top:-93px;min-height:93px;padding:17px 17px 16px;transition:margin-top var(--unfold,550ms ease);pointer-events:none}
@@ -143,7 +143,21 @@
 #view-inicio .go-pane{position:relative;flex:1;min-width:0;overflow:hidden;display:grid;place-items:center;background:#08080c}
 #view-inicio .go-pane img{position:absolute;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%;transform:scale(1.035);transition:transform var(--unfold,550ms ease)}
 #view-inicio .go-expanded .go-pane img{transform:scale(1)}
+/* E1r · La portada respira y el detalle mantiene su tamaño completo. */
+#view-inicio .go-showcase[id="gx-offers"]:not(.go-pair):not(.go-expanded) .go-rail{height:clamp(222px,74cqw,415px)}
 #view-inicio .go-showcase.go-expanded .go-rail{height:100cqw}
+#view-inicio .go-art:not(.pair){background:#08080c}
+#view-inicio .go-art:not(.pair) .go-pane{height:calc(100% - 46px);transition:height var(--unfold)}
+#view-inicio .go-expanded .go-art:not(.pair) .go-pane{height:100%}
+#view-inicio .go-art:not(.pair) .go-pane img{inset:0;z-index:1;object-fit:contain;object-position:center;transform:none}
+#view-inicio .go-art:not(.pair) .go-pane::before,#view-inicio .go-art:not(.pair) .go-pane::after{
+ content:"";position:absolute;inset:0 50% 0 0;background:var(--go-edge,none) left center/1100% 100% no-repeat;
+}
+#view-inicio .go-art:not(.pair) .go-pane::after{inset:0 0 0 50%;background-position:right center}
+#view-inicio .go-art:not(.pair)::after{content:"";position:absolute;z-index:2;inset:auto 0 45px;height:40px;background:linear-gradient(transparent,#08080c);transition:opacity .29s}
+#view-inicio .go-expanded .go-art:not(.pair)::after{opacity:0}
+#view-inicio #gx-orbit:not(.go-expanded) .go-caption{margin-top:-74px;min-height:74px;padding-block:11px}
+#view-inicio #gx-orbit:not(.go-expanded) .go-caption:before,#view-inicio #gx-orbit:not(.go-expanded) .go-caption:after{inset:-19px 0 0}
 #view-inicio .go-showcase.go-pair .go-rail{height:calc(50cqw + 52px)}
 #view-inicio .go-showcase.go-pair.go-expanded .go-rail{height:50cqw}
 #view-inicio .pair .go-pane img{height:calc(100% - 50px);top:0;transition:height var(--unfold,550ms ease),transform var(--unfold,550ms ease)}
@@ -154,9 +168,8 @@
 #view-inicio .go-showcase .go-caption:before,#view-inicio .go-showcase .go-caption:after{content:"";position:absolute;inset:-44px 0 0;z-index:-1;pointer-events:none;transition:opacity var(--unfold,550ms ease)}
 #view-inicio .go-showcase .go-caption:before{--fade:linear-gradient(transparent,#0001 15%,#0007 39%,#000e 73%,#000);mask-image:var(--fade);-webkit-mask-image:var(--fade);backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px)}
 #view-inicio .go-showcase .go-caption:after{background:linear-gradient(180deg,transparent,rgba(5,5,8,.06) 14%,rgba(5,5,8,.27) 30%,rgba(5,5,8,.61) 53%,rgba(5,5,8,.81) 78%,rgba(5,5,8,.92))}
-#view-inicio .go-showcase.go-expanded .go-scene{
- background:rgba(13,14,20,.91);-webkit-backdrop-filter:blur(11.75px) saturate(1);backdrop-filter:blur(11.75px) saturate(1)
-}
+#view-inicio :is(#gx-orbit,#gx-offers).go-expanded .go-scene{border:0!important}
+#view-inicio .go-showcase.go-expanded :is(.go-caption,.go-detail){text-shadow:0 1px 4px #05060a99}
 #view-inicio .go-showcase.go-expanded .go-caption{margin-top:0}
 #view-inicio .go-showcase.go-expanded .go-caption:before,#view-inicio .go-showcase.go-expanded .go-caption:after{opacity:0}
 #view-inicio .go-showcase .go-detail{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-9px);visibility:hidden;transition:grid-template-rows var(--unfold,550ms ease),transform var(--unfold,550ms ease),opacity .3s,visibility 0s .61s}
@@ -214,27 +227,25 @@
 #view-inicio :is(.gf-why,.gf-invite){position:relative;isolation:isolate;text-shadow:0 1px 4px #000,0 0 12px #0009}
 #view-inicio :is(.gf-why,.gf-invite)::before{content:"";position:absolute;pointer-events:none;inset:-12px -9px;z-index:-1;background:rgba(3,3,5,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);--fade:radial-gradient(ellipse 67% 68% at 59% 50%,black 40%,transparent 86%);mask-image:var(--fade);-webkit-mask-image:var(--fade)}
 #view-inicio :is(.gf-why,.gf-invite) p{color:#d1d6e1}
-/* E1q · Lealtad. Marca de la casa, dos metas siempre visibles y luz difusa. */
+/* E1r · Dos niveles, luz difusa y tipografía estable. */
 #view-inicio #gf-rewards{
  position:relative;isolation:isolate;overflow:hidden;margin-bottom:24px;border-radius:20px;
  padding:20px 6% 9px;background:linear-gradient(120deg,#0a2532,#101931 53%,#211637);
  box-shadow:inset 0 1px 0 #ffffff18,inset 0 -1px 0 #ffffff08,0 12px 28px #0003
 }
 #view-inicio #gf-rewards::before,#view-inicio #gf-rewards::after{
- content:"";position:absolute;inset:-34%;z-index:-1;pointer-events:none
+ content:"";position:absolute;inset:-31%;z-index:-1;pointer-events:none
 }
 #view-inicio #gf-rewards::before{
- background:radial-gradient(ellipse 36% 43% at 24% 27%,#13cce46b,transparent 96%),
- radial-gradient(ellipse 37% 45% at 75% 76%,#9f54fd8a,transparent 97%),
- radial-gradient(ellipse 32% 39% at 61% 23%,#3177ef5c,transparent)
+ background:radial-gradient(ellipse 36% 43% at 24% 27%,#0ed6e78a,transparent 96%),
+ radial-gradient(ellipse 37% 45% at 75% 76%,#a05dffa6,transparent 97%),
+ radial-gradient(ellipse 32% 39% at 61% 23%,#3574fa73,transparent)
 }
 #view-inicio #gf-rewards::after{
- background:radial-gradient(ellipse 22% 28% at 74% 38%,#a997ff42,transparent),
- radial-gradient(ellipse 24% 32% at 32% 65%,#087ada46,transparent);
+ background:radial-gradient(ellipse 22% 28% at 74% 38%,#978bff60,transparent),
+ radial-gradient(ellipse 24% 32% at 32% 65%,#159be562,transparent);
  transform:translate3d(0,0,0)
 }
-#view-inicio #gf-rewards .gf-brand{display:flex;align-items:center;justify-content:space-between;gap:9px}
-#view-inicio #gf-rewards .gf-brand img{display:block;width:clamp(48px,13vw,61px);height:auto;flex:none;filter:drop-shadow(0 2px 8px #0304174d)}
 #view-inicio #gf-rewards h3{margin:0 0 3px;line-height:1.2}
 #view-inicio #gf-rewards p{color:#dce4f2;line-height:1.4}
 #view-inicio #gf-rewards button{color:#d3f9ff}
@@ -249,10 +260,16 @@
  #view-inicio .gf-pair div+div dd{background-image:linear-gradient(148deg,#fff 17%,#f2deff 46%,#c7a2ff 83%)}
 }
 @media(forced-colors:active){#view-inicio .gf-pair dd{color:CanvasText}}
-@keyframes gf-prism{0%{transform:translate3d(-5%,3%,0) scale(1.04)}50%{transform:translate3d(7%,5%,0) scale(1.12,.91)}100%{transform:translate3d(1%,-8%,0) scale(.96,1.12)}}
+#view-inicio #gf-rewards h3 span{color:#a5eff5}
+#view-inicio #gx-space-preview span{color:#c5b6ff}
+@keyframes gf-prism{
+ 0%{transform:translate3d(-6%,8%,0) scale(1.04,.94)}
+ 45%{transform:translate3d(15%,2%,0) scale(1.13,1.09)}
+ 100%{transform:translate3d(1%,-13%,0) scale(.97,1.13)}
+}
 @media(prefers-reduced-motion:no-preference){
- #view-inicio #gf-rewards::before,#view-inicio #gf-rewards::after{animation:gf-prism 10s ease-in-out alternate infinite paused}
- #view-inicio #gf-rewards::after{animation-duration:7s;animation-direction:alternate-reverse}
+ #view-inicio #gf-rewards::before,#view-inicio #gf-rewards::after{animation:gf-prism 6.2s ease-in-out alternate infinite paused}
+ #view-inicio #gf-rewards::after{animation-duration:4.7s;animation-direction:alternate-reverse}
  #view-inicio #gf-rewards.gf-lit::before,#view-inicio #gf-rewards.gf-lit::after{animation-play-state:running}
 }
 /* E1p · Tres focos de color se mezclan en la cifra. La luz se desvanece antes del texto. */
@@ -618,12 +635,12 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 </ul>
 </section>
 <section class="gf-story reveal" id="gf-rewards">
-<div class="gf-brand"><div><h3>Lealtad GOXION</h3><p>Descuentos por pagar a tiempo</p></div><img src="./Logo individual.png" alt="" width="52" height="52"></div>
+<h3>Lealtad <span>GOXION</span></h3><p>Descuentos por pagar a tiempo</p>
 <dl class="gf-pair"><div><dt>4 pagos seguidos</dt><dd>3<small>%</small></dd></div><div><dt>9 pagos seguidos</dt><dd>6<small>%</small></dd></div></dl>
 <button type="button" onclick="openModal('modal-lealtad')">Cómo conservar tu racha ›</button></section>
 <section class="gf-story gf-invite reveal"><div class="gf-free"><b>1</b><span>mes gratis</span></div><div><h3>Invita a un amigo</h3><p>Si es cliente nuevo y paga al menos dos perfiles elegibles durante tres meses seguidos, puedes recibir una mensualidad gratis en el cuarto mes.</p><button type="button" onclick="openModal('modal-referidos')">Ver bases de referidos ›</button></div></section>
 <section class="gf-story" id="guest-action-card" aria-roledescription="carrusel" aria-labelledby="gx-space-preview">
-<div class="gf-space-head"><h3 id="gx-space-preview">Mi Espacio</h3><div class="gf-controls" hidden></div></div>
+<div class="gf-space-head"><h3 id="gx-space-preview">Mi <span>Espacio</span></h3><div class="gf-controls" hidden></div></div>
 <ul class="gf-benefits gf-slides" role="list">
 <li><span class="gf-art" data-icon="wallet" aria-hidden="true"></span><div><h4>Tus servicios y tu ahorro</h4><p>Revisa tus plataformas activas y cuánto ahorras al mes.</p></div></li>
 <li><span class="gf-art" data-icon="calender" aria-hidden="true"></span><div><h4>Próximos pagos</h4><p>Consulta la fecha y el importe de cada renovación.</p></div></li>
@@ -1438,7 +1455,12 @@ function render(){
  tiles=groups.map((g,i)=>{
   const t=document.createElement('button'),art=document.createElement('span');t.type='button';t.className='go-tile';t.setAttribute('aria-label',g.label);
   art.className='go-art'+(g.images.length>1?' pair':'');
-  g.images.forEach(url=>{const pane=document.createElement('span');pane.className='go-pane';pane.append(img(url));art.append(pane)});
+  g.images.forEach(url=>{const pane=document.createElement('span');pane.className='go-pane';const cover=img(url);
+   if(g.images.length===1){
+    const edges=()=>pane.style.setProperty('--go-edge','url('+JSON.stringify(cover.currentSrc||cover.src)+')');
+    cover.addEventListener('load',edges,{once:true});if(cover.complete&&cover.naturalWidth)edges();
+   }
+   pane.append(cover);art.append(pane)});
   t.append(art);t.setAttribute('aria-controls',detail.id);t.setAttribute('aria-expanded','false');
   const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label','Mostrar '+g.label+(g.title?' · '+g.title:''));
   dot.addEventListener('click',()=>move(i));dots.append(dot);
