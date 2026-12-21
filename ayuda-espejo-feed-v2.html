@@ -405,20 +405,52 @@ body.support-scroll-locked:has(#view-soporte.active #support-lock-overlay.show){
 #e2-faq>div{border-bottom:1px solid #ffffff13}
 #e2-faq p{margin-top:0;padding-right:12px}
 #view-inicio .final-cta .e2-link{margin:auto}
-.e2-robot{position:relative;display:block;width:100%;max-width:104px;aspect-ratio:1;overflow:hidden;pointer-events:none}
-.e2-robot>span{position:absolute!important;left:50%;top:50%;width:250px;height:250px;transform:translate(-50%,-50%) scale(.38);display:block}
+.e2-robot{position:relative;display:block;width:100%;max-width:138px;aspect-ratio:1;overflow:visible;justify-self:center;pointer-events:none}
+.e2-robot>span{position:absolute!important;left:50%;top:50%;width:250px;height:250px;transform:translate(-50%,-50%) scale(.43);display:block}
 .e2-intro{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:12px}
 #e2-help .e2-intro p{margin-bottom:0}
 #e2-help .e2-intro em{color:#c9baff}
 #e2-example{margin:16px 0 4px;scroll-margin-top:104px}
 #e2-example small{display:block;font-size:12px;color:#abb3c8;margin:8px 0 14px}
-#e2-example p{padding:10px 14px;max-width:90%;width:fit-content;border-radius:16px 16px 16px 4px;background:#ffffff0d;color:#edf0fa;margin:8px 0}
-#e2-example p:first-child{margin-left:auto;background:#80e7ed19;color:#adf1f5;border-radius:16px 16px 4px 16px}
-#e2-demo{min-height:127px}
-#e2-next{font-size:13px}
+#e2-example{background:rgba(18,19,25,.84);border-radius:21px;padding:17px;box-shadow:inset 0 0 0 1px #ffffff09;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px)}
+#e2-demo{display:grid}
+#e2-demo .exchange{grid-area:1/1;visibility:hidden;pointer-events:none}
+#e2-demo .exchange.current{visibility:visible}
+#e2-demo .exchange p{font-size:13px;line-height:1.5;padding:11px 14px;max-width:92%;width:fit-content;border-radius:17px 17px 17px 5px;background:#292b36;color:#f4f5ff;margin:0}
+#e2-demo .exchange p:first-child{margin:0 0 10px auto;background:#16434d;color:#d8fbff;border-radius:17px 17px 5px 17px}
+.e2-reply{position:relative}
+.e2-reply i{display:none}
+#e2-demo.typing .current .e2-reply p{visibility:hidden}
+#e2-demo.typing .current i{display:flex;gap:4px;position:absolute;top:0;left:0;border-radius:16px 16px 16px 5px;padding:16px;background:#292b36}
+.e2-reply b{width:5px;height:5px;border-radius:50%;background:#cac0ff;animation:e2Beat .68s ease-in-out infinite alternate}
+.e2-reply b:nth-child(2){animation-delay:.13s}.e2-reply b:last-child{animation-delay:.26s}
+@keyframes e2Beat{from{opacity:.45}to{transform:translateY(-3px)}}
+#e2-star{display:grid;grid-template-columns:clamp(96px,29vw,138px) 1fr;align-items:center;gap:16px;margin:32px 0;position:relative}
+#e2-star:before{content:"";position:absolute;inset:-12px 28% -12px -12px;background:radial-gradient(ellipse at 30% 50%,#645de32b,transparent 66%);pointer-events:none}
+#view-inicio #e2-star h3{font-size:21px;letter-spacing:-.04em;margin:0 0 6px}
+#e2-star h3 span{color:#c9baff}
+#e2-star p{font-size:13px;line-height:1.55;margin:0}
+#e2-star #e2-preview{min-height:40px;margin:0}
+#e2-help .e2-intro{grid-template-columns:clamp(90px,25vw,116px) 1fr;gap:14px}
+#e2-help .e2-intro p{line-height:1.5;margin:6px 0 0}
+#e2-help .e2-action,#view-inicio .final-cta :is(.e2-question,.e2-action){width:fit-content;max-width:100%;padding:11px 20px;min-height:44px;font-size:13px;border-radius:16px;margin:14px auto 0}
+#view-inicio .final-cta .e2-question:after{content:none}
+#view-inicio .final-cta .e2-link,#e2-help .e2-terms{font-size:13px}
+body:has(#view-inicio.active #e2-contact:not([inert])) .schedule,body:has(#view-soporte.active #support-lock-overlay.show) .schedule{display:none}
+body:not(.gx-v2-client-session) #gxn-nav{--ease-nav:cubic-bezier(.23,.76,.25,1)}
+body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{border-radius:999px;max-width:none;aspect-ratio:auto}
+body:not(.gx-v2-client-session) #gxn-nav[data-mode=compact]{width:min(154px,100%)}
+body:not(.gx-v2-client-session) #gxn-nav[data-mode=compact] .gxn-tab[aria-current=page]{flex:1 1 44px;max-width:none}
+body:not(.gx-v2-client-session) #gxn-nav .gxn-emoji{font-size:23px;width:25px;height:26px;flex-basis:25px}
+body:not(.gx-v2-client-session) #gxn-nav[data-mode=compact] .gxn-emoji{transform:scale(.83)}
+body:not(.gx-v2-client-session) #gxn-nav[data-mode=compact] .gxn-tab-label{width:auto;flex:0 1 auto}
+@media(prefers-reduced-motion:no-preference){
+body:not(.gx-v2-client-session) #gxn-nav{transition:width .32s var(--ease-nav),height .32s var(--ease-nav),margin-bottom .32s var(--ease-nav),padding .32s var(--ease-nav),gap .32s var(--ease-nav)}
+body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var(--ease-nav),flex-grow .32s var(--ease-nav),min-width .32s var(--ease-nav),height .32s var(--ease-nav),gap .32s var(--ease-nav),background-color .2s,border-color .2s,transform .18s}
+}
 #e2-help .e2-login{background:linear-gradient(108deg,#58ebfa,#70aeff);color:#07121c}
 #e2-help .e2-terms{margin:18px auto 0}
-@media(max-width:360px){.e2-robot>span{transform:translate(-50%,-50%) scale(.30)}.e2-intro{grid-template-columns:74px 1fr}}
+@media(max-width:360px){.e2-robot>span{transform:translate(-50%,-50%) scale(.35)}.e2-intro{grid-template-columns:74px 1fr}}
 /* Lectura pública, sin intervenir en el diálogo de aceptación */
 :is(#modal-terminos,#modal-garantia,#modal-lealtad,#modal-referidos).e2-reader .modal-content{width:min(94vw,620px)!important;max-width:100%!important;max-height:86dvh!important;display:flex!important;flex-direction:column;padding:0!important;background:rgba(15,16,21,.89)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0!important;border-radius:22px!important;box-shadow:0 22px 75px #0007,inset 0 0 0 1px #ffffff10!important;overflow:hidden!important}
 .e2-reader.modal[id] .gx-dialog-legacy-head{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:14px 16px 12px 20px!important;gap:8px!important;background:none!important;border:0!important;flex:none}
@@ -712,8 +744,8 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <li><span class="gf-art" data-icon="key" aria-hidden="true"></span><div><h4>Tus servicios en Mi Espacio</h4><p>Consulta qué perfiles tienes activos y cuándo te toca renovar.</p></div></li>
 <li><span class="gf-art" data-icon="file-text" aria-hidden="true"></span><div><h4>Un recibo por cada pago</h4><p>Consulta y recupera tus recibos desde Mi Espacio.</p></div></li>
 <li><span class="gf-art" data-icon="shield" aria-hidden="true"></span><div><h4>Si falla tu acceso</h4><p>Repórtalo en Soporte. Si la falla es responsabilidad de GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></li>
-<li><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h4>Conoce a Goxy</h4><p>Tu asistente para consultar pagos y resolver dudas sobre tus servicios.</p><button type="button" id="e2-preview">Ver cómo funciona ›</button></div></li>
 </ul>
+<section id="e2-star"><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h3>Conoce a <span>Goxy</span></h3><p>Tu asistente para consultar pagos y resolver dudas sobre tus servicios.</p><button type="button" id="e2-preview">Ver cómo funciona</button></div></section>
 </section>
 <section class="gf-story reveal" id="gf-rewards">
 <h3>Lealtad <span>GOXION</span></h3><p>Descuentos por pagar a tiempo</p>
@@ -737,7 +769,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="final-cta reveal">
 <div style="font-size: 18px; font-weight: 800; color: #fff;">¿Dudas antes de comprar?</div>
 <div style="font-size: 12px; color: var(--text-muted); margin-top: 10px; margin-bottom: 20px;">Te ayudamos a elegir el servicio adecuado.</div>
-<button type="button" style="justify-content:center;gap:12px" class="btn-primary e2-question" aria-controls="e2-contact" aria-expanded="false">Hablar con nosotros</button><div class="e2-fold" id="e2-contact" inert><div><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00<br>Hora de Ciudad de México</span><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp ↗</a><button class="e2-link" onclick="switchTab('soporte')">Preguntas frecuentes ›</button></div></div>
+<button type="button" style="justify-content:center;gap:12px" class="btn-primary e2-question" aria-controls="e2-contact" aria-expanded="false">Hablar con nosotros</button><div class="e2-fold" id="e2-contact" inert><div><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00<br>Hora de Ciudad de México</span><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a><button class="e2-link" onclick="switchTab('soporte')">Preguntas frecuentes</button></div></div>
 </div>
 </div>
 <!-- DASHBOARD -->
@@ -969,11 +1001,11 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <section id="e2-help" aria-labelledby="e2-title">
 <h2 id="e2-title">¿En qué podemos <em>ayudarte?</em></h2>
 <div id="e2-faq"><div><button class="e2-question" aria-controls="e2-a0" aria-expanded="false">¿Cómo contrato un perfil?</button><div id="e2-a0" class="e2-fold" inert><div><p>Elige un servicio en el catálogo y solicita el plan que te interesa. Recibes tu acceso antes de hacer el primer pago.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a1" aria-expanded="false">¿Cómo recibo mi acceso?</button><div id="e2-a1" class="e2-fold" inert><div><p>Te avisamos cuando esté listo. Si ya eres cliente, entra en Mi Espacio para consultar tus servicios.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a2" aria-expanded="false">¿Cómo puedo pagar?</button><div id="e2-a2" class="e2-fold" inert><div><p>Por transferencia SPEI o depósito en efectivo en OXXO.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a3" aria-expanded="false">¿Puedo usar mi Smart TV?</button><div id="e2-a3" class="e2-fold" inert><div><p>Depende del plan y de tu televisor. Envíanos por WhatsApp la plataforma, la marca y el modelo para revisar la compatibilidad.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a4" aria-expanded="false">¿Qué hago si falla mi acceso?</button><div id="e2-a4" class="e2-fold" inert><div><p>Inicia sesión y reporta la falla en Soporte. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación según la garantía. <button class="e2-link" onclick="openModal('modal-garantia')">Consultar garantía ›</button></p></div></div></div></div>
-<section class="e2-box"><h3>Habla con <em>nuestro equipo</em></h3><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00<br>Hora de Ciudad de México</span><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp ↗</a></section>
+<section class="e2-box"><h3>Habla con <em>nuestro equipo</em></h3><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00<br>Hora de Ciudad de México</span><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></section>
 <section id="e2-example" tabindex="-1"><div class="e2-intro"><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h3>Conoce a <em>Goxy</em></h3><p>Al iniciar sesión puedes consultar tus pagos y pedir ayuda con tus servicios.</p></div></div>
-<small>Demostración · Datos de ejemplo</small><div id="e2-demo"><p>¿Cuándo me toca pagar?</p><p>Tu próximo pago es el 15 de enero. ¿Quieres ver el detalle?</p></div><button class="e2-link" id="e2-next">Ver otro ejemplo ›</button>
+<small>Demostración · Datos de ejemplo</small><div id="e2-demo"><p>¿Cuándo me toca pagar?</p><p>Tu próximo pago es el 15 de enero. ¿Quieres ver el detalle?</p></div>
 <button class="e2-action e2-login" onclick="openAuthSheet(this)">Iniciar sesión</button></section>
-<button class="e2-link e2-terms" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Documentos y políticas ›</button></section>
+<button class="e2-link e2-terms" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Documentos y políticas</button></section>
 <div class="glass-card smart-support-card" id="smart-support-card">
 <p id="support-step-1-label" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;"><strong>Paso 1:</strong> Selecciona la plataforma con la falla:</p>
 <div class="platform-grid" id="support-platforms-grid">
@@ -1794,17 +1826,41 @@ function init(){
  hours();
  for(const btn of all('.e2-question'))btn.onclick=()=>{
   const expand=btn.getAttribute('aria-expanded')!=='true';
-  btn.setAttribute('aria-expanded',String(expand));btn.nextElementSibling.inert=!expand;hours();
+  btn.setAttribute('aria-expanded',String(expand));btn.nextElementSibling.inert=!expand;
+  if(btn.getAttribute('aria-controls')==='e2-contact')btn.textContent=expand?'Ocultar contacto':'Hablar con nosotros';
+  hours();
   if(expand&&btn.nextElementSibling.id==='e2-contact')setTimeout(()=>{if(!btn.nextElementSibling.inert)btn.nextElementSibling.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'})},motion.matches?0:380)
  };
  const demo=by('e2-demo'),examples=[[...demo.children].map(el=>el.textContent),['No puedo entrar a mi perfil.','Te ayudo a revisar tu acceso. ¿En qué dispositivo aparece el problema?'],['¿Tengo alguna promoción?','Puedes revisar tus cupones y su vigencia en Mi Espacio.']];
- let index=0,timer,visible=false,manual=false;
- function schedule(){clearTimeout(timer);if(visible&&!document.hidden&&!motion.matches&&!manual)timer=setTimeout(next,8000)}
- function next(){
-  index=(index+1)%examples.length;
-  [...demo.children].forEach((el,i)=>{el.textContent=examples[index][i];if(!motion.matches)el.animate?.([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:320,delay:180*i,fill:'backwards'})});schedule()
+ const exchanges=examples.map(([ask,answer])=>{
+  const row=document.createElement('div');row.className='exchange';
+  row.innerHTML='<p></p><div class="e2-reply"><i aria-hidden="true"><b></b><b></b><b></b></i><p></p></div>';
+  row.firstChild.textContent=ask;row.lastChild.lastChild.textContent=answer;
+  return row;
+ });
+ demo.replaceChildren(...exchanges);
+ const face=by('e2-example').querySelector('.e2-robot>span');
+ let index=0,timer,answerTimer,visible=false,playing=false;
+ function showExample(){
+  const row=exchanges[index];
+  exchanges.forEach(item=>item.classList.toggle('current',item===row));
+  demo.classList.toggle('typing',playing);
+  if(!playing)return;
+  face.dataset.mood='thinking';
+  const enter=[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}];
+  row.firstChild.animate?.(enter,{duration:300,easing:'ease-out'});
+  answerTimer=setTimeout(()=>{
+   demo.classList.remove('typing');face.dataset.mood='happy';
+   row.lastChild.lastChild.animate?.(enter,{duration:340,easing:'ease-out'});
+  },1500);
+  timer=setTimeout(()=>{index=(index+1)%exchanges.length;showExample()},8500);
  }
- by('e2-next').onclick=()=>{manual=true;demo.setAttribute('aria-live','polite');next()};
+ function schedule(){
+  const play=visible&&!document.hidden&&!motion.matches;
+  if(play===playing)return;
+  clearTimeout(timer);clearTimeout(answerTimer);playing=play;showExample()
+ }
+ showExample();
  by('e2-preview').onclick=()=>{switchTab('soporte');setTimeout(()=>{
   const el=by('e2-example');if(el.getClientRects().length){el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'})}
  },420)};
