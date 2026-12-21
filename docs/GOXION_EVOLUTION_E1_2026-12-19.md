@@ -91,3 +91,7 @@ La sección abierta usa cristal neutro de mayor opacidad con desenfoque de 11.75
 ## E1r · 20 de diciembre · Portada en evaluación
 
 Solo ayuda-espejo-feed-v2.html, candidato 5517be55667923dec196467fae1bc3a9be0e3c23. A 360 px de ancho la tarjeta cerrada de plataforma pasa de 306 a 223 px, la promoción individual queda en 266 px y el combo sigue en 232 px. Se amplían los laterales con el color de la imagen, sin deformar el logo. Detalle con imagen completa y cristal compartido con Mi Espacio, radio de 19 px y sin borde. Se retira el isotipo de Lealtad. Mayor recorrido y contraste de color en el fondo, con dos acentos de texto en Lealtad y Mi Espacio. Sin cambios en reglas comerciales ni en la oficial. Pendiente revisión con Safari físico.
+
+## E1s · 20 de diciembre · Desenfoque de las bases
+
+Espejo de Ayuda, ab10362. La zona inferior se extiende con una muestra desenfocada de la imagen de cada servicio, incluidos los dos lados del combo. Se retiran los fundidos a negro opaco. Se conserva una sombra neutra gradual para la lectura. Sin cambios de tamaño ni en el cristal abierto. En evaluación.
