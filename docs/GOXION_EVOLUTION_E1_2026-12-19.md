@@ -103,3 +103,7 @@ Espejo 9ba05b5. El destino solicitado por botón o teclado prevalece sobre la po
 ## E2 · 21 de diciembre · Confianza y atención pública en evaluación
 
 Solo ayuda-espejo-feed-v2.html. Soporte conserva el indicador de bloqueo y presenta preguntas y contacto por WhatsApp sin enviar mensajes automáticamente. Horario de referencia de Ciudad de México. Vista previa local de Goxy con ejemplos ficticios, independiente del cliente privado. Contacto desplegable al pie de Inicio. Selector del lector con documentos existentes y garantía vertical, sin editar fuentes legales ni consentimiento. Comprobar Safari físico y cambio de sesión antes de migrar. Sin publicación en la oficial.
+
+## E2a · 21 de diciembre · Presentación de Goxy y navegación pública
+
+Espejo 4962212. Goxy fuera de la lista de iconos, con espacio para la antena. Conversación ficticia automática solo en pantalla, con pausa al ocultar la pestaña y modo estático con movimiento reducido. Contacto compacto sin flechas y horario sin duplicar. La cápsula pública conserva el controlador y ajusta el ancho del botón activo de forma continua. Pendiente verificar la fluidez en Safari físico. Sin cambios en la oficial.
