@@ -97,7 +97,7 @@
 
 @media(prefers-reduced-motion:reduce){#view-inicio .reveal,#view-inicio .e1d-cover{transition:none!important}#view-inicio .reveal{transform:none!important}}
 
-#view-inicio .go-showcase{margin:25px 0 30px;--unfold:610ms cubic-bezier(.22,.73,.22,1)}
+#view-inicio .go-showcase{margin:25px 0 30px;--unfold:520ms cubic-bezier(.22,.73,.22,1)}
 #view-inicio .go-showcase button,#view-inicio .go-links button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #view-inicio .go-showcase button:focus-visible,#view-inicio .go-links button:focus-visible{outline:2px solid #9feef8;outline-offset:-3px}
 #view-inicio .go-showcase [hidden]{display:none!important}
@@ -175,7 +175,7 @@
 #view-inicio .go-showcase.go-expanded :is(.go-caption,.go-detail){text-shadow:0 1px 4px #05060a99}
 #view-inicio .go-showcase.go-expanded .go-caption{margin-top:0}
 #view-inicio .go-showcase.go-expanded .go-caption:before,#view-inicio .go-showcase.go-expanded .go-caption:after{opacity:0}
-#view-inicio .go-showcase .go-detail{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-9px);visibility:hidden;transition:grid-template-rows var(--unfold,550ms ease),transform var(--unfold,550ms ease),opacity .3s,visibility 0s .61s}
+#view-inicio .go-showcase .go-detail{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-9px);visibility:hidden;transition:grid-template-rows var(--unfold,550ms ease),transform var(--unfold,550ms ease),opacity .3s,visibility 0s .52s}
 #view-inicio .go-detail>div{min-height:0;overflow:hidden;padding-inline:17px}
 #view-inicio .go-detail .go-open{margin:0 0 17px}
 #view-inicio .go-showcase.go-expanded .go-detail{grid-template-rows:1fr;opacity:1;visibility:visible;transform:none;transition-delay:0s,0s,.15s,0s}
@@ -364,6 +364,18 @@
 }
 @keyframes e1o-line{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes e1o-intro{from{opacity:.55;filter:brightness(.94)}65%{opacity:1;filter:brightness(1.13)}to{filter:brightness(1)}}
+
+/* E1t · Inicio sin sesión */
+#view-inicio .hero-title{line-height:1.1;font-size:clamp(25px,7.3vw,34px)}
+#view-inicio .gx-welcome-trigger svg{vertical-align:middle;margin-right:6px;pointer-events:none}
+#view-inicio .btn-shimmer.gx-welcome-trigger{font-size:clamp(13px,3.6vw,15px);letter-spacing:-.015em}
+#view-inicio #gx-rb-home .gx-rb-kicker,#view-inicio #gx-rb-home .gx-rb-review-avatar{display:none!important}
+#view-inicio #gx-rb-home .gx-rb-home-top h2{font-size:clamp(17px,4vw,20px);letter-spacing:-.035em}
+#view-inicio #gx-rb-home .gx-rb-quote{background:linear-gradient(120deg,#b7dfff0b,transparent 80%);border:0;box-shadow:none;padding:18px 19px;border-radius:17px}
+#view-inicio #gx-rb-home .gx-rb-quote p{font-size:14px;line-height:1.5;color:#e8eaf5;font-weight:500}
+#view-inicio #gx-rb-home .gx-rb-byline{padding-left:11px;border-left:2px solid #89dfe2a6}
+#view-inicio #gx-rb-home .gx-rb-review-identity strong{color:#a4e3e6}
+@media(prefers-reduced-motion:reduce){#view-inicio .gx-welcome-trigger{transition:none!important}}
 </style>
 </head>
 <body class="no-scroll">
@@ -575,14 +587,14 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
   </nav></div>
 <div class="view-section" id="view-inicio">
 <div class="reveal e1c-hero">
-<h2 class="hero-title">Tus apps premium<br/><span>al mejor precio</span></h2>
+<h2 class="hero-title">Tus plataformas,<br/><span>un solo espacio</span></h2>
 <div class="rotator-container">
 <div class="rotator-box" id="rotator-box">
 <span class="rotator-text" id="dynamic-rotator">✓ Calidad 4K Ultra HD</span>
 </div>
 </div>
 <button type="button" class="btn-shimmer gx-welcome-trigger" onclick="return solicitarCuenta(event)">
-                    🎁 Crea tu cuenta y ahorra 10%
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C3 8 5 1 9 4Q11 5 12 8C21 8 19 1 15 4Q13 5 12 8Z"/></svg> Crea tu cuenta y ahorra 10%
                 </button>
                 <details class="gx-welcome-eligibility-note"><summary>Clientes nuevos · Perfiles individuales</summary><p>No aplica a promociones, combos ni cuentas completas.</p></details>
 </div>
@@ -632,7 +644,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <section class="gf-story gf-why gf-guide" aria-labelledby="gx-reasons">
 <h3 id="gx-reasons">¿Por qué elegir GOXION?</h3>
 <ul class="gf-benefits" role="list">
-<li><span class="gf-art" data-icon="key" aria-hidden="true"></span><div><h4>Primero recibes tu acceso</h4><p>Elige tu plan. Tu primer pago se hace cuando te entregamos el acceso.</p></div></li>
+<li><span class="gf-art" data-icon="key" aria-hidden="true"></span><div><h4>Tus servicios en Mi Espacio</h4><p>Consulta qué perfiles tienes activos y cuándo te toca renovar.</p></div></li>
 <li><span class="gf-art" data-icon="file-text" aria-hidden="true"></span><div><h4>Un recibo por cada pago</h4><p>Consulta y recupera tus recibos desde Mi Espacio.</p></div></li>
 <li><span class="gf-art" data-icon="shield" aria-hidden="true"></span><div><h4>Si falla tu acceso</h4><p>Repórtalo en Soporte. Si la falla es responsabilidad de GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></li>
 </ul>
@@ -1280,6 +1292,7 @@ function description(plan,id){
 }
 function setup(box,offers){
  const q=s=>box.querySelector(s),rail=q('.go-rail'),name=q('.go-name'),price=q('.go-price'),expand=q('.go-expand'),detail=q('.go-detail'),plans=q('.go-plans');
+ let priceFx,nameFx;
  let groups=[],tiles=[],selected=-1,lastKey='',pending=false;
 const money=v=>'$'+Number(v).toLocaleString('es-MX',{maximumFractionDigits:2});
 const isCombo=p=>/\bcombo\b|\s\+\s|(?:netflix|disney\+?|max|hbo|prime|spotify|youtube|vix)\s*\+\s*(?:netflix|disney|hbo|max|prime|spotify|youtube|vix)/i.test(p.nombre||'');
@@ -1309,11 +1322,12 @@ function compare(g){
  });
 }
 function fold(open){
- if(open)finishSlide();
+ finishSlide();
  const changing=box.classList.contains('go-expanded')!==open;
  if(changing&&!motion.matches&&price.animate){
-  price.animate([{opacity:.48,transform:'translateY(5px)'},{opacity:1,transform:open?'translateY(2px)':'none'}],{duration:385,easing:'ease-out'});
-  name.animate([{opacity:.62},{opacity:1}],{duration:320});
+  priceFx?.cancel();nameFx?.cancel();
+  priceFx=price.animate([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:open?'translateY(2px)':'none'}],{duration:385,easing:'ease-out'});
+  nameFx=name.animate([{opacity:.76},{opacity:1}],{duration:320});
  }
  box.classList.toggle('go-expanded',open);
  if(!offers&&groups[selected]){
@@ -1383,7 +1397,8 @@ function update(i){
  expand.hidden=false;
 }
 // E1q · No cambiar la altura de la oferta mientras se desplaza el carrusel.
-let settleTimer=0, touching=false;
+let settleTimer=0, touching=false, destination=-1;
+function takeControl(){destination=-1;clearTimeout(settleTimer)}
 function nearest(){
  if(!tiles.length||!rail.clientWidth)return -1;
  const x=rail.scrollLeft;
@@ -1392,11 +1407,12 @@ function nearest(){
 function finishSlide(){
  clearTimeout(settleTimer);
  if(touching)return;
- const i=nearest();
+ const i=destination>=0?destination:nearest();
+ destination=-1;
  if(i<0)return;
  const target=tiles[i].offsetLeft;
  // WebKit puede finalizar entre dos imágenes al cambiar el tamaño del recorte.
- if(Math.abs(rail.scrollLeft-target)>.75)rail.scrollLeft=target;
+ if(Math.abs(rail.scrollLeft-target)>.75)rail.scrollTo({left:target,behavior:'instant'});
  update(i);
 }
 function waitSlide(){
@@ -1408,9 +1424,10 @@ function move(i,instant=false){
  if(!rail.clientWidth){pending=true;return}
  pending=false;
  clearTimeout(settleTimer);
+ destination=i;
  const left=tiles[i].offsetLeft;
  if(instant||motion.matches||Math.abs(rail.scrollLeft-left)<.75){
-  rail.scrollLeft=left;update(i);
+  destination=-1;rail.scrollTo({left,behavior:'instant'});update(i);
  }else{
   rail.scrollTo({left,behavior:'smooth'});waitSlide();
  }
@@ -1450,7 +1467,7 @@ function render(){
   groups=groups.filter(g=>g.plans.some(p=>Number(p.disponibles)>0)).slice(0,4);
   q('.go-all').hidden=total===groups.length;
  }
- rail.replaceChildren();selected=-1;tiles=[];fold(false);
+ takeControl();rail.replaceChildren();selected=-1;tiles=[];fold(false);
  if(offers)groups.sort((a,b)=>Number(b.images.length>1)-Number(a.images.length>1));
  box.hidden=!groups.length;
  dots.hidden=groups.length<2;dots.replaceChildren();
@@ -1476,7 +1493,8 @@ function render(){
 }
 rail.addEventListener('scroll',waitSlide,{passive:true});
 rail.addEventListener('scrollend',finishSlide);
-rail.addEventListener('touchstart',()=>{touching=true;clearTimeout(settleTimer)},{passive:true});
+rail.addEventListener('wheel',e=>{if(e.deltaX||e.shiftKey)takeControl()},{passive:true});
+rail.addEventListener('touchstart',()=>{touching=true;takeControl()},{passive:true});
 for(const type of ['touchend','touchcancel'])rail.addEventListener(type,e=>{
  touching=e.touches.length>0;waitSlide();
 },{passive:true});
@@ -1502,7 +1520,7 @@ function route(g){
  requestAnimationFrame(()=>{head.focus({preventScroll:true});head.scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'})})
 }
 q('.go-all')?.addEventListener('click',()=>route(null));
-q('.go-open').addEventListener('click',()=>route(groups[selected]));
+q('.go-open').addEventListener('click',()=>{finishSlide();route(groups[selected])});
 const promoDeck=document.getElementById('gx-promo-deck');
 if(offers&&promoDeck){
  const refresh=new MutationObserver(()=>{if(root.classList.contains('active'))render();else pending=true});
@@ -1512,7 +1530,7 @@ if(offers&&promoDeck){
 }
 new MutationObserver(()=>{if(root.classList.contains('active'))render();else pending=true}).observe(catalog,{childList:true});
 new MutationObserver(()=>{if(root.classList.contains('active')&&pending)render()}).observe(root,{attributes:true,attributeFilter:['class']});
-if(typeof ResizeObserver==='function'){let width=0;new ResizeObserver(()=>{if(rail.clientWidth&&width!==rail.clientWidth){width=rail.clientWidth;move(selected,true)}}).observe(rail)}
+if(typeof ResizeObserver==='function'){let width=0;new ResizeObserver(()=>{if(rail.clientWidth&&width!==rail.clientWidth){width=rail.clientWidth;move(destination>=0?destination:selected,true)}}).observe(rail)}
 render();
 }
 setup(box,false);
@@ -1561,7 +1579,7 @@ if(typeof IntersectionObserver==='function'&&!motion.matches){
   const next=(index+items.length)%items.length,dir=index<at?-1:1;
   if(!init&&next===at){restart();return}
   items.forEach((li,i)=>{
-   li.getAnimations?.().forEach(a=>a.cancel());
+   li.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
    li.setAttribute('aria-hidden',String(i!==next));
    dots[i].setAttribute('aria-current',String(i===next));
   });
