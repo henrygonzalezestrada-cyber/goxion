@@ -87,3 +87,7 @@ En Referidos, el 1 utiliza tres degradados radiales con posiciones y tamaños in
 
 Solo ayuda-espejo-feed-v2.html, candidato 8f318b13cb01281ffe2b05534587bdd758aeb5be. Carruseles con anclaje al inicio de la imagen y cierre del gesto por posición real. El cambio de altura entre un combo y una plataforma espera el fin del desplazamiento. Corrección de posición residual al finalizar, con alternativa por inactividad. Se probó la lógica con desvíos en ambos sentidos a 360 px de ancho. Pendiente comprobar la inercia en Safari de iPhone.
 La sección abierta usa cristal neutro de mayor opacidad con desenfoque de 11.75 px. Lealtad conserva los dos descuentos y suma el isotipo original con luz difusa en cian y violeta. Sin cambios en el tamaño de los carruseles, la sesión privada ni la oficial.
+
+## E1r · 20 de diciembre · Portada en evaluación
+
+Solo ayuda-espejo-feed-v2.html, candidato 5517be55667923dec196467fae1bc3a9be0e3c23. A 360 px de ancho la tarjeta cerrada de plataforma pasa de 306 a 223 px, la promoción individual queda en 266 px y el combo sigue en 232 px. Se amplían los laterales con el color de la imagen, sin deformar el logo. Detalle con imagen completa y cristal compartido con Mi Espacio, radio de 19 px y sin borde. Se retira el isotipo de Lealtad. Mayor recorrido y contraste de color en el fondo, con dos acentos de texto en Lealtad y Mi Espacio. Sin cambios en reglas comerciales ni en la oficial. Pendiente revisión con Safari físico.
