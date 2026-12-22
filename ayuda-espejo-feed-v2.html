@@ -513,7 +513,68 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #modal-garantia.e2-reader tr td:last-child:before{content:"Límite máximo · ";font-weight:600;color:#aab9cb}
 @media(prefers-reduced-motion:no-preference){.e2-reader.show .modal-content{animation:e2Up .32s cubic-bezier(.2,.75,.24,1) both!important}@keyframes e2Up{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){.e2-fold,.e2-question:after,.e2-action{transition:none}}
-</style><style>#modal-lealtad.e2-reader table{width:100%;table-layout:fixed}#modal-lealtad.e2-reader :is(td,th){padding:9px 3px!important;font-size:12px!important;white-space:normal}</style></head>
+</style><style>#modal-lealtad.e2-reader table{width:100%;table-layout:fixed}#modal-lealtad.e2-reader :is(td,th){padding:9px 3px!important;font-size:12px!important;white-space:normal}</style><style id="e3-public-access">
+#e2-help #e2-example .e2-login{background:rgba(17,20,27,.64);color:#acedf1;box-shadow:inset 0 0 0 1px #ffffff0c;-webkit-backdrop-filter:blur(11.75px);backdrop-filter:blur(11.75px)}
+#header-action-btn.gx-auth-login-visible{background:rgba(17,18,24,.89)!important;border-color:#ffffff12!important;box-shadow:0 24px 64px #0006!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+#header-action-btn.gx-auth-login-visible .gx-auth-inline-content{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#header-action-btn .gx-auth-inline-close,#gx-welcome-modal .gx-welcome-close{width:38px!important;height:38px!important;min-width:38px!important;display:grid!important;place-items:center!important;border:none!important;border-radius:50%!important;background:#ffffff0e!important;box-shadow:none!important;color:#eef1fa!important;font:400 24px/1 sans-serif!important;z-index:10}
+#header-action-btn .gx-auth-inline-close svg{stroke:currentColor}
+#header-action-btn .gx-auth-login-head{text-align:left;margin:0 0 20px!important;padding-right:40px}
+#header-action-btn .gx-auth-login-title,#gx-welcome-modal .gx-welcome-sheet h3{font-size:clamp(21px,5.9vw,25px)!important;line-height:1.22!important;letter-spacing:-.04em!important;font-weight:720!important;margin:3px 0 7px!important;color:#f7f8ff!important}
+#header-action-btn .gx-auth-login-title em{color:#a1e8eb;font-style:normal}
+#header-action-btn .gx-auth-login-subtitle,#gx-welcome-modal .gx-welcome-copy{font-size:13px!important;font-weight:400!important;line-height:1.52!important;letter-spacing:0!important;color:#c2c6d6!important;white-space:normal!important;margin:0!important}
+#header-action-btn .gx-float-shell input.gx-float-input,#gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input{background:#ffffff09!important;border:1px solid #ffffff13!important;min-height:55px!important;height:55px!important;padding:19px 14px 4px!important;font-size:16px!important;font-weight:500!important;box-shadow:none!important;border-radius:15px!important;line-height:1.35!important}
+#header-action-btn .gx-float-shell #login-pin{padding-right:50px!important}
+#header-action-btn .gx-float-shell .gx-float-label,#gx-welcome-modal #gx-welcome-form .gx-welcome-float-label{font-size:14px!important;left:15px!important;top:50%!important;transform:translateY(-50%)!important;color:#c7cbd9!important;letter-spacing:normal!important;text-transform:none!important;font-weight:500!important;background:none!important;padding:0!important;line-height:1.12!important}
+#header-action-btn .gx-float-shell:is(.is-float,:focus-within) .gx-float-label,#gx-welcome-modal #gx-welcome-form .gx-welcome-float-shell:is(.is-float,:focus-within) .gx-welcome-float-label{transform:translateY(-18px) scale(.76)!important;color:#aee8ed!important}
+#gx-welcome-modal #gx-welcome-form .gx-welcome-float-shell.is-float .gx-welcome-float-label{color:#e6c6ff!important}
+#header-action-btn .gx-float-shell input.gx-float-input:focus,#gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input:focus{border-color:#9addde75!important}
+#gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input:focus{border-color:#dbadf980!important}
+#gx-welcome-modal #gx-welcome-form input:-webkit-autofill,#header-action-btn .gx-float-shell input.gx-float-input:-webkit-autofill{-webkit-text-fill-color:#f3f5ff!important;box-shadow:0 0 0 100px #242630 inset!important}
+#header-action-btn .gx-auth-submit{box-shadow:none!important;min-height:48px!important;border-radius:16px!important;font-size:14px!important;transition:background-color .25s,transform .25s,border-radius .3s!important}
+#header-action-btn .gx-auth-submit:not(.gx-validating,.gx-error,.gx-success,.gx-activation-loading){background:linear-gradient(106deg,#74eced,#75b6ff)!important;color:#071526!important}
+#header-action-btn .gx-auth-submit:is(.gx-validating,.gx-activation-loading){border-radius:26px!important;background:#234354!important;color:#d6faff!important}
+#header-action-btn #btn-login-submit.gx-error{background:#42252f!important;color:#ffbbc6!important}
+#header-action-btn #btn-login-submit.gx-success{border-radius:26px!important;background:#163c39!important;color:#b0f4da!important}
+#header-action-btn #gx-auth-login-stage .gx-float-forgot{font-size:12px!important;color:#a2e4e7!important;min-height:32px;margin:2px 0 0 auto!important}
+#header-action-btn #gx-auth-login-stage .gx-auth-activate-entry{margin:12px auto 0!important;min-height:42px}
+#header-action-btn .gx-auth-activate-copy{flex-wrap:wrap;white-space:normal;row-gap:2px}
+#header-action-btn .gx-auth-activate-copy b{font-size:12px!important;font-weight:400!important;color:#c6cbd7}
+#header-action-btn .gx-auth-activate-copy small,#header-action-btn .gx-activation-back{font-size:12px!important;color:#a6e8ea!important}
+#header-action-btn .gx-pin-recovery{background:#ffffff07;border-color:#ffffff0d}
+#header-action-btn .gx-pin-recovery-copy{font-size:12px;font-weight:400;white-space:normal}
+#header-action-btn .gx-activation-progress span.is-active{background:#a2e5e6;box-shadow:none}
+#header-action-btn .gx-feral-code-slot{border:1px solid #ffffff13;background:#ffffff09;box-shadow:none}
+#header-action-btn .gx-feral-code-slot.is-filled{background:#92e8ee18;color:#c6f6f7}
+#header-action-btn .gx-feral-code-slot.is-current{border-color:#a0e5e8a8}
+#header-action-btn .e3-complete :is(.gx-activation-head,.gx-activation-progress){display:none!important}
+#header-action-btn .gx-activation-success-orbit{background:#84e3bc14;box-shadow:none;border-color:transparent;color:#98edce}
+#gx-welcome-modal .gx-welcome-sheet{background:radial-gradient(ellipse 85% 180px at 0% 0%,#763eb457,transparent),radial-gradient(ellipse 70% 140px at 98% 0%,#ba43792b,transparent),rgba(18,18,26,.94)!important;border:1px solid #ffffff0e!important;box-shadow:0 24px 72px #0006!important;padding:22px 19px calc(18px + env(safe-area-inset-bottom))!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow-y:auto!important;overscroll-behavior:contain;max-height:90vh!important;max-height:90dvh!important;scrollbar-width:none}
+#gx-welcome-modal .gx-welcome-sheet:before,#gx-welcome-modal .gx-welcome-sheet:after{display:none!important}
+#gx-welcome-modal .gx-welcome-close{top:14px!important;right:14px!important}
+#gx-welcome-modal .gx-welcome-sheet h3{padding-right:40px!important}
+#gx-welcome-modal .gx-welcome-sheet h3 em{color:#edc8ff;font-style:normal}
+#gx-welcome-modal .gx-welcome-form{gap:11px!important;margin:17px 0 0!important}
+#gx-welcome-modal [hidden]{display:none!important}
+#gx-welcome-modal .gx-welcome-rule{display:block!important;padding:1px 2px!important;background:none!important;border:0!important;box-shadow:none!important}
+#gx-welcome-modal .gx-welcome-rule span,#gx-welcome-modal .gx-welcome-terms p{color:#c3c7d7!important;font-size:12px!important;line-height:1.55!important;font-weight:400!important}
+#gx-welcome-modal .gx-welcome-terms summary{margin:0!important;border:0!important;padding:8px 0!important;font-size:13px!important;color:#e2c1f7!important;display:flex;justify-content:space-between;cursor:pointer;list-style:none}
+#gx-welcome-modal .gx-welcome-terms summary::-webkit-details-marker{display:none}
+#gx-welcome-modal .gx-welcome-terms summary span{font-size:18px!important;line-height:1!important;transition:transform .25s}
+#gx-welcome-modal .gx-welcome-terms[open] summary span{transform:rotate(45deg)}
+#gx-welcome-modal .gx-welcome-terms p{margin:0 0 8px}
+#gx-welcome-modal #gx-welcome-submit{min-height:48px!important;border-radius:16px!important;box-shadow:none!important;background:linear-gradient(110deg,#8654d9,#aa418d 76%,#b44074)!important;color:white!important;font-size:14px!important;transition:border-radius .25s,transform .2s!important}
+#gx-welcome-modal #gx-welcome-submit .gx-welcome-submit-label{color:white!important;font-size:14px!important}
+#gx-welcome-modal #gx-welcome-submit:disabled{border-radius:28px!important;opacity:.8}
+#gx-welcome-modal #gx-welcome-activate{width:100%;margin-top:8px;min-height:40px;border:0;background:none;color:#e3c9fa;font:600 13px Poppins,sans-serif;cursor:pointer}
+#gx-welcome-modal .gx-welcome-result:not(:empty){background:#ffffff09!important;border:none!important;margin:14px 0 0!important;padding:14px!important;border-radius:15px!important;text-align:left!important;outline:none}
+#gx-welcome-modal .gx-welcome-result span{display:block;color:#d3d5e5!important;font:400 13px/1.55 Poppins,sans-serif!important}
+#gx-welcome-modal .gx-welcome-result strong{color:#b8f0e4!important;font-size:16px!important}
+#gx-welcome-modal .gx-welcome-result:is(.review,.blocked) strong{color:#ffdaaa!important}
+#gx-welcome-modal .gx-welcome-result.error{color:#ffbac7!important;font-size:13px!important}
+@media(prefers-reduced-motion:reduce){#header-action-btn .gx-auth-submit,#gx-welcome-modal .gx-welcome-terms summary span{transition:none!important}#btn-login-submit.gx-validating:after{animation:none!important}}
+</style>
+</head>
 <body class="no-scroll">
 <!-- Única superficie de carga del espejo: el mismo símbolo desde arranque hasta cabecera. -->
 <div id="gx-v2-handoff" role="status" aria-label="Preparando GOXION">
@@ -543,9 +604,9 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <button aria-label="Cerrar acceso" class="gx-auth-inline-close" onclick="closeAuthSheet(event)" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg></button>
 <div class="gx-auth-stage gx-auth-stage-login" id="gx-auth-login-stage">
 <div class="gx-auth-login-head">
-<div class="gx-auth-kicker">MI ESPACIO</div>
-<h2 class="gx-auth-login-title">Accede a tu espacio</h2>
-<p class="gx-auth-login-subtitle">Tus servicios, beneficios y cuenta en un solo lugar.</p>
+
+<h2 class="gx-auth-login-title">Entra a <em>Mi Espacio</em></h2>
+<p class="gx-auth-login-subtitle">Usa tu nombre o ID y tu PIN de 4 dígitos.</p>
 </div>
 <div class="gx-auth-field-group gx-float-group gx-login-float-group">
 <div class="gx-auth-input-shell gx-float-shell">
@@ -577,25 +638,22 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 </div>
 <div class="gx-pin-recovery" hidden="" id="gx-pin-recovery">
 <div class="gx-pin-recovery-title">Recuperar acceso</div>
-<div class="gx-pin-recovery-copy">Enviaremos una solicitud al equipo GOXION usando el nombre o ID escrito arriba. Por seguridad, tu PIN nunca se mostrará aquí.</div>
+<div class="gx-pin-recovery-copy">Abre WhatsApp para solicitar ayuda con el nombre o ID que escribiste. Tu PIN es privado.</div>
 <button class="gx-pin-recovery-action" id="gx-pin-recovery-btn" onclick="sendPinRecovery(event)" type="button">Solicitar recuperación</button>
 <div aria-live="polite" class="gx-pin-recovery-status" id="gx-pin-recovery-status"></div>
 </div>
-<button class="btn-primary gx-auth-submit" id="btn-login-submit" onclick="iniciarSesion()" type="button">Validar acceso</button>
-<p class="gx-auth-error" id="login-error" style="color: var(--danger-red); font-size: 12px; margin-top: 10px; display: none;"></p>
+<button class="btn-primary gx-auth-submit" id="btn-login-submit" aria-live="polite" onclick="iniciarSesion()" type="button">Validar acceso</button>
+<p class="gx-auth-error" id="login-error" role="alert" style="color: var(--danger-red); font-size: 12px; margin-top: 10px; display: none;"></p>
 <button class="gx-auth-activate-entry" id="gx-auth-activate-entry" onclick="gxOpenActivationFlow(event)" type="button">
 <span class="gx-auth-activate-copy"><b>¿Recibiste tu código?</b><small>Activa tu cuenta</small></span>
 <svg class="gx-nav-arrow gx-nav-arrow-right gx-auth-activate-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 10.8h10.45l-3.55-3.55a1.1 1.1 0 0 1 1.56-1.56l5.43 5.43a1.1 1.1 0 0 1 0 1.56l-5.43 5.43a1.1 1.1 0 0 1-1.56-1.56l3.55-3.55H4.9a1.1 1.1 0 0 1 0-2.2Z"></path></svg>
 </button>
-<div class="gx-auth-secure-note">
-<span class="gx-auth-secure-dot"></span>
-                    Acceso protegido por GOXION
-                </div>
+
 </div>
 
 <div class="gx-auth-stage gx-auth-stage-activation" id="gx-auth-activation-stage" hidden>
 <div class="gx-auth-login-head gx-activation-head">
-<div class="gx-auth-kicker">ACTIVACIÓN</div>
+
 <h2 class="gx-auth-login-title">Activa tu espacio</h2>
 <p class="gx-auth-login-subtitle">Usa el GOXION ID y el código que recibiste por WhatsApp.</p>
 </div>
@@ -646,7 +704,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="gx-activation-success-kicker">MI ESPACIO ACTIVO</div>
 <h2>Tu espacio está listo</h2>
 <p>Ya puedes entrar con tu GOXION ID y el PIN que acabas de crear.</p>
-<div class="gx-activation-benefit"><b>-10%</b><span>Beneficio de bienvenida activado</span></div>
+
 <div class="gx-activation-id-card"><small>Tu GOXION ID</small><strong id="gx-activation-success-id">—</strong></div>
 <button class="btn-primary gx-auth-submit gx-activation-primary" onclick="gxActivationGoLogin(event)" type="button">Entrar a Mi Espacio</button>
 </div>
@@ -804,7 +862,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <button class="btn-primary" onclick="openAuthSheet(this)" style="flex: 1; padding: 14px; font-size: 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; color: #fff;">Iniciar sesión</button>
 </div>
 </section>
-<div class="go-links reveal"><button type="button" onclick="openAuthSheet()">Recuperar mi acceso</button><button type="button" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Términos de uso</button></div>
+<div class="go-links reveal"><button type="button" onclick="e3Recover()">Recuperar mi acceso</button><button type="button" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Términos de uso</button></div>
 <div class="final-cta reveal" id="e2-invite">
 <button type="button" class="e2-question" aria-controls="e2-contact" aria-expanded="false" aria-label="Mostrar opciones de contacto"><span>¿Dudas antes de comprar?<small>Te ayudamos a elegir tu plan.</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
 <div class="e2-fold" id="e2-contact" inert><div><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00 <span>(CDMX)</span></span><div class="e2-options"><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="e2-link e2-jump">Preguntas frecuentes</button></div></div></div>
@@ -1190,11 +1248,10 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="gx-welcome-modal" id="gx-welcome-modal" aria-hidden="true">
     <div class="gx-welcome-backdrop" onclick="gxCloseWelcomeRegistration()"></div>
     <div class="gx-welcome-morph-shell" id="gx-welcome-morph-shell" aria-hidden="true"></div>
-    <section class="gx-welcome-sheet">
-        <button class="gx-welcome-close" type="button" onclick="gxCloseWelcomeRegistration()">×</button>
-        <div class="gx-welcome-eyebrow">Bienvenida GOXION</div>
-        <h3>Tu bienvenida con −10%</h3>
-        <p class="gx-welcome-copy">Solo perfiles individuales, <strong>uno o varios</strong>, en tu primera alta.</p>
+    <section class="gx-welcome-sheet" role="dialog" aria-modal="true" aria-labelledby="e3-offer">
+        <button aria-label="Cerrar registro" class="gx-welcome-close" type="button" onclick="gxCloseWelcomeRegistration()">×</button>
+        <h3 id="e3-offer">Ahorra <em>10%</em> al empezar</h3>
+        <p class="gx-welcome-copy">Para clientes nuevos en su primera contratación de uno o varios perfiles individuales.</p>
 
         <div id="gx-welcome-form" class="gx-welcome-form">
             <label class="gx-welcome-float-shell">
@@ -1205,15 +1262,16 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
                 <input class="gx-welcome-float-input" id="gx-welcome-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="961 000 0000">
                 <span class="gx-welcome-float-label">WhatsApp</span>
             </label>
-            <div class="gx-welcome-rule gx-welcome-scope"><b>Solo clientes nuevos</b><span>No aplica a promociones, combos ni cuentas completas.</span><details class="gx-welcome-terms"><summary>Condiciones <span aria-hidden="true">+</span></summary><p>El −10% se calcula únicamente sobre el precio de un perfil individual o la suma de varios perfiles individuales elegibles.</p><p>Exclusivo para quienes nunca han sido clientes de SD Streaming ni GOXION. Requiere un alta nueva autorizada. Si se aprueba, recibirás tu ID y código de activación por WhatsApp.</p><p>¿Ya tienes usuario, PIN o servicios? Tu espacio sigue siendo válido.</p></details></div>
-            <button id="gx-welcome-submit" class="gx-welcome-submit" type="button" onclick="gxSubmitWelcomeRegistration(event)"><span class="gx-welcome-submit-label">Validar y solicitar</span></button>
+            <div class="gx-welcome-rule gx-welcome-scope"><span>No aplica a promociones, combos ni cuentas completas.</span><details class="gx-welcome-terms"><summary>Condiciones <span aria-hidden="true">+</span></summary><p>El −10% se calcula únicamente sobre el precio de un perfil individual o la suma de varios perfiles individuales elegibles.</p><p>Exclusivo para quienes nunca han sido clientes de SD Streaming ni GOXION. Requiere un alta nueva autorizada. Si se aprueba, recibirás tu ID y código de activación por WhatsApp.</p><p>¿Ya tienes usuario, PIN o servicios? Tu espacio sigue siendo válido.</p></details></div>
+            <button id="gx-welcome-submit" class="gx-welcome-submit" type="button" onclick="gxSubmitWelcomeRegistration(event)"><span class="gx-welcome-submit-label">Solicitar mi 10%</span></button>
         </div>
 
-        <div id="gx-welcome-result" class="gx-welcome-result" aria-live="polite"></div>
+        <div tabindex="-1" id="gx-welcome-result" class="gx-welcome-result" aria-live="polite"></div>
         <div id="gx-welcome-existing-actions" class="gx-welcome-existing-actions" hidden>
             <button type="button" onclick="gxRegistrationToLogin()"><span>Ir a Mi Espacio</span><svg class="gx-nav-arrow gx-nav-arrow-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 10.8h10.45l-3.55-3.55a1.1 1.1 0 0 1 1.56-1.56l5.43 5.43a1.1 1.1 0 0 1 0 1.56l-5.43 5.43a1.1 1.1 0 0 1-1.56-1.56l3.55-3.55H4.9a1.1 1.1 0 0 1 0-2.2Z"></path></svg></button>
             <button type="button" class="secondary" onclick="gxCloseWelcomeRegistration()">Cerrar</button>
         </div>
+        <button type="button" id="gx-welcome-activate" onclick="gxRegistrationToLogin(true)">Ya tengo mi código</button>
     </section>
 </div>
 
@@ -1226,7 +1284,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <script src="./assets/js/ayuda/data/support-issues.js"></script>
 <script src="./assets/js/ayuda/01-01-inline.js"></script>
 <script src="./assets/js/ayuda/01a-shared-state.js"></script>
-<script src="./assets/js/ayuda/01b-welcome-registration.js"></script>
+
 <script src="./assets/js/ayuda/01c-rewards-referrals.js"></script>
 <script src="./assets/js/ayuda/01d-experience-session.js?v=splash-fix-20261118"></script>
 <script src="./assets/js/ayuda/01e-client-dashboard.js"></script>
@@ -1295,7 +1353,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 
 
 
-<script id="goxion-ayuda-beta-26-activation-js" src="./assets/js/ayuda/08-ayuda-beta-26-activation-js.js"></script>
+<script id="goxion-ayuda-beta-26-activation-js" src="./preview/mi-espacio-v2/e3-access.js?v=e3a"></script>
 
 
 
@@ -1349,7 +1407,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <!-- GOXION · BETA 06 · ACTIVATION CONSTELLATION -->
 
 
-<script id="goxion-activation-constellation-production-script" src="./assets/js/ayuda/12-activation-constellation-production-script.js"></script>
+
 
 
 <!-- =========================================================
