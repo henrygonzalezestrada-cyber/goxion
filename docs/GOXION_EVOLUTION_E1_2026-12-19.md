@@ -115,3 +115,12 @@ Espejo 5332a57. Inicio despliega el contacto desde la cabecera con cierre en X y
 ## E2c · 21 de diciembre · Goxy en Soporte público
 
 Espejo 9587c17. El degradado se recorta por separado para que Goxy sobresalga del borde superior. Presentación en primera persona, ejemplo identificado y acceso a la sesión integrado al pie. Se conserva openAuthSheet y el ciclo de conversación. En evaluación, sin cambios en la oficial.
+
+## E3 · 21 de diciembre · Registro, acceso y activación en evaluación
+
+Espejo d99d9ae con preview/mi-espacio-v2/e3-access.js. La oficial y los servicios del servidor permanecen sin cambios. Esta adaptación sustituye únicamente en el espejo las cargas 01b, 08 y 12. Evitar duplicarlas al integrar.
+
+- Inicio y Crear cuenta → registro-goxion. Solo new sin already dispara el aviso de pedidos. existing ofrece acceso, review conserva revisión y already_requested evita repetir el aviso. La aprobación requiere intervención de GOXION.
+- Mi Espacio y Goxy → login-goxion → mi-espacio. Recuperación abre el panel de ayuda por WhatsApp.
+- Ya tengo mi código y Activa tu cuenta → activar-cuenta-goxion con validar_codigo, constelación, PIN y activar. Se muestra la cuenta activada sin garantizar un descuento que la respuesta no confirma.
+- Chrome sin sesión para promoción, condiciones, código, regreso y recuperación. Simulación aislada de solicitudes, error de red, código incompleto, discrepancia de PIN y activación. Quedan por comprobar Safari físico y ciclo real autorizado. La prueba de igualdad N4 con la oficial ya fallaba antes de E3. Conservar la comprobación al integrar.
