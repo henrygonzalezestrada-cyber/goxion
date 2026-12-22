@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GOXION · Tarjeta inteligente · Muestra</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./official-feed.css">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:radial-gradient(ellipse at 92% 42%,#17122e,transparent 55%),#06070b;color:#f4f6ff;font:14px Poppins,sans-serif;min-height:100vh}main{max-width:438px;margin:auto}button{font:inherit;cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}nav button{border:none;padding:10px 13px;border-radius:14px;background:#ffffff0f;color:#ddd}nav button[aria-pressed=true]{background:#94e6ec;color:#101827}small{color:#bdc6db}#gx-v2-feed .focus-action{cursor:default}#gx-v2-feed{--text:#f4f6ff}#gx-v2-feed #focus{background-color:#ffffff0b!important}#gx-v2-feed .greeting{padding-inline:0}p{color:#bdc6db;font-size:13px;line-height:1.6}</style></head><body>
+<main><small>GOXION · Vista de prueba con datos de ejemplo</small>
+<svg width="0" height="0" aria-hidden="true"><defs><filter id="gf-glacier" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values=".45 .06 .25 0 0   .36 .64 .10 0 0   .25 .43 .95 0 0   0 0 0 1 0"/>
+</filter></defs></svg>
+<div id="gx-v2-feed"><div class="greeting"><h1>Hola, Henry</h1></div><div class="glass-stage" id="glass-stage">
+<!-- No copiar la luz experimental del laboratorio; onda oficial como fondo. -->
+<div class="focus" id="focus" data-tone="muted" data-glass="on" data-material="neutral" data-layout="compact" aria-labelledby="focus-title" aria-describedby="focus-meta">
+ <div class="focus-copy"><div class="focus-title" id="focus-title" aria-live="polite">Consultando tu estado</div><span class="focus-meta" id="focus-meta">Sincronizando datos</span></div>
+ <span class="focus-icon" id="focus-icon" aria-hidden="true">
+  <svg viewBox="0 0 24 24" focusable="false">
+   <path id="state-path" d="M20 6 9 17l-5-5"/>
+   <path class="gx-focus-detail gx-focus-clock-fixed" d="M12 7v5"/>
+   <path class="gx-focus-detail gx-focus-clock-hand" d="M12 12l3 2"/>
+   <path class="gx-focus-detail gx-focus-alert-mark" d="M12 8v5M12 16v1"/>
+   <path class="gx-focus-detail gx-focus-calendar-date" d="M9 13h6v5H9z"/>
+   <path class="gx-focus-detail gx-focus-layer-middle" d="M3 12l9 5 9-5"/>
+   <path class="gx-focus-detail gx-focus-layer-low" d="M3 16l9 5 9-5"/>
+  </svg>
+ </span>
+ <div class="focus-bottom">
+  <button disabled class="focus-action" id="focus-action" type="button" aria-label="Ver mi cuenta">Ver mi cuenta</button>
+ </div>
+</div>
+</div></div>
+<nav aria-label="Probar estados"></nav><p>Cambia el estado para ver el icono. Esta muestra es independiente de tu cuenta.</p><a href="?comparar=1" style="font-size:13px;color:#92e4ed" id="compare">Comparar tamaños</a></main>
+<script src="./e4-status.js"></script>
+<script>
+const states=[
+['Al corriente','clear','calm','check','Todo al corriente','Fecha de pago · 15/01'],
+['Próximo pago','soon','due','calendar','Revisa tu próximo pago','Fecha de pago · 15/01'],
+['Prórroga','extension','agreement','calendar','Tu nueva fecha está registrada','Fecha de pago · 18/01'],
+['En revisión','review','review','clock','Estamos revisando tu comprobante','Ya lo recibimos'],
+['Vencido','overdue','attention','clock','Tienes un pago vencido','Fecha de pago · 15/12'],
+['Atención','correction','attention','alert','Tu comprobante necesita atención','Revisa la observación'],
+['Cancelación','cancellation','review','layers','Tu cancelación está en proceso','Consulta el seguimiento'],
+['Bienvenida','new','calm','spark','Tu espacio está listo','Explora tu primer servicio']];
+const nav=document.querySelector('nav'),get=id=>document.getElementById(id),icon=get('focus-icon');
+icon.removeAttribute('aria-hidden');icon.tabIndex=0;icon.setAttribute('role','button');icon.setAttribute('aria-label','Reproducir animación');
+for(const [name,state,tone,key,title,info] of states){
+ const button=document.createElement('button');button.textContent=name;nav.append(button);
+ button.onclick=()=>{for(const node of nav.children)node.setAttribute('aria-pressed',String(node===button));
+ Object.assign(get('focus').dataset,{state,tone});icon.dataset.icon=key;
+ get('focus-title').textContent=title;get('focus-meta').textContent=info};
+}nav.firstChild.click();
+const mode=new URLSearchParams(location.search);
+if(mode.has('muestra'))get('compare').hidden=true;
+if(mode.has('comparar')){
+ const group=document.createElement('div');
+ group.style.cssText="display:flex;gap:16px;justify-content:safe center;overflow:auto";
+ for(const w of [320,390,430]){
+  const col=document.createElement('div'),frame=document.createElement('iframe');
+  col.textContent=w+' px';frame.width=w;frame.height=750;frame.title='Muestra de '+w+' px';
+  frame.style.cssText='display:block;border:0';frame.src='?muestra=1';col.append(frame);group.append(col);
+ }
+ document.querySelector('main').replaceWith(group);
+}
+</script></body></html>
