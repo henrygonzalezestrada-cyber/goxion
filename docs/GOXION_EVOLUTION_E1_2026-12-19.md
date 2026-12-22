@@ -135,3 +135,8 @@ La tarjeta inteligente del espejo usa preview/mi-espacio-v2/e4-status.js. El est
 ## E5 · 21 de diciembre · Composición interior en evaluación
 
 Espejo 070e42f. El icono vuelve al centro de la segunda columna original, dentro del cristal. La pieza 3D entra en 640 ms y responde al toque. Sin cambios al controlador de estado, al tamaño de la tarjeta ni a los importes. La muestra e4-estados.html permite comparar ocho escenarios ficticios. Se recupera la etiqueta sobre el contorno únicamente en nombre o ID, PIN de acceso, nombre y WhatsApp de bienvenida. Se mantienen el degradado promocional y la silueta de Validar acceso. Pendiente de valoración en iPhone antes de cualquier migración.
+
+
+## E6 · 22 de diciembre · Ayuda en espejo
+
+76e8bc7. Se retiró la capa 3D de la tarjeta de Mi Espacio y se recuperó el controlador visual original. Se restablecieron los cierres cyan en acceso y lectores, con círculo marfil y X ciruela para el registro del 10%. La muestra preview/mi-espacio-v2/e6-fluent.html contiene ocho escenarios ficticios con Microsoft Fluent Emoji y licencia MIT incluida. Es independiente de Ayuda y no se incorpora al flujo del cliente. Sin cambios en la oficial.
