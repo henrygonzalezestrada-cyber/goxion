@@ -151,3 +151,9 @@ Comprobación local en Chromium con el marcado de tarjeta del espejo y datos de 
 ### Cierre de E8 · 6f9ff69
 
 Se retiraron las ilustraciones, el relieve del reloj y los efectos 3D del resumen de Mi Espacio en el espejo. Vuelven los iconos SVG y las manecillas originales. Se conserva la altura mínima adaptable de 198 px solo en el espejo para valoración independiente. Las muestras 3D anteriores quedan como histórico, sin trabajo pendiente de integración.
+
+## Ajuste óptico de SVG · 22 de diciembre de 2026 · Solo espejo
+
+466a69b · En el espejo existente de Ayuda, palomita +32 %, capas de cancelación +5 % y bienvenida +10 %, con compensación de trazo. Se mantienen la altura mínima de 198 px, la columna de iconos, las burbujas y el controlador. Sin cambios en la oficial.
+
+Prueba local en Chromium con datos ficticios a 320, 390 y 430 px. Se revisaron ocho estados, avisos adicionales, acción de seguimiento simulada y retorno. A 390 px se comprobó la contracción automática, la reapertura de un aviso largo con desplazamiento interno y la transición del título. Pendiente de valoración en Safari con sesión.
