@@ -6,14 +6,15 @@
  const style=document.createElement('style');
  style.textContent=`
  #gx-v2-feed #focus.e4-depth:not(.gx-state-presenting){overflow:visible}
+ #gx-v2-feed #focus.e4-depth #focus-title{hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:break-word;text-wrap:balance}
  #gx-v2-feed #focus.e4-depth:before{inset:0;width:auto;height:auto;border-radius:inherit;background:radial-gradient(ellipse at 85% 5%,var(--glow),transparent 62%)}
  #gx-v2-feed #focus.e4-depth #focus-icon{align-self:start;position:relative;top:-42px;max-width:140px;width:112%;justify-self:center}
  #gx-v2-feed #focus.e4-depth #focus-icon>svg{display:none}
  #gx-v2-feed #focus.e4-depth #focus-icon img{grid-area:1/1;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
  #gx-v2-feed #focus.e4-depth #focus-icon img[data-art="calendar"]{filter:url(#gf-glacier)}
  #gx-v2-feed #focus.e4-depth #focus-icon:after{content:"";position:absolute;z-index:-1;inset:82% 12% -7%;background:radial-gradient(ellipse,#0006,transparent 69%);pointer-events:none}
- #gx-v2-feed #focus.e4-depth #focus-icon[data-icon="check"]{top:-48px}
- #gx-v2-feed #focus.e4-depth #focus-icon[data-icon="clock"]{top:-44px}
+ #gx-v2-feed #focus.e4-depth #focus-icon[data-icon="check"]{top:clamp(-66px,-15.5vw,-50px)}
+ #gx-v2-feed #focus.e4-depth #focus-icon[data-icon="clock"]{top:-50px}
  #gx-v2-feed #focus.e4-depth.gx-state-returning #focus-icon{top:-42px}
  `;
  document.head.append(style);
@@ -27,6 +28,9 @@
  }
  function update(){
    const key=card.dataset.state==='overdue'?'late':icon.dataset.icon;
+   if(key==='clock'&&!reduce.matches&&!card.classList.contains('gx-state-presenting')){
+     icon.setAttribute('role','button');icon.tabIndex=0;icon.setAttribute('aria-label','Animar reloj');
+   }
    if(key===wanted)return;
    wanted=key;
    if(shown===key)return;
