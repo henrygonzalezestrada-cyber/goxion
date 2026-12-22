@@ -164,6 +164,16 @@ for (const page of PAGES) {
       .replace('goxion-push-pilot.webmanifest','goxion-push.webmanifest')
       .replace('<link rel="apple-touch-icon" href="./Logo individual.png">','<link rel="apple-touch-icon" href="./assets/icons/goxion-pwa-180.png">');
     if (html !== expected) fail('Ayuda: N4 debe coincidir con el espejo, salvo identidad, título, modo, robots, H2a de sólo lectura e identidad de transición B.');
+    // Evolution: test the scripts actually loaded by both surfaces and avoid duplicate owners.
+    const owners = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?]+)(?:\?[^"']*)?["']/gi)].map(m => m[1]);
+    for (const name of ['e1-client-supabase-layer', 'e1-catalog-orders', 'e1o-interactions', 'e3-access']) {
+      if (owners.filter(src => src === './preview/mi-espacio-v2/' + name + '.js').length !== 1)
+        fail('Ayuda: se requiere exactamente una carga de ' + name);
+    }
+    if (owners.some(src => /\/(01b-welcome-registration|08-ayuda-beta-26-activation-js|12-activation-constellation-production-script|01f-catalog-orders|02-client-supabase-layer|07-production-interactions-js)\.js$/.test(src)))
+      fail('Ayuda: no duplicar los controladores sustituidos por Evolution.');
+    if (owners.filter(src => src === './assets/js/ayuda/25-evolution.js').length !== 1 || !html.includes('./assets/css/ayuda-evolution.css'))
+      fail('Ayuda: faltan los recursos de Evolution o hay una carga duplicada.');
     if ((html.match(/24-push-piloto\.js/g)||[]).length !== 1) fail('Ayuda: debe existir un único dueño push.');
   } else if (html.includes('data-gx-feed-performance')) {
     fail(page + ': flag de feed fuera de Mi Espacio.');
@@ -248,7 +258,7 @@ for (const absolute of walk(jsRoot)) {
 
 // Payment history must consume the real loyalty audit produced by Admin/backend.
 {
-  const adapterPath = join(ROOT, 'assets', 'js', 'ayuda', '02-client-supabase-layer.js');
+  const adapterPath = join(ROOT, 'preview', 'mi-espacio-v2', 'e1-client-supabase-layer.js');
   const dashboardPath = join(ROOT, 'assets', 'js', 'ayuda', '01e-client-dashboard.js');
   const adapter = existsSync(adapterPath) ? readFileSync(adapterPath, 'utf8') : '';
   const dashboard = existsSync(dashboardPath) ? readFileSync(dashboardPath, 'utf8') : '';
@@ -333,7 +343,7 @@ for (const absolute of walk(jsRoot)) {
 // Phase 2B/2C: Ayuda and Admin must feed estado_cuenta from the unified engine
 // through the shared compatibility selector, keeping the legacy fallback.
 {
-  const ayudaLayerPath = join(ROOT, 'assets', 'js', 'ayuda', '02-client-supabase-layer.js');
+  const ayudaLayerPath = join(ROOT, 'preview', 'mi-espacio-v2', 'e1-client-supabase-layer.js');
   const adminLayerPath = join(editorRoot, 'assets', 'js', 'admin', '02-admin-supabase-layer.js');
   const financialPath = join(ROOT, 'assets', 'js', 'core', 'financial-engine.js');
   const ayuda = existsSync(ayudaLayerPath) ? readFileSync(ayudaLayerPath, 'utf8') : '';
@@ -494,7 +504,7 @@ for (const absolute of walk(jsRoot)) {
   const ayudaHtmlPath = join(ROOT, 'ayuda.html');
   const promoCatalogPath = join(ROOT, 'assets', 'js', 'ayuda', '15-promotions-catalog-c1.js');
   const ayudaCssPath = join(ROOT, 'assets', 'css', 'ayuda.css');
-  const catalogOrdersPath = join(ROOT, 'assets', 'js', 'ayuda', '01f-catalog-orders.js');
+  const catalogOrdersPath = join(ROOT, 'preview', 'mi-espacio-v2', 'e1-catalog-orders.js');
   const ayudaHtml = existsSync(ayudaHtmlPath) ? readFileSync(ayudaHtmlPath, 'utf8') : '';
   const promoCatalog = existsSync(promoCatalogPath) ? readFileSync(promoCatalogPath, 'utf8') : '';
   const ayudaCss = existsSync(ayudaCssPath) ? readFileSync(ayudaCssPath, 'utf8') : '';

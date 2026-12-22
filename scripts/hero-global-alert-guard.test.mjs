@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8');
-const src=read('assets/js/ayuda/01f-catalog-orders.js');
+const src=read('preview/mi-espacio-v2/e1-catalog-orders.js');
 const start=src.indexOf('// The smart hero owns global incidents');
 const end=src.indexOf('let ocupados = {};',start);
 assert.ok(start>=0&&end>start);

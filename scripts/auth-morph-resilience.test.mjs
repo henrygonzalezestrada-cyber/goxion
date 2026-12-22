@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync('assets/js/ayuda/07-production-interactions-js.js','utf8');
+const source=readFileSync('preview/mi-espacio-v2/e1o-interactions.js','utf8');
 function fixture({mode='normal',webkit=false}={}){
   const counters={animated:0,cancelled:0,raf:0};
   class Element{
@@ -38,7 +38,7 @@ function fixture({mode='normal',webkit=false}={}){
   root.setAttribute('aria-expanded','false');header.appendChild(root);body.appendChild(header);
   const ids=new Map([[root.id,root],[overlay.id,overlay]]);
   const document={body,getElementById:id=>ids.get(id)||null,createElement:()=>new Element()};
-  const ctx={document,Element,navigator:{userAgent:webkit?'AppleWebKit/605.1 Safari/605.1':'Chrome/131'},
+  const ctx={document,Element,HTMLElement:Element,navigator:{userAgent:webkit?'AppleWebKit/605.1 Safari/605.1':'Chrome/131'},
     getComputedStyle:()=>({backgroundColor:'rgb(1,2,3)',borderColor:'rgb(4,5,6)',borderRadius:'20px',boxShadow:'none'}),
     matchMedia:()=>({matches:mode==='reduced'}),innerWidth:390,innerHeight:844,
     setTimeout,clearTimeout,performance,

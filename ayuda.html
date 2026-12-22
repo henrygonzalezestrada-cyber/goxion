@@ -53,6 +53,8 @@
 <link rel="apple-touch-icon" href="./assets/icons/goxion-pwa-180.png">
 <link rel="stylesheet" href="./assets/css/push-pilot.css?v=k4b-20261128">
 <link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">
+<link rel="stylesheet" href="./preview/mi-espacio-v2/e1k-3dicons.css?v=1"/>
+<link rel="stylesheet" href="./assets/css/ayuda-evolution.css?v=466a69b">
 </head>
 <body class="no-scroll">
 <!-- Única superficie de carga del espejo: el mismo símbolo desde arranque hasta cabecera. -->
@@ -83,9 +85,9 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <button aria-label="Cerrar acceso" class="gx-auth-inline-close" onclick="closeAuthSheet(event)" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg></button>
 <div class="gx-auth-stage gx-auth-stage-login" id="gx-auth-login-stage">
 <div class="gx-auth-login-head">
-<div class="gx-auth-kicker">MI ESPACIO</div>
-<h2 class="gx-auth-login-title">Accede a tu espacio</h2>
-<p class="gx-auth-login-subtitle">Tus servicios, beneficios y cuenta en un solo lugar.</p>
+
+<h2 class="gx-auth-login-title">Entra a <em>Mi Espacio</em></h2>
+<p class="gx-auth-login-subtitle">Usa tu nombre o ID y tu PIN de 4 dígitos.</p>
 </div>
 <div class="gx-auth-field-group gx-float-group gx-login-float-group">
 <div class="gx-auth-input-shell gx-float-shell">
@@ -117,25 +119,22 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 </div>
 <div class="gx-pin-recovery" hidden="" id="gx-pin-recovery">
 <div class="gx-pin-recovery-title">Recuperar acceso</div>
-<div class="gx-pin-recovery-copy">Enviaremos una solicitud al equipo GOXION usando el nombre o ID escrito arriba. Por seguridad, tu PIN nunca se mostrará aquí.</div>
+<div class="gx-pin-recovery-copy">Abre WhatsApp para solicitar ayuda con el nombre o ID que escribiste. Tu PIN es privado.</div>
 <button class="gx-pin-recovery-action" id="gx-pin-recovery-btn" onclick="sendPinRecovery(event)" type="button">Solicitar recuperación</button>
 <div aria-live="polite" class="gx-pin-recovery-status" id="gx-pin-recovery-status"></div>
 </div>
-<button class="btn-primary gx-auth-submit" id="btn-login-submit" onclick="iniciarSesion()" type="button">Validar acceso</button>
-<p class="gx-auth-error" id="login-error" style="color: var(--danger-red); font-size: 12px; margin-top: 10px; display: none;"></p>
+<button class="btn-primary gx-auth-submit" id="btn-login-submit" aria-live="polite" onclick="iniciarSesion()" type="button">Validar acceso</button>
+<p class="gx-auth-error" id="login-error" role="alert" style="color: var(--danger-red); font-size: 12px; margin-top: 10px; display: none;"></p>
 <button class="gx-auth-activate-entry" id="gx-auth-activate-entry" onclick="gxOpenActivationFlow(event)" type="button">
 <span class="gx-auth-activate-copy"><b>¿Recibiste tu código?</b><small>Activa tu cuenta</small></span>
 <svg class="gx-nav-arrow gx-nav-arrow-right gx-auth-activate-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 10.8h10.45l-3.55-3.55a1.1 1.1 0 0 1 1.56-1.56l5.43 5.43a1.1 1.1 0 0 1 0 1.56l-5.43 5.43a1.1 1.1 0 0 1-1.56-1.56l3.55-3.55H4.9a1.1 1.1 0 0 1 0-2.2Z"></path></svg>
 </button>
-<div class="gx-auth-secure-note">
-<span class="gx-auth-secure-dot"></span>
-                    Acceso protegido por GOXION
-                </div>
+
 </div>
 
 <div class="gx-auth-stage gx-auth-stage-activation" id="gx-auth-activation-stage" hidden>
 <div class="gx-auth-login-head gx-activation-head">
-<div class="gx-auth-kicker">ACTIVACIÓN</div>
+
 <h2 class="gx-auth-login-title">Activa tu espacio</h2>
 <p class="gx-auth-login-subtitle">Usa el GOXION ID y el código que recibiste por WhatsApp.</p>
 </div>
@@ -186,7 +185,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="gx-activation-success-kicker">MI ESPACIO ACTIVO</div>
 <h2>Tu espacio está listo</h2>
 <p>Ya puedes entrar con tu GOXION ID y el PIN que acabas de crear.</p>
-<div class="gx-activation-benefit"><b>-10%</b><span>Beneficio de bienvenida activado</span></div>
+
 <div class="gx-activation-id-card"><small>Tu GOXION ID</small><strong id="gx-activation-success-id">—</strong></div>
 <button class="btn-primary gx-auth-submit gx-activation-primary" onclick="gxActivationGoLogin(event)" type="button">Entrar a Mi Espacio</button>
 </div>
@@ -262,161 +261,92 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
    <button type="button" class="gxn-tab" data-gxn-target="support" aria-label="Abrir Soporte oficial" title="Abrir Soporte oficial"><span class="gxn-emoji" aria-hidden="true">🛠️</span><span class="gxn-tab-label">Soporte</span></button>
   </nav></div>
 <div class="view-section" id="view-inicio">
-<div class="reveal" style="text-align: center; margin-top: 10px;">
-<h2 class="hero-title">Tus apps premium<br/><span>al mejor precio</span></h2>
+<div class="reveal e1c-hero">
+<h2 class="hero-title">Tus plataformas,<br/><span>un solo espacio</span></h2>
 <div class="rotator-container">
 <div class="rotator-box" id="rotator-box">
 <span class="rotator-text" id="dynamic-rotator">✓ Calidad 4K Ultra HD</span>
 </div>
 </div>
-<button type="button" class="btn-shimmer gx-welcome-trigger" onclick="return solicitarCuenta(event)" style="margin-bottom: 9px;">
-                    🎁 Únete hoy y obtén -10% OFF
+<button type="button" class="btn-shimmer gx-welcome-trigger" onclick="return solicitarCuenta(event)">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C3 8 5 1 9 4Q11 5 12 8C21 8 19 1 15 4Q13 5 12 8Z"/></svg> Crea tu cuenta y ahorra 10%
                 </button>
-                <div class="gx-welcome-eligibility-note">
-                    <span>Clientes nuevos · Perfiles individuales</span>
-                    <span class="gx-welcome-exclusions">Sin promociones, combos ni cuentas completas.</span>
-                    <button type="button" onclick="openAuthSheet()">¿Ya eras cliente? Recupera tu acceso</button>
-                </div>
+                <details class="gx-welcome-eligibility-note"><summary>Clientes nuevos · Perfiles individuales</summary><p>No aplica a promociones, combos ni cuentas completas.</p></details>
 </div>
-<div class="section-title reveal">🔥 Servicios Populares</div>
-<div class="teaser-grid reveal">
-<div class="teaser-card" onclick="switchTab('catalogo')">
-<div class="dynamic-popular">
-<img class="pop-logo active" onerror="this.src='logo2.PNG'" src="logos/netflix.PNG"/>
-<img class="pop-logo" onerror="this.src='logo2.PNG'" src="logos/disney.PNG"/>
-<img class="pop-logo" onerror="this.src='logo2.PNG'" src="logos/hbo-max.PNG"/>
-<div class="fire-fx">🔥</div>
+<section class="reveal go-showcase" id="gx-orbit" aria-labelledby="gx-orbit-title" hidden>
+<div class="go-head"><h2 class="section-title" id="gx-orbit-title">Plataformas destacadas</h2><button type="button" class="go-all" aria-label="Ver todas las plataformas en el catálogo">Ver todas</button></div>
+<div class="go-scene">
+
+<div class="go-rail" role="group" aria-label="Desliza para explorar plataformas"></div>
+<div class="go-caption"><div aria-live="polite" aria-atomic="true"><strong class="go-name"></strong><span class="go-price"></span></div><button type="button" class="go-expand" aria-expanded="false" aria-controls="gx-orbit-detail" hidden>Ver más</button></div>
+<div class="go-detail" id="gx-orbit-detail" hidden><div><div class="go-plans"></div><button type="button" class="go-open">Elegir plan</button></div></div>
 </div>
-<div class="teaser-title">Netflix &amp; Más</div>
-<div class="teaser-price">Desde $49 MXN</div>
+<div class="go-dots" role="group" aria-label="Seleccionar plataforma" hidden></div>
+</section>
+<section class="reveal go-showcase" id="gx-offers" aria-labelledby="gx-offers-title" hidden>
+<h2 class="section-title" id="gx-offers-title">Promociones</h2>
+<div class="go-scene">
+<span class="go-badge"></span>
+<div class="go-rail" role="group" aria-label="Desliza para explorar promociones"></div>
+<div class="go-caption"><div aria-live="polite" aria-atomic="true"><strong class="go-name"></strong><span class="go-price"></span></div><button type="button" class="go-expand" aria-expanded="false" aria-controls="gx-offers-detail" hidden>Ver oferta</button></div>
+<div class="go-detail" id="gx-offers-detail" hidden><div><div class="go-plans"></div><button type="button" class="go-open">Elegir plan</button></div></div>
 </div>
-<div class="teaser-card" onclick="switchTab('catalogo')">
-<div class="dynamic-combo">
-<img class="combo-logo left" id="combo-img-left" onerror="this.src='logo2.PNG'" src="logos/hbo-max.PNG"/>
-<img class="combo-logo right" id="combo-img-right" onerror="this.src='logo2.PNG'" src="logos/prime-video.PNG"/>
-<div class="impact-fx">💥</div>
-</div>
-<div class="teaser-title">Combos Premium</div>
-<div class="teaser-price">Ahorro Mensual</div>
-</div>
-</div>
-<div class="section-title reveal">¿Cómo funciona Goxion?</div>
+<div class="go-dots" role="group" aria-label="Seleccionar promoción" hidden></div>
+</section>
+<div class="section-title reveal">¿Cómo funciona GOXION?</div>
 <div class="hiw-grid reveal">
 <div class="hiw-step">
-<div class="hiw-num">01</div>
-<div class="hiw-title"><span>🛒</span> Elige tu servicio</div>
-<div class="hiw-desc">Selecciona la plataforma o producto que necesitas desde nuestro catálogo.</div>
+<div class="hiw-num" aria-hidden="true">01</div>
+<div class="hiw-title"><svg class="e1d-pulso" data-e1d-pulso="circle-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg> Elige tu servicio</div>
+<div class="hiw-desc">Compara precios y solicita tu plan.</div>
 </div>
 <div class="hiw-step">
-<div class="hiw-num">02</div>
-<div class="hiw-title"><span>💳</span> Realiza tu compra</div>
-<div class="hiw-desc">Completa tu pedido de forma rápida, privada y 100% segura.</div>
+<div class="hiw-num" aria-hidden="true">02</div>
+<div class="hiw-title"><svg class="e1d-pulso" data-e1d-pulso="check-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></svg> Recibe tu acceso</div>
+<div class="hiw-desc">Te avisamos en cuanto esté listo.</div>
 </div>
 <div class="hiw-step">
-<div class="hiw-num">03</div>
-<div class="hiw-title"><span>🚀</span> Recibe tu acceso</div>
-<div class="hiw-desc">Envía tu solicitud y recibe tus accesos en cuanto estén asignados. Tu pago se realiza después de recibirlos.</div>
+<div class="hiw-num" aria-hidden="true">03</div>
+<div class="hiw-title"><svg class="e1d-pulso" data-e1d-pulso="receipt-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 16H8"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg> Realiza tu pago</div>
+<div class="hiw-desc">Paga una vez que tengas tu acceso.</div>
 </div>
 </div>
-<button class="btn-primary reveal gx-catalog-main-cta" onclick="switchTab('catalogo')" style="margin-bottom: 35px; background: rgba(0, 242, 254, 0.1); border: 1px solid var(--neon-blue); color: var(--text-main); box-shadow: none;"><span>Ver servicios disponibles</span><svg class="gx-nav-arrow gx-nav-arrow-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 10.8h10.45l-3.55-3.55a1.1 1.1 0 0 1 1.56-1.56l5.43 5.43a1.1 1.1 0 0 1 0 1.56l-5.43 5.43a1.1 1.1 0 0 1-1.56-1.56l3.55-3.55H4.9a1.1 1.1 0 0 1 0-2.2Z"></path></svg></button>
-<div class="section-title reveal">¿Por qué comprar aquí?</div>
-<div class="benefits-grid reveal">
-<div class="benefit-box">
-<div class="benefit-icon">⚡</div>
-<div class="benefit-title">Entrega asistida</div>
-<div class="benefit-desc">Primero te entregamos tus accesos y después realizas tu pago. Sin cobros antes de la asignación.</div>
-</div>
-<div class="benefit-box">
-<div class="benefit-icon">🛡️</div>
-<div class="benefit-title">Garantía Total</div>
-<div class="benefit-desc">Reglas claras y trato justo. Si hay fallas técnicas, te compensamos.</div>
-</div>
-<div class="benefit-box">
-<div class="benefit-icon">💬</div>
-<div class="benefit-title">Soporte Dedicado</div>
-<div class="benefit-desc">Atención real para cualquier eventualidad, reposición o duda técnica.</div>
-</div>
-<div class="benefit-box">
-<div class="benefit-icon">🔒</div>
-<div class="benefit-title">100% Seguro</div>
-<div class="benefit-desc">Cuentas privadas y pagos protegidos. Tu información siempre a salvo.</div>
-</div>
-</div>
-<div class="feature-card reveal">
-<div class="feature-title">Tu compra, sin complicaciones</div>
-<div class="feature-desc">Al realizar tu pedido, recibirás instrucciones exactas para usar tu servicio al instante. Además, tu compra quedará ligada a tu cuenta para que puedas gestionarla cuando quieras.</div>
-<hr style="border:0; border-top: 1px dashed rgba(255,255,255,0.1); margin: 20px 0;"/>
-<div class="feature-title" style="font-size: 15px; color: var(--neon-blue);">🤝 Estamos contigo post-compra</div>
-<div class="feature-desc" style="margin-bottom: 5px;">¿Tu acceso no funciona o necesitas ayuda con tu renovación? Nuestro equipo de soporte lo resuelve en tres simples pasos:</div>
-<div class="timeline-box">
-<div class="timeline-step">
-<div class="timeline-icon">📱</div>
-<div class="timeline-text">Reportas</div>
-</div>
-<div class="timeline-step">
-<div class="timeline-icon">🔍</div>
-<div class="timeline-text">Revisamos</div>
-</div>
-<div class="timeline-step">
-<div class="timeline-icon">✅</div>
-<div class="timeline-text">Resolvemos</div>
-</div>
-</div>
-</div>
-<div class="feature-card reveal has-promo-card" id="guest-action-card">
-<div class="feature-badge">EXCLUSIVO</div>
-<div class="feature-title" style="margin-top: 0;">Todo bajo control en tu Espacio</div>
-<div class="feature-desc">Registra tu dispositivo gratis y lleva la administración de tu entretenimiento a otro nivel.</div>
-<div class="rotating-benefits-container">
-<div class="rotating-benefit-item active">
-<span>🧾</span>
-<div class="rotating-benefit-text">Consulta tus compras y recibos al instante</div>
-</div>
-<div class="rotating-benefit-item">
-<span>🔄</span>
-<div class="rotating-benefit-text">Administra tus renovaciones fácilmente</div>
-</div>
-<div class="rotating-benefit-item">
-<span>🎁</span>
-<div class="rotating-benefit-text">Desbloquea cupones y beneficios exclusivos</div>
-</div>
-<div class="rotating-benefit-item">
-<span>💬</span>
-<div class="rotating-benefit-text">Solicita soporte técnico priorizado</div>
-</div>
-</div>
-<div style="display: flex; gap: 10px; margin-top: 20px;">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" focusable="false"><defs>
+<filter id="gf-glacier" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values=".45 .06 .25 0 0   .36 .64 .10 0 0   .25 .43 .95 0 0   0 0 0 1 0"/>
+</filter>
+</defs></svg>
+<section class="gf-story gf-why gf-guide" aria-labelledby="gx-reasons">
+<h3 id="gx-reasons">¿Por qué elegir GOXION?</h3>
+<ul class="gf-benefits" role="list">
+<li><span class="gf-art" data-icon="key" aria-hidden="true"></span><div><h4>Tus servicios en Mi Espacio</h4><p>Consulta qué perfiles tienes activos y cuándo te toca renovar.</p></div></li>
+<li><span class="gf-art" data-icon="file-text" aria-hidden="true"></span><div><h4>Un recibo por cada pago</h4><p>Consulta y recupera tus recibos desde Mi Espacio.</p></div></li>
+<li><span class="gf-art" data-icon="shield" aria-hidden="true"></span><div><h4>Si falla tu acceso</h4><p>Repórtalo en Soporte. Si la falla es responsabilidad de GOXION, puedes solicitar una compensación.</p><button type="button" onclick="openModal('modal-garantia')">Consultar garantía ›</button></div></li>
+</ul>
+<section id="e2-star"><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h3>Conoce a <span>Goxy</span></h3><p>Tu asistente para consultar pagos y resolver dudas sobre tus servicios.</p><button type="button" id="e2-preview">Ver cómo funciona</button></div></section>
+</section>
+<section class="gf-story reveal" id="gf-rewards">
+<h3>Lealtad <span>GOXION</span></h3><p>Descuentos por pagar a tiempo</p>
+<dl class="gf-pair"><div><dt>4 pagos seguidos</dt><dd>3<small>%</small></dd></div><div><dt>9 pagos seguidos</dt><dd>6<small>%</small></dd></div></dl>
+<button type="button" onclick="openModal('modal-lealtad')">Cómo conservar tu racha ›</button></section>
+<section class="gf-story gf-invite reveal"><div class="gf-free"><b>1</b><span>mes gratis</span></div><div><h3>Invita a un amigo</h3><p>Si es cliente nuevo y paga al menos dos perfiles elegibles durante tres meses seguidos, puedes recibir una mensualidad gratis en el cuarto mes.</p><button type="button" onclick="GOXION_LEGAL_V2.openDocument('referidos')">Ver bases de referidos ›</button></div></section>
+<section class="gf-story" id="guest-action-card" aria-roledescription="carrusel" aria-labelledby="gx-space-preview">
+<div class="gf-space-head"><h3 id="gx-space-preview">Mi <span>Espacio</span></h3><div class="gf-controls" hidden></div></div>
+<ul class="gf-benefits gf-slides" role="list">
+<li><span class="gf-art" data-icon="wallet" aria-hidden="true"></span><div><h4>Tus servicios y tu ahorro</h4><p>Revisa tus plataformas activas y cuánto ahorras al mes.</p></div></li>
+<li><span class="gf-art" data-icon="calender" aria-hidden="true"></span><div><h4>Próximos pagos</h4><p>Consulta la fecha y el importe de cada renovación.</p></div></li>
+<li><span class="gf-art" data-icon="gift" aria-hidden="true"></span><div><h4>Misiones y cupones</h4><p>Completa misiones y reclama tus cupones antes de que venzan.</p></div></li>
+<li><span class="gf-art" data-icon="headphone" aria-hidden="true"></span><div><h4>Seguimiento de reportes</h4><p>Reporta una falla y revisa cómo va tu solicitud.</p></div></li>
+</ul>
+<div class="gf-entry">
 <button class="btn-primary" onclick="solicitarCuenta()" style="flex: 1; padding: 14px; font-size: 14px;">Crear cuenta</button>
-<button class="btn-primary" onclick="openAuthSheet()" style="flex: 1; padding: 14px; font-size: 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; color: #fff;">Iniciar sesión</button>
+<button class="btn-primary" onclick="openAuthSheet(this)" style="flex: 1; padding: 14px; font-size: 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); box-shadow: none; color: #fff;">Iniciar sesión</button>
 </div>
-</div>
-<div class="feature-card reveal">
-<div class="feature-title">⭐ Tu lealtad te da más</div>
-<div class="feature-desc">La puntualidad tiene recompensas. Compra, renueva y sube de nivel automáticamente dentro de Goxion.</div>
-<div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
-<div style="font-size: 13px; font-weight: 700;">Nivel 1 (4 pagos puntuales)</div>
-<div style="color: var(--neon-blue); font-weight: 800;">3% OFF</div>
-</div>
-<div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
-<div style="font-size: 13px; font-weight: 700;">Nivel 2 (9 pagos puntuales)</div>
-<div style="color: var(--neon-purple); font-weight: 800;">6% OFF</div>
-</div>
-<div class="link-discreto" onclick="openModal('modal-lealtad')">Ver reglas de lealtad completas</div>
-</div>
-<div class="feature-card reveal">
-<div style="font-size: 35px; margin-bottom: 10px; text-align: center;">🫂</div>
-<div class="feature-title" style="text-align: center;">¿Tienes amigos que usan esto?</div>
-<div class="feature-desc" style="text-align: center;">Invítalos a GOXION. Por cada referido que adquiera servicios y mantenga su suscripción activa, tú obtendrás un mes 100% gratis.</div>
-<button class="btn-primary" onclick="openModal('modal-referidos')" style="background: rgba(255,255,255,0.1); box-shadow: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; margin-top: 10px;">Conocer el programa de referidos</button>
-</div>
-<div class="reveal" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 25px;">
-<div class="link-discreto" onclick="openModal('modal-terminos')" style="margin: 0;">📄 Términos de Uso</div>
-<div class="link-discreto" onclick="openModal('modal-garantia')" style="margin: 0;">🛡️ Garantía Comercial</div>
-</div>
-<div class="final-cta reveal">
-<div style="font-size: 18px; font-weight: 800; color: #fff;">¿Tienes alguna duda antes de comprar?</div>
-<div style="font-size: 12px; color: var(--text-muted); margin-top: 10px; margin-bottom: 20px;">Nuestro equipo puede asesorarte para encontrar el servicio adecuado.</div>
-<button class="btn-primary" onclick="switchTab('soporte')" style="background: transparent; border: 1px solid var(--neon-blue); color: var(--neon-blue); box-shadow: none; padding: 12px;">Hablar con soporte</button>
+</section>
+<div class="go-links reveal"><button type="button" onclick="e3Recover()">Recuperar mi acceso</button><button type="button" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Términos de uso</button></div>
+<div class="final-cta reveal" id="e2-invite">
+<button type="button" class="e2-question" aria-controls="e2-contact" aria-expanded="false" aria-label="Mostrar opciones de contacto"><span>¿Dudas antes de comprar?<small>Te ayudamos a elegir tu plan.</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+<div class="e2-fold" id="e2-contact" inert><div><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00 <span>(CDMX)</span></span><div class="e2-options"><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="e2-link e2-jump">Preguntas frecuentes</button></div></div></div>
 </div>
 </div>
 <!-- DASHBOARD -->
@@ -645,6 +575,15 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="support-lock-text">Por seguridad, las herramientas de soporte están disponibles únicamente para clientes con una sesión activa. Usa <strong>Mi Espacio</strong> en la parte superior para iniciar sesión.</div>
 </div>
 </div>
+<section id="e2-help" aria-labelledby="e2-title">
+<h2 id="e2-title">¿En qué podemos <em>ayudarte?</em></h2>
+
+<div id="e2-direct"><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00 <span>(CDMX)</span></span><div class="e2-options"><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="e2-link e2-jump">Preguntas frecuentes</button></div></div>
+<section id="e2-example" tabindex="-1"><span class="e2-aurora" aria-hidden="true"></span><div class="e2-intro"><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h3>Hola, soy <em>Goxy</em></h3><p>Mira un ejemplo de lo que puedes preguntarme.</p></div></div>
+<div id="e2-demo" role="group" aria-label="Conversación de ejemplo"><p>¿Cuándo me toca pagar?</p><p>Tu próximo pago es el 15 de enero. ¿Quieres ver el detalle?</p></div>
+<button class="e2-action e2-login" onclick="openAuthSheet(this)">Iniciar sesión para hablar con Goxy</button></section>
+<section id="e2-answers" aria-labelledby="e2-faq-title"><h3 id="e2-faq-title" tabindex="-1">Preguntas <em>frecuentes</em></h3><div id="e2-faq"><div><button class="e2-question" aria-controls="e2-a0" aria-expanded="false">¿Cómo contrato un perfil?</button><div id="e2-a0" class="e2-fold" inert><div><p>Elige un servicio en el catálogo y solicita el plan que te interesa. Recibes tu acceso antes de hacer el primer pago.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a1" aria-expanded="false">¿Cómo recibo mi acceso?</button><div id="e2-a1" class="e2-fold" inert><div><p>Te avisamos cuando esté listo. Si ya eres cliente, entra en Mi Espacio para consultar tus servicios.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a2" aria-expanded="false">¿Cómo puedo pagar?</button><div id="e2-a2" class="e2-fold" inert><div><p>Por transferencia SPEI o depósito en efectivo en OXXO.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a3" aria-expanded="false">¿Puedo usar mi Smart TV?</button><div id="e2-a3" class="e2-fold" inert><div><p>Depende del plan y de tu televisor. Envíanos por WhatsApp la plataforma, la marca y el modelo para revisar la compatibilidad.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a4" aria-expanded="false">¿Qué hago si falla mi acceso?</button><div id="e2-a4" class="e2-fold" inert><div><p>Inicia sesión y reporta la falla en Soporte. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación según la garantía. <button class="e2-link" onclick="openModal('modal-garantia')">Consultar garantía ›</button></p></div></div></div></div></section>
+<button class="e2-link e2-terms" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Documentos y políticas</button></section>
 <div class="glass-card smart-support-card" id="smart-support-card">
 <p id="support-step-1-label" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;"><strong>Paso 1:</strong> Selecciona la plataforma con la falla:</p>
 <div class="platform-grid" id="support-platforms-grid">
@@ -790,11 +729,10 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <div class="gx-welcome-modal" id="gx-welcome-modal" aria-hidden="true">
     <div class="gx-welcome-backdrop" onclick="gxCloseWelcomeRegistration()"></div>
     <div class="gx-welcome-morph-shell" id="gx-welcome-morph-shell" aria-hidden="true"></div>
-    <section class="gx-welcome-sheet">
-        <button class="gx-welcome-close" type="button" onclick="gxCloseWelcomeRegistration()">×</button>
-        <div class="gx-welcome-eyebrow">Bienvenida GOXION</div>
-        <h3>Tu bienvenida con −10%</h3>
-        <p class="gx-welcome-copy">Solo perfiles individuales, <strong>uno o varios</strong>, en tu primera alta.</p>
+    <section class="gx-welcome-sheet" role="dialog" aria-modal="true" aria-labelledby="e3-offer">
+        <button aria-label="Cerrar registro" class="gx-welcome-close" type="button" onclick="gxCloseWelcomeRegistration()">×</button>
+        <h3 id="e3-offer">Ahorra <em>10%</em> al empezar</h3>
+        <p class="gx-welcome-copy">Para clientes nuevos en su primera contratación de uno o varios perfiles individuales.</p>
 
         <div id="gx-welcome-form" class="gx-welcome-form">
             <label class="gx-welcome-float-shell">
@@ -805,15 +743,16 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
                 <input class="gx-welcome-float-input" id="gx-welcome-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="961 000 0000">
                 <span class="gx-welcome-float-label">WhatsApp</span>
             </label>
-            <div class="gx-welcome-rule gx-welcome-scope"><b>Solo clientes nuevos</b><span>No aplica a promociones, combos ni cuentas completas.</span><details class="gx-welcome-terms"><summary>Condiciones <span aria-hidden="true">+</span></summary><p>El −10% se calcula únicamente sobre el precio de un perfil individual o la suma de varios perfiles individuales elegibles.</p><p>Exclusivo para quienes nunca han sido clientes de SD Streaming ni GOXION. Requiere un alta nueva autorizada. Si se aprueba, recibirás tu ID y código de activación por WhatsApp.</p><p>¿Ya tienes usuario, PIN o servicios? Tu espacio sigue siendo válido.</p></details></div>
-            <button id="gx-welcome-submit" class="gx-welcome-submit" type="button" onclick="gxSubmitWelcomeRegistration(event)"><span class="gx-welcome-submit-label">Validar y solicitar</span></button>
+            <div class="gx-welcome-rule gx-welcome-scope"><span>No aplica a promociones, combos ni cuentas completas.</span><details class="gx-welcome-terms"><summary>Condiciones <span aria-hidden="true">+</span></summary><p>El −10% se calcula únicamente sobre el precio de un perfil individual o la suma de varios perfiles individuales elegibles.</p><p>Exclusivo para quienes nunca han sido clientes de SD Streaming ni GOXION. Requiere un alta nueva autorizada. Si se aprueba, recibirás tu ID y código de activación por WhatsApp.</p><p>¿Ya tienes usuario, PIN o servicios? Tu espacio sigue siendo válido.</p></details></div>
+            <button id="gx-welcome-submit" class="gx-welcome-submit" type="button" onclick="gxSubmitWelcomeRegistration(event)"><span class="gx-welcome-submit-label">Solicitar mi 10%</span></button>
         </div>
 
-        <div id="gx-welcome-result" class="gx-welcome-result" aria-live="polite"></div>
+        <div tabindex="-1" id="gx-welcome-result" class="gx-welcome-result" aria-live="polite"></div>
         <div id="gx-welcome-existing-actions" class="gx-welcome-existing-actions" hidden>
             <button type="button" onclick="gxRegistrationToLogin()"><span>Ir a Mi Espacio</span><svg class="gx-nav-arrow gx-nav-arrow-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 10.8h10.45l-3.55-3.55a1.1 1.1 0 0 1 1.56-1.56l5.43 5.43a1.1 1.1 0 0 1 0 1.56l-5.43 5.43a1.1 1.1 0 0 1-1.56-1.56l3.55-3.55H4.9a1.1 1.1 0 0 1 0-2.2Z"></path></svg></button>
             <button type="button" class="secondary" onclick="gxCloseWelcomeRegistration()">Cerrar</button>
         </div>
+        <button type="button" id="gx-welcome-activate" onclick="gxRegistrationToLogin(true)">Ya tengo mi código</button>
     </section>
 </div>
 
@@ -826,14 +765,14 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <script src="./assets/js/ayuda/data/support-issues.js"></script>
 <script src="./assets/js/ayuda/01-01-inline.js"></script>
 <script src="./assets/js/ayuda/01a-shared-state.js"></script>
-<script src="./assets/js/ayuda/01b-welcome-registration.js"></script>
+
 <script src="./assets/js/ayuda/01c-rewards-referrals.js"></script>
 <script src="./assets/js/ayuda/01d-experience-session.js?v=splash-fix-20261118"></script>
 <script src="./assets/js/ayuda/01e-client-dashboard.js"></script>
-<script src="./assets/js/ayuda/01f-catalog-orders.js?v=hero-guard-20261126"></script>
+<script src="./preview/mi-espacio-v2/e1-catalog-orders.js?v=e1-20261219b"></script>
 <script src="./assets/js/ayuda/01g-support-runtime.js"></script>
 <!-- GOXION // CLIENTE + CATÁLOGO + SOPORTE EN SUPABASE -->
-<script id="goxion-client-supabase-layer" src="./assets/js/ayuda/02-client-supabase-layer.js?v=m1-20261202"></script>
+<script id="goxion-client-supabase-layer" src="./preview/mi-espacio-v2/e1-client-supabase-layer.js?v=e1-20261219"></script>
 <script id="goxion-nav-controller" src="./assets/js/ayuda/03-nav-controller.js"></script>
 <script id="goxion-support-lock-feedback" src="./assets/js/ayuda/04-support-lock-feedback.js"></script>
 <script id="goxion-gamification-shared-morph-js" src="./assets/js/ayuda/05-gamification-shared-morph-js.js"></script>
@@ -841,7 +780,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 
 
 
-<script id="goxion-production-interactions-js" src="./assets/js/ayuda/07-production-interactions-js.js?v=auth-resilience-20261126"></script>
+<script id="goxion-production-interactions-js" src="./preview/mi-espacio-v2/e1o-interactions.js?v=afa144a"></script>
 
 
 
@@ -895,7 +834,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 
 
 
-<script id="goxion-ayuda-beta-26-activation-js" src="./assets/js/ayuda/08-ayuda-beta-26-activation-js.js"></script>
+<script id="goxion-ayuda-beta-26-activation-js" src="./preview/mi-espacio-v2/e3-access.js?v=e3a"></script>
 
 
 
@@ -949,7 +888,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <!-- GOXION · BETA 06 · ACTIVATION CONSTELLATION -->
 
 
-<script id="goxion-activation-constellation-production-script" src="./assets/js/ayuda/12-activation-constellation-production-script.js"></script>
+
 
 
 <!-- =========================================================
@@ -1012,6 +951,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <script src="./preview/mi-espacio-v2/goxy-identity.js?v=pilot-polish-20261126"></script>
 <script defer src="./preview/mi-espacio-v2/pulsoicon-preview-k3.js?v=k3d-20261127"></script>
 <script src="./assets/js/ayuda/24-push-piloto.js?v=k5-n4-20261129"></script>
+<script src="./assets/js/ayuda/25-evolution.js?v=466a69b"></script>
+
 </body>
 </html>
-
