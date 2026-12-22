@@ -622,6 +622,28 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 @keyframes e4-sweep{from{transform:translateX(-120%) skewX(-16deg)}to{transform:translateX(270%) skewX(-16deg)}}
 @media(prefers-reduced-motion:reduce){#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-auth-submit{transition:none!important}#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-validating:after{display:none}}
 </style>
+<style id="e5-fields">
+#gx-welcome-modal #gx-welcome-form{gap:18px!important;margin-top:22px!important}
+#header-action-btn .gx-login-float-group+.gx-login-float-group{margin-top:6px}
+:is(#header-action-btn,#gx-welcome-modal) :is(.gx-login-float-group .gx-float-shell,.gx-welcome-float-shell){overflow:visible!important}
+:is(#header-action-btn,#gx-welcome-modal) :is(#login-id,#login-pin,#gx-welcome-name,#gx-welcome-phone){
+ padding-block:10px!important;--cut:100px;clip-path:polygon(0 0,14px 0,14px 0,14px 0,14px 0,100% 0,100% 100%,0 100%);
+ transition:clip-path .16s ease,border-color .2s ease,background-color .2s ease!important
+}
+#header-action-btn #login-pin{--cut:109px}
+#gx-welcome-modal #gx-welcome-name{--cut:70px}
+#gx-welcome-modal #gx-welcome-phone{--cut:84px}
+:is(#header-action-btn,#gx-welcome-modal) :is(#login-id,#login-pin,#gx-welcome-name,#gx-welcome-phone):is(:focus,:not(:placeholder-shown),:-webkit-autofill){
+ clip-path:polygon(0 0,14px 0,14px 1.5px,var(--cut) 1.5px,var(--cut) 0,100% 0,100% 100%,0 100%);
+}
+:is(#header-action-btn,#gx-welcome-modal) :is(#login-id,#login-pin,#gx-welcome-name,#gx-welcome-phone)+:is(.gx-float-label,.gx-welcome-float-label){
+ transform-origin:left center!important;transition:transform .21s cubic-bezier(.2,.75,.25,1),color .18s ease!important;pointer-events:none
+}
+:is(#header-action-btn,#gx-welcome-modal) :is(#login-id,#login-pin,#gx-welcome-name,#gx-welcome-phone):is(:focus,:not(:placeholder-shown),:-webkit-autofill)+:is(.gx-float-label,.gx-welcome-float-label){
+ transform:translate(4px,calc(-50% - 27px)) scale(.84)!important
+}
+@media(prefers-reduced-motion:reduce){:is(#header-action-btn,#gx-welcome-modal) :is(#login-id,#login-pin,#gx-welcome-name,#gx-welcome-phone),:is(#header-action-btn,#gx-welcome-modal) :is(#login-id,#login-pin,#gx-welcome-name,#gx-welcome-phone)+:is(.gx-float-label,.gx-welcome-float-label){transition:none!important}}
+</style>
 </head>
 <body class="no-scroll">
 <!-- Única superficie de carga del espejo: el mismo símbolo desde arranque hasta cabecera. -->
@@ -2041,6 +2063,6 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
 })();</script>
-<script src="./preview/mi-espacio-v2/e4-status.js?v=e4b"></script>
+<script src="./preview/mi-espacio-v2/e4-status.js?v=e5"></script>
 </body>
 </html>
