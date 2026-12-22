@@ -63,9 +63,9 @@
         Object.freeze({
           ID: 'revolut',
           LABEL: 'Revolut',
-          INSTITUTION: 'STP',
+          INSTITUTION: 'Revolut Bank',
           HOLDER: 'Henry González Estrada',
-          CLABE: '646990404063309449',
+          CLABE: '170180014559133808',
           CURRENCY: 'MXN',
           PRIMARY: false,
         }),
