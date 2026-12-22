@@ -124,3 +124,9 @@ Espejo d99d9ae con preview/mi-espacio-v2/e3-access.js. La oficial y los servicio
 - Mi Espacio y Goxy → login-goxion → mi-espacio. Recuperación abre el panel de ayuda por WhatsApp.
 - Ya tengo mi código y Activa tu cuenta → activar-cuenta-goxion con validar_codigo, constelación, PIN y activar. Se muestra la cuenta activada sin garantizar un descuento que la respuesta no confirma.
 - Chrome sin sesión para promoción, condiciones, código, regreso y recuperación. Simulación aislada de solicitudes, error de red, código incompleto, discrepancia de PIN y activación. Quedan por comprobar Safari físico y ciclo real autorizado. La prueba de igualdad N4 con la oficial ya fallaba antes de E3. Conservar la comprobación al integrar.
+
+## E4 · 21 de diciembre · Propuesta de continuidad y profundidad
+
+Espejo 9ef8f1f. El botón, la superficie de transición y el formulario del 10% comparten el mismo degradado. El acceso conserva la forma en reposo, validación, error y éxito. Sin cambios en las reglas de alta, autenticación o cobro.
+
+La tarjeta inteligente del espejo usa preview/mi-espacio-v2/e4-status.js. El estado lo sigue determinando el controlador existente. Se reutiliza el calendario de 3dicons V1 CC0 y se añaden piezas modeladas en Blender. El SVG original queda de respaldo durante la carga. Se conserva el panel de avisos y el movimiento se limita a la entrada y la interacción. La página e4-estados.html sirve únicamente para comparar estados con texto ficticio. No se debe enlazar en la oficial. Pendientes de valoración el resultado en iPhone y la convivencia con los avisos de una sesión real.
