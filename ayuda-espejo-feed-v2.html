@@ -671,6 +671,10 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
  #gx-v2-feed #focus .focus-bottom{gap:5px}
  #gx-v2-feed #focus .gx-state-panel{padding:12px}
 }
+/* Escala óptica del SVG principal. Compensar el trazo sin mover la columna ni las burbujas. */
+#gx-v2-feed #focus-icon[data-icon="check"] > svg{transform:scale(1.32);stroke-width:1.02273}
+#gx-v2-feed #focus-icon[data-icon="layers"] > svg{transform:scale(1.05);stroke-width:1.28571}
+#gx-v2-feed #focus-icon[data-icon="spark"] > svg{transform:scale(1.10);stroke-width:1.22727}
 </style>
 </head>
 <body class="no-scroll">
