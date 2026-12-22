@@ -585,6 +585,43 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #gx-welcome-modal .gx-welcome-sheet .gx-welcome-scope>span{font-size:12px!important}
 #gx-welcome-modal .gx-welcome-sheet .gx-welcome-copy{font-size:13px!important}
 </style>
+<style id="e4-surfaces">
+/* Una misma superficie desde el origen hasta la hoja abierta. */
+#view-inicio .gx-welcome-trigger,#gx-welcome-morph-shell,#gx-welcome-modal .gx-welcome-sheet{
+ --welcome-surface:linear-gradient(116deg,#7847df 0%,#9843c9 44%,#c33985 79%,#d63f67 100%);
+ background-image:linear-gradient(#27093926,#29062b42),radial-gradient(ellipse 34% 170% at var(--gx-touch,22%) var(--gy-touch,-40%),#ffffff12,transparent 95%),var(--welcome-surface)!important;
+ background-size:100% 100%!important;background-position:center!important
+}
+#gx-welcome-modal .gx-welcome-sheet{border-color:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#gx-welcome-modal .gx-welcome-sheet h3 em{color:#fff1cd!important}
+#gx-welcome-modal .gx-welcome-sheet .gx-welcome-copy,#gx-welcome-modal .gx-welcome-sheet .gx-welcome-scope>span,#gx-welcome-modal .gx-welcome-terms :is(p,summary),#gx-welcome-modal #gx-welcome-activate{color:white!important}
+#gx-welcome-modal .gx-welcome-close{background:#2e0a394d!important}
+#gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input{background:#270b3b78!important;border-color:#ffffff24!important}
+#gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input:focus{border-color:#ffffffa6!important;background:#270b3b91!important}
+#gx-welcome-modal #gx-welcome-form .gx-welcome-float-shell .gx-welcome-float-label{color:#fff0fa!important}
+#gx-welcome-modal #gx-welcome-form input::placeholder{color:#f8eaffc4!important}
+#gx-welcome-modal #gx-welcome-submit{background:#fff6fc!important;box-shadow:0 5px 14px #520f4528!important}
+#gx-welcome-modal #gx-welcome-submit .gx-welcome-submit-label{color:#692561!important}
+#gx-welcome-modal #gx-welcome-result:not(:empty){background:#2b093b70!important;color:#fff!important}
+#gx-welcome-modal #gx-welcome-result span{color:white!important}
+#gx-welcome-modal .gx-welcome-terms{border-top-color:#ffffff3d}
+#gx-welcome-modal .gx-welcome-existing-actions button{background:#fff4fc!important;color:#65225b!important}
+#gx-welcome-modal .gx-welcome-existing-actions button.secondary{background:#46144166!important;color:white!important}
+/* Acceso. La silueta permanece estable, la luz comunica el estado. */
+#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-auth-submit{
+ position:relative;isolation:isolate;overflow:hidden;height:52px!important;min-height:52px!important;padding:0 10px!important;
+ background:linear-gradient(108deg,#74eced 4%,#75b6ff 32%,#93eee3 56%,#8af0bb 73%,#ffb2c3 88%,#ff9fba 100%) 0% 50% / 360% 100% no-repeat!important;
+ border:0!important;border-radius:16px!important;color:#081927!important;box-shadow:none!important;
+ transition:background-position .38s cubic-bezier(.22,.8,.25,1),transform .2s!important;opacity:1!important;animation:none!important
+}
+#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-validating{background-position:34% 50%!important}
+#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-success{background-position:69% 50%!important}
+#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-error{background-position:100% 50%!important}
+#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-validating:after{position:absolute;inset:0 auto 0 0;width:45%;content:"";background:linear-gradient(90deg,transparent,#ffffff85,transparent);animation:e4-sweep 1.05s ease-in-out infinite;pointer-events:none}
+#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-success:before{color:#106153}
+@keyframes e4-sweep{from{transform:translateX(-120%) skewX(-16deg)}to{transform:translateX(270%) skewX(-16deg)}}
+@media(prefers-reduced-motion:reduce){#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-auth-submit{transition:none!important}#header-action-btn #gx-auth-login-stage #btn-login-submit.gx-validating:after{display:none}}
+</style>
 </head>
 <body class="no-scroll">
 <!-- Única superficie de carga del espejo: el mismo símbolo desde arranque hasta cabecera. -->
@@ -1859,7 +1896,7 @@ if(typeof IntersectionObserver==='function'&&!motion.matches){
  function glint(e){
   if(motion.matches)return;
   const r=trigger.getBoundingClientRect();
-  for(const surface of [trigger,shell]){
+  for(const surface of [trigger,shell,document.querySelector("#gx-welcome-modal .gx-welcome-sheet")]){
    if(!surface)continue;
    surface.style.setProperty('--gx-touch',Math.round(100*(e.clientX-r.left)/r.width)+'%');
    surface.style.setProperty('--gy-touch',Math.round(100*(e.clientY-r.top)/r.height)+'%');
@@ -2004,5 +2041,6 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()
 })();</script>
+<script src="./preview/mi-espacio-v2/e4-status.js?v=e4a"></script>
 </body>
 </html>
