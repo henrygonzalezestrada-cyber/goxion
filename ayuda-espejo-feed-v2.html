@@ -411,7 +411,7 @@ body.support-scroll-locked:has(#view-soporte.active #support-lock-overlay.show){
 #e2-help .e2-intro p{margin-bottom:0}
 #e2-help .e2-intro em{color:#c9baff}
 #e2-example{margin:16px 0 4px;scroll-margin-top:104px}
-#e2-example small{display:block;font-size:12px;color:#abb3c8;margin:8px 0 14px}
+
 #e2-example{background:rgba(18,19,25,.84);border-radius:21px;padding:17px;box-shadow:inset 0 0 0 1px #ffffff09;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px)}
 #e2-demo{display:grid}
 #e2-demo .exchange{grid-area:1/1;visibility:hidden;pointer-events:none}
@@ -464,14 +464,20 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #view-inicio #e2-invite .e2-options :is(a,button),#e2-help #e2-direct .e2-options :is(a,button){width:100%;margin:0;padding:9px 5px;min-height:44px;text-align:center;font-size:clamp(12px,3.3vw,13px);line-height:1.3;border-radius:14px;letter-spacing:-.015em;overflow-wrap:anywhere}
 .e2-options .e2-wa{color:#0a2028;background:#94e6ed}
 .e2-options .e2-jump{background:#ffffff10;color:#eff3fa}
-#e2-help #e2-example{margin:26px 0 32px;position:relative;isolation:isolate;overflow:hidden;background:#111629;backdrop-filter:none;-webkit-backdrop-filter:none}
-#e2-example:before,#e2-example:after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-14%;background:radial-gradient(ellipse 53% 61% at 25% 24%,#2463adc9,transparent 83%),radial-gradient(ellipse 43% 54% at 87% 72%,#6343baab,transparent 87%)}
-#e2-example:after{background:radial-gradient(ellipse 46% 45% at 73% 13%,#6e53cc92,transparent 85%),radial-gradient(ellipse 42% 42% at 24% 94%,#2076bb7a,transparent 85%)}
-#e2-help #e2-example h3{font-size:21px}
-#e2-example .e2-intro em{color:#e0d7ff}
-#e2-help #e2-example .e2-intro p,#e2-example small{color:#e1e6f6}
-#e2-example small{margin:12px 0}
-#e2-help #e2-example .e2-login{margin:16px 0 0;background:#ecf0ff;color:#17214a}
+#e2-help #e2-example{margin:52px 0 32px;position:relative;isolation:isolate;overflow:visible;background:#111629;scroll-margin-top:146px;backdrop-filter:none;-webkit-backdrop-filter:none}
+#e2-example .e2-aurora:before,#e2-example .e2-aurora:after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-14%;background:radial-gradient(ellipse 53% 61% at 25% 24%,#2463adc9,transparent 83%),radial-gradient(ellipse 43% 54% at 87% 72%,#6343baab,transparent 87%)}
+#e2-example .e2-aurora:after{background:radial-gradient(ellipse 46% 45% at 73% 13%,#6e53cc92,transparent 85%),radial-gradient(ellipse 42% 42% at 24% 94%,#2076bb7a,transparent 85%)}
+#e2-example .e2-aurora{position:absolute;inset:0;border-radius:inherit;overflow:hidden;isolation:isolate;pointer-events:none;z-index:-1}
+#e2-help #e2-example h3{font-size:clamp(19px,5.6vw,24px)}
+#e2-help #e2-example .e2-intro{grid-template-columns:clamp(78px,25vw,110px) minmax(0,1fr);gap:14px;min-height:68px;margin-bottom:18px}
+#e2-example .e2-robot{align-self:start;height:66px;aspect-ratio:auto}
+#e2-example .e2-robot>span{top:10px;transform:translate(-50%,-50%) scale(.49)}
+@media(max-width:360px){#e2-example .e2-robot>span{transform:translate(-50%,-50%) scale(.41)}#e2-help #e2-example .e2-intro{gap:10px}}
+#e2-help #e2-example .e2-intro em{color:#ded5ff}
+
+#e2-help #e2-example .e2-intro p{color:#e1e6f6}
+
+#e2-help #e2-example .e2-login{margin:18px 0 0;width:100%;padding:11px 8px;background:#ffffff17;box-shadow:inset 0 1px #ffffff1a;color:#f5f6ff;border-radius:14px;text-wrap:balance}
 #e2-demo .exchange p:first-child{background:#265575;color:#f3fbff}
 #e2-demo .exchange .e2-reply p{background:#1b2034}
 #e2-faq-title{scroll-margin-top:108px}
@@ -479,9 +485,9 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #e2-help .e2-terms{margin:20px 0 0}
 @media(prefers-reduced-motion:no-preference){
 #e2-invite .e2-question svg{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-#e2-example:before,#e2-example:after{animation:gf-prism 7s ease-in-out infinite alternate paused}
-#e2-example:after{animation-duration:5.2s;animation-direction:alternate-reverse}
-#e2-example.lit:before,#e2-example.lit:after{animation-play-state:running}
+#e2-example .e2-aurora:before,#e2-example .e2-aurora:after{animation:gf-prism 7s ease-in-out infinite alternate paused}
+#e2-example .e2-aurora:after{animation-duration:5.2s;animation-direction:alternate-reverse}
+#e2-example.lit .e2-aurora:before,#e2-example.lit .e2-aurora:after{animation-play-state:running}
 }
 @media(max-width:340px){#view-inicio #e2-invite{padding:14px}.e2-options{gap:6px;grid-template-columns:2fr 3fr}}
 /* Lectura pública, sin intervenir en el diálogo de aceptación */
@@ -1034,9 +1040,9 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <h2 id="e2-title">¿En qué podemos <em>ayudarte?</em></h2>
 
 <div id="e2-direct"><span class="e2-hours"><b>Atención por WhatsApp</b>Lunes a sábado · 9:00 a 23:00 <span>(CDMX)</span></span><div class="e2-options"><a class="e2-action e2-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="e2-link e2-jump">Preguntas frecuentes</button></div></div>
-<section id="e2-example" tabindex="-1"><div class="e2-intro"><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h3>Conoce a <em>Goxy</em></h3><p>Al iniciar sesión puedes consultar tus pagos y pedir ayuda con tus servicios.</p></div></div>
-<small>Demostración · Datos de ejemplo</small><div id="e2-demo"><p>¿Cuándo me toca pagar?</p><p>Tu próximo pago es el 15 de enero. ¿Quieres ver el detalle?</p></div>
-<button class="e2-action e2-login" onclick="openAuthSheet(this)">Iniciar sesión</button></section>
+<section id="e2-example" tabindex="-1"><span class="e2-aurora" aria-hidden="true"></span><div class="e2-intro"><span class="e2-robot" aria-hidden="true"><span data-mood="happy" data-goxy-paused="true"></span></span><div><h3>Hola, soy <em>Goxy</em></h3><p>Mira un ejemplo de lo que puedes preguntarme.</p></div></div>
+<div id="e2-demo" role="group" aria-label="Conversación de ejemplo"><p>¿Cuándo me toca pagar?</p><p>Tu próximo pago es el 15 de enero. ¿Quieres ver el detalle?</p></div>
+<button class="e2-action e2-login" onclick="openAuthSheet(this)">Iniciar sesión para hablar con Goxy</button></section>
 <section id="e2-answers" aria-labelledby="e2-faq-title"><h3 id="e2-faq-title" tabindex="-1">Preguntas <em>frecuentes</em></h3><div id="e2-faq"><div><button class="e2-question" aria-controls="e2-a0" aria-expanded="false">¿Cómo contrato un perfil?</button><div id="e2-a0" class="e2-fold" inert><div><p>Elige un servicio en el catálogo y solicita el plan que te interesa. Recibes tu acceso antes de hacer el primer pago.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a1" aria-expanded="false">¿Cómo recibo mi acceso?</button><div id="e2-a1" class="e2-fold" inert><div><p>Te avisamos cuando esté listo. Si ya eres cliente, entra en Mi Espacio para consultar tus servicios.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a2" aria-expanded="false">¿Cómo puedo pagar?</button><div id="e2-a2" class="e2-fold" inert><div><p>Por transferencia SPEI o depósito en efectivo en OXXO.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a3" aria-expanded="false">¿Puedo usar mi Smart TV?</button><div id="e2-a3" class="e2-fold" inert><div><p>Depende del plan y de tu televisor. Envíanos por WhatsApp la plataforma, la marca y el modelo para revisar la compatibilidad.</p></div></div></div><div><button class="e2-question" aria-controls="e2-a4" aria-expanded="false">¿Qué hago si falla mi acceso?</button><div id="e2-a4" class="e2-fold" inert><div><p>Inicia sesión y reporta la falla en Soporte. Si la interrupción es atribuible a GOXION, puedes solicitar una compensación según la garantía. <button class="e2-link" onclick="openModal('modal-garantia')">Consultar garantía ›</button></p></div></div></div></div></section>
 <button class="e2-link e2-terms" onclick="GOXION_LEGAL_V2.openDocument('terminos')">Documentos y políticas</button></section>
 <div class="glass-card smart-support-card" id="smart-support-card">
