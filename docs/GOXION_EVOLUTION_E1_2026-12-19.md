@@ -146,4 +146,8 @@ Espejo 070e42f. El icono vuelve al centro de la segunda columna original, dentro
 
 [2c5b3e5](https://github.com/henrygonzalezestrada-cyber/goxion/commit/2c5b3e564fd82ec4866ee4bb61d4fb1c97542a17) · Candidato visual en ayuda-espejo-feed-v2.html, bloque gx-e8-hero. E7 queda como referencia independiente. Sin nueva página ni cambios en ayuda.html, estilos compartidos, datos o controlador. Tarjeta adaptable de 198 px mínimos, figuras 3dicons V1 CC0 a escala óptica y reloj con relieve CSS sobre las manecillas originales. Se mantienen burbujas y seguimiento.
 
-Comprobación local en Chromium con el marcado de tarjeta del espejo y datos de ejemplo a 320, 390 y 430 px. Ocho estados, desbordamiento de textos y acciones, apertura de avisos adicionales, detalle y retorno. Pendiente de valoración visual del titular en Safari con sesión. Sin autorización de migración a la oficial.
+Comprobación local en Chromium con el marcado de tarjeta del espejo y datos de ejemplo a 320, 390 y 430 px. Ocho estados, desbordamiento de textos y acciones, apertura de avisos adicionales, detalle y retorno. El titular descartó los iconos 3D de la tarjeta el 22 de diciembre de 2026. Prueba cerrada sin migración a la oficial.
+
+### Cierre de E8 · 6f9ff69
+
+Se retiraron las ilustraciones, el relieve del reloj y los efectos 3D del resumen de Mi Espacio en el espejo. Vuelven los iconos SVG y las manecillas originales. Se conserva la altura mínima adaptable de 198 px solo en el espejo para valoración independiente. Las muestras 3D anteriores quedan como histórico, sin trabajo pendiente de integración.
