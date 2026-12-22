@@ -130,3 +130,8 @@ Espejo d99d9ae con preview/mi-espacio-v2/e3-access.js. La oficial y los servicio
 Espejo 9ef8f1f. El botón, la superficie de transición y el formulario del 10% comparten el mismo degradado. El acceso conserva la forma en reposo, validación, error y éxito. Sin cambios en las reglas de alta, autenticación o cobro.
 
 La tarjeta inteligente del espejo usa preview/mi-espacio-v2/e4-status.js. El estado lo sigue determinando el controlador existente. Se reutiliza el calendario de 3dicons V1 CC0 y se añaden piezas modeladas en Blender. El SVG original queda de respaldo durante la carga. Se conserva el panel de avisos y el movimiento se limita a la entrada y la interacción. La página e4-estados.html sirve únicamente para comparar estados con texto ficticio. No se debe enlazar en la oficial. Pendientes de valoración el resultado en iPhone y la convivencia con los avisos de una sesión real.
+
+
+## E5 · 21 de diciembre · Composición interior en evaluación
+
+Espejo 070e42f. El icono vuelve al centro de la segunda columna original, dentro del cristal. La pieza 3D entra en 640 ms y responde al toque. Sin cambios al controlador de estado, al tamaño de la tarjeta ni a los importes. La muestra e4-estados.html permite comparar ocho escenarios ficticios. Se recupera la etiqueta sobre el contorno únicamente en nombre o ID, PIN de acceso, nombre y WhatsApp de bienvenida. Se mantienen el degradado promocional y la silueta de Validar acceso. Pendiente de valoración en iPhone antes de cualquier migración.
