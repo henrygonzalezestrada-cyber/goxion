@@ -111,3 +111,7 @@ Espejo 4962212. Goxy fuera de la lista de iconos, con espacio para la antena. Co
 ## E2b · 21 de diciembre · Contacto y jerarquía de Soporte
 
 Espejo 5332a57. Inicio despliega el contacto desde la cabecera con cierre en X y acciones en una fila. Soporte ofrece WhatsApp y salto a respuestas antes de la demostración. Goxy comparte la animación de Lealtad con tonos azul e índigo y se pausa fuera de vista. Sin cambios de sesión ni versión oficial. En evaluación.
+
+## E2c · 21 de diciembre · Goxy en Soporte público
+
+Espejo 9587c17. El degradado se recorta por separado para que Goxy sobresalga del borde superior. Presentación en primera persona, ejemplo identificado y acceso a la sesión integrado al pie. Se conserva openAuthSheet y el ciclo de conversación. En evaluación, sin cambios en la oficial.
