@@ -107,3 +107,7 @@ Solo ayuda-espejo-feed-v2.html. Soporte conserva el indicador de bloqueo y prese
 ## E2a · 21 de diciembre · Presentación de Goxy y navegación pública
 
 Espejo 4962212. Goxy fuera de la lista de iconos, con espacio para la antena. Conversación ficticia automática solo en pantalla, con pausa al ocultar la pestaña y modo estático con movimiento reducido. Contacto compacto sin flechas y horario sin duplicar. La cápsula pública conserva el controlador y ajusta el ancho del botón activo de forma continua. Pendiente verificar la fluidez en Safari físico. Sin cambios en la oficial.
+
+## E2b · 21 de diciembre · Contacto y jerarquía de Soporte
+
+Espejo 5332a57. Inicio despliega el contacto desde la cabecera con cierre en X y acciones en una fila. Soporte ofrece WhatsApp y salto a respuestas antes de la demostración. Goxy comparte la animación de Lealtad con tonos azul e índigo y se pausa fuera de vista. Sin cambios de sesión ni versión oficial. En evaluación.
