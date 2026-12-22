@@ -140,3 +140,10 @@ Espejo 070e42f. El icono vuelve al centro de la segunda columna original, dentro
 ## E6 · 22 de diciembre · Ayuda en espejo
 
 76e8bc7. Se retiró la capa 3D de la tarjeta de Mi Espacio y se recuperó el controlador visual original. Se restablecieron los cierres cyan en acceso y lectores, con círculo marfil y X ciruela para el registro del 10%. La muestra preview/mi-espacio-v2/e6-fluent.html contiene ocho escenarios ficticios con Microsoft Fluent Emoji y licencia MIT incluida. Es independiente de Ayuda y no se incorpora al flujo del cliente. Sin cambios en la oficial.
+
+
+## E8 · 22 de diciembre de 2026 · Proporciones 3D en el espejo de Ayuda
+
+[2c5b3e5](https://github.com/henrygonzalezestrada-cyber/goxion/commit/2c5b3e564fd82ec4866ee4bb61d4fb1c97542a17) · Candidato visual en ayuda-espejo-feed-v2.html, bloque gx-e8-hero. E7 queda como referencia independiente. Sin nueva página ni cambios en ayuda.html, estilos compartidos, datos o controlador. Tarjeta adaptable de 198 px mínimos, figuras 3dicons V1 CC0 a escala óptica y reloj con relieve CSS sobre las manecillas originales. Se mantienen burbujas y seguimiento.
+
+Comprobación local en Chromium con el marcado de tarjeta del espejo y datos de ejemplo a 320, 390 y 430 px. Ocho estados, desbordamiento de textos y acciones, apertura de avisos adicionales, detalle y retorno. Pendiente de valoración visual del titular en Safari con sesión. Sin autorización de migración a la oficial.
