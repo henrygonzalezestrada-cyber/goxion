@@ -111,7 +111,7 @@ async function runIndex(browser, browserName, errors) {
     paymentExperience.accounts.length !== 2 ||
     paymentExperience.accounts.some(x => !/^\d{18}$/.test(x.clabe)) ||
     !paymentExperience.accounts.some(x => x.id === "nu") ||
-    !paymentExperience.accounts.some(x => x.id === "revolut" && x.institution === "STP") ||
+    !paymentExperience.accounts.some(x => x.id === "revolut" && x.institution === "Revolut Bank" && x.clabe.startsWith("170")) ||
     !paymentExperience.hasModal ||
     !paymentExperience.hasOpen ||
     !paymentExperience.hasCopy ||
@@ -1068,10 +1068,13 @@ async function runAyuda(browser, browserName, errors) {
   // No medir ni accionar un elemento deliberadamente invisible. Comprobar
   // en la superficie actual una sola entrada Goxy y la barrera de sesión.
   await page.evaluate(() => window.switchTab?.('soporte'));
-  const goxyOpen = page.locator('#smart-support-card.gxai-card .gxai-open');
+  // E2: el invitado entra por el ejemplo. La entrada F17 queda montada pero oculta hasta iniciar sesión.
+  const goxyOpen = page.locator('#view-soporte #e2-help .e2-login');
+  const memberOpen = page.locator('#smart-support-card.gxai-card .gxai-open');
   const oldGrid = page.locator('#smart-support-card .gxai-original #support-platforms-grid');
   const oldHidden = await oldGrid.count() === 1 && !await oldGrid.isVisible();
-  const supportReady = await goxyOpen.count() === 1 && await goxyOpen.isVisible();
+  const supportReady = await goxyOpen.count() === 1 && await goxyOpen.isVisible() &&
+    await memberOpen.count() === 1 && !await memberOpen.isVisible();
   if (!oldHidden || !supportReady) {
     errors.push(`${label}: Soporte F17 no conserva una única entrada de Goxy y el legado oculto.`);
   } else {

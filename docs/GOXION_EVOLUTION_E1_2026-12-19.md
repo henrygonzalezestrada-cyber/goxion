@@ -1,5 +1,10 @@
-# GOXION Evolution · E1 — candidato de Ayuda (19/dic/2026)
-Estado: EN REVISIÓN. No aprobado ni promovido a la oficial. Nueva prioridad de Henry; no reabre la estabilización cerrada.
+# GOXION Evolution · Ayuda y Mi Espacio
+
+**Estado vigente · 22 de diciembre de 2026 · PUBLICADO EN LA OFICIAL.** Henry autorizó la promoción del conjunto después de la revisión. [Integración 8191d45](https://github.com/henrygonzalezestrada-cyber/goxion/commit/8191d4589432e888633ca8c447ce20a9e4d414cd) por avance directo de main desde 0f54d52, sin PR ni fusión de ramas antiguas. [Publicación HTTPS verificada](https://github.com/henrygonzalezestrada-cyber/goxion/actions/runs/51136400653). Se contrastaron la ruta oficial con y sin parámetro, espejo, manifiesto y dependencias publicadas con el código revisado. La tarjeta mantiene sus SVG originales y altura mínima de 198 px. Experimento 3D del resumen descartado.
+
+Ajuste de cierre en esta revisión: se recupera la medida compartida de 34 px para los cierres cyan de acceso y lectores, manteniendo la excepción de bienvenida. Se actualizan las comprobaciones del banco receptor ya configurado y del acceso a Goxy para invitados. En Chromium pasaron las comprobaciones de cierres, navegación y barrera de sesión. El ejemplo público lleva a acceso y el cliente simulado ve el control privado. No se modificaron cuentas, importes ni configuración bancaria. Safari físico y transacciones con datos reales no se certifican. Los estados de revisión y las solicitudes de aprobación que siguen corresponden al histórico previo al lanzamiento.
+
+## E1 · Inicio del trabajo · 19 de diciembre de 2026
 - Base oficial b61b041772e6cacb888f6a49df5cd490bc0bba8d; único candidato `ayuda-espejo-feed-v2.html`, con su manifiesto, noindex e identidad/gates piloto conservados. El dashboard y los controladores ajenos a E1 no se modifican.
 - Inicio: composición de logotipos del repositorio, franja de lectura con blur 11.75px, apertura/cierre anclados a la tarjeta con WAAPI/reduced-motion y fallback directo a catálogo. Se ordena elegir → recibir acceso → pagar. Se mantienen alta, ingreso, recuperación, soporte, garantía, términos, lealtad y referidos. Sin datos de oferta nuevos.
 - Combos: filtro público de marcas que contienen un plan combo (no pretende ocultar los restantes planes de cada marca). Los datos, stock, carrito y órdenes quedan intactos.

@@ -437,9 +437,8 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 :is(#modal-terminos,#modal-garantia,#modal-lealtad,#modal-referidos).e2-reader .modal-content{width:min(94vw,620px)!important;max-width:100%!important;max-height:86dvh!important;display:flex!important;flex-direction:column;padding:0!important;background:rgba(15,16,21,.89)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0!important;border-radius:22px!important;box-shadow:0 22px 75px #0007,inset 0 0 0 1px #ffffff10!important;overflow:hidden!important}
 .e2-reader.modal[id] .gx-dialog-legacy-head{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:14px 16px 12px 20px!important;gap:8px!important;background:none!important;border:0!important;flex:none}
 .e2-reader.modal[id] .modal-title{font-size:18px!important;line-height:1.3!important;letter-spacing:-.025em;text-align:left!important;padding:0!important;margin:0!important;color:#f6f7ff!important}
-.e2-reader.modal[id] .gx-dialog-legacy-head .close-btn{position:relative!important;inset:auto!important;transform:none!important;flex:0 0 42px!important;width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;background:var(--neon-blue,#00efff)!important;box-shadow:none!important;color:#041016!important;border:0!important;border-radius:50%!important;margin:0!important;display:grid!important;place-items:center!important;font-size:0!important}
-.e2-reader.modal[id] .close-btn:before,.e2-reader.modal[id] .close-btn:after{display:none!important}
-.e2-reader.modal[id] .close-btn svg{pointer-events:none;display:block!important;width:18px!important;height:18px!important}
+.e2-reader.modal[id] .gx-dialog-legacy-head .close-btn{position:relative!important;inset:auto!important;transform:none!important;box-shadow:none!important;margin:0!important}
+.e2-reader.modal[id] .close-btn svg{display:none!important}
 .e2-reader.modal[id] .gx-dialog-legacy-scroll{overflow:auto!important;overscroll-behavior:contain;padding:0 20px 24px!important;min-height:0!important;line-height:1.7;overflow-wrap:anywhere}
 .e2-reader.modal[id] :is(p,li,td){color:#d1d5df;font-size:14px!important;line-height:1.68!important}
 .e2-reader.modal[id] .gx-legal-prose :is(h1,h2,h3){font-size:17px!important;letter-spacing:-.02em;line-height:1.4!important;color:#f4f6fc!important}
@@ -460,8 +459,8 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #e2-help #e2-example .e2-login{background:rgba(17,20,27,.64);color:#acedf1;box-shadow:inset 0 0 0 1px #ffffff0c;-webkit-backdrop-filter:blur(11.75px);backdrop-filter:blur(11.75px)}
 #header-action-btn.gx-auth-login-visible{background:rgba(17,18,24,.89)!important;border-color:#ffffff12!important;box-shadow:0 24px 64px #0006!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
 #header-action-btn.gx-auth-login-visible .gx-auth-inline-content{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-#header-action-btn .gx-auth-inline-close,#gx-welcome-modal .gx-welcome-close{width:38px!important;height:38px!important;min-width:38px!important;display:grid!important;place-items:center!important;border:none!important;border-radius:50%!important;background:var(--neon-blue,#00efff)!important;box-shadow:none!important;color:#041016!important;font:400 24px/1 sans-serif!important;z-index:10}
-#header-action-btn .gx-auth-inline-close svg{stroke:currentColor}
+#gx-welcome-modal .gx-welcome-close{width:38px!important;height:38px!important;min-width:38px!important;display:grid!important;place-items:center!important;border:none!important;border-radius:50%!important;background:var(--neon-blue,#00efff)!important;box-shadow:none!important;color:#041016!important;font:400 24px/1 sans-serif!important;z-index:10}
+#header-action-btn .gx-auth-inline-close{box-shadow:none!important}
 #header-action-btn .gx-auth-login-head{text-align:left;margin:0 0 20px!important;padding-right:40px}
 #header-action-btn .gx-auth-login-title,#gx-welcome-modal .gx-welcome-sheet h3{font-size:clamp(21px,5.9vw,25px)!important;line-height:1.22!important;letter-spacing:-.04em!important;font-weight:720!important;margin:3px 0 7px!important;color:#f7f8ff!important}
 #header-action-btn .gx-auth-login-title em{color:#a1e8eb;font-style:normal}
@@ -516,7 +515,7 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #gx-welcome-modal .gx-welcome-result:is(.review,.blocked) strong{color:#ffdaaa!important}
 #gx-welcome-modal .gx-welcome-result.error{color:#ffbac7!important;font-size:13px!important}
 @media(prefers-reduced-motion:reduce){#header-action-btn .gx-auth-submit,#gx-welcome-modal .gx-welcome-terms summary span{transition:none!important}#btn-login-submit.gx-validating:after{animation:none!important}}
-#header-action-btn .gx-auth-inline-close::before,#header-action-btn .gx-auth-inline-close::after,#gx-welcome-modal .gx-welcome-sheet .gx-welcome-close::before,#gx-welcome-modal .gx-welcome-sheet .gx-welcome-close::after{background:currentColor!important}
+#gx-welcome-modal .gx-welcome-sheet .gx-welcome-close::before,#gx-welcome-modal .gx-welcome-sheet .gx-welcome-close::after{background:currentColor!important}
 #header-action-btn .gx-auth-inline-content .gx-auth-login-head{background:none!important;position:relative!important}
 #header-action-btn .gx-auth-inline-content .gx-auth-stage{flex:0 0 auto!important;overflow:visible!important}
 #header-action-btn.gx-auth-login-visible .gx-auth-inline-content::-webkit-scrollbar{display:none}
@@ -539,7 +538,6 @@ body:not(.gx-v2-client-session) #gxn-nav .gxn-tab{transition:flex-basis .32s var
 #gx-welcome-modal .gx-welcome-sheet h3 em{color:#fff1cd!important}
 #gx-welcome-modal .gx-welcome-sheet .gx-welcome-copy,#gx-welcome-modal .gx-welcome-sheet .gx-welcome-scope>span,#gx-welcome-modal .gx-welcome-terms :is(p,summary),#gx-welcome-modal #gx-welcome-activate{color:white!important}
 #gx-welcome-modal .gx-welcome-sheet .gx-welcome-close{background:#fff1cd!important;color:#4b123c!important}
-#header-action-btn .gx-auth-inline-close svg,.e2-reader.modal[id] .close-btn svg{stroke:currentColor!important;stroke-width:2.8!important}
 #gx-welcome-modal .gx-welcome-sheet .gx-welcome-close::before,#gx-welcome-modal .gx-welcome-sheet .gx-welcome-close::after{background:#4b123c!important}
 #gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input{background:#270b3b78!important;border-color:#ffffff24!important}
 #gx-welcome-modal #gx-welcome-form input.gx-welcome-float-input:focus{border-color:#ffffffa6!important;background:#270b3b91!important}
