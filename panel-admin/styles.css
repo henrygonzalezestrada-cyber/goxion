@@ -427,3 +427,15 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 #detail .notice-item>span:last-child{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.45}
 #detail .pre-line{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 #detail [data-copy]{min-height:44px;white-space:normal}
+
+.gx-case,.gx-case [data-case],.gx-case [data-case]>details[open],.gx-case [data-case]>div{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.gx-case :is(p,h3,small,button,summary){overflow-wrap:anywhere;white-space:normal;line-height:1.45}
+.gx-case :is(p,h3){margin:0}
+.gx-case :is(button,summary,select,input:not([type=checkbox])){min-height:44px}
+.gx-case :is(textarea,select,input:not([type=checkbox])){width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:16px}
+.gx-case textarea{font-family:inherit;line-height:1.45;color:inherit;background:var(--soft);border:0;border-radius:14px;padding:12px}
+.gx-case summary{cursor:pointer;font-weight:600;padding-block:10px}
+.gx-case .gx-order-line{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 84px}
+.gx-case .gx-order-line button{grid-column:1/-1;justify-self:start}
+.gx-case [role=status]:empty{display:none}
+.gx-case [data-case] .pre-line{white-space:pre-wrap}
