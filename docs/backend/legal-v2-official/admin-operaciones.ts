@@ -317,6 +317,13 @@ Deno.serve(async(req)=>{
       });
     }
 
+    if(accion==="tomar_pedido"){
+      const ref=String(d.referencia||"");
+      if(!ref.trim()||ref.length>160)return res({ok:false,error:"Referencia inválida"},400);
+      const r=await sb.rpc("goxion_tomar_pedido_v1",{ref});
+      if(r.error)throw r.error;
+      return res({ok:true,tomado:r.data});
+    }
     if(accion==="marcar_notificaciones_leidas"){const ids=Array.isArray(d.ids)?d.ids:[]; let q=sb.from("notificaciones_admin").update({leida:true}); if(ids.length)q=q.in("id",ids); else q=q.eq("leida",false); const r=await q; if(r.error)throw r.error; return res({ok:true});}
     if(accion==="eliminar_notificaciones"){const ids=Array.isArray(d.ids)?[...new Set(d.ids.map(String).filter(Boolean))]:[]; if(!ids.length)return res({ok:false,error:"No hay notificaciones para eliminar"},400); const q=await sb.from("notificaciones_admin").delete().in("id",ids).select("id"); if(q.error)throw q.error; return res({ok:true,accion,eliminadas:q.data?.length??0});}
 
