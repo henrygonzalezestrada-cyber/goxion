@@ -31,7 +31,7 @@ end $test$; select true ok;
 create or replace function goxion_motor.prepago_habilitado_v1() returns boolean language sql stable set search_path='' as 'select true';
 do $test$
 declare c uuid:=gen_random_uuid(); s uuid:=gen_random_uuid(); p uuid:=gen_random_uuid(); a uuid;
-ref text:='cart:'||gen_random_uuid(); r jsonb; k uuid; n int;
+ref text:='cart:'||gen_random_uuid(); r jsonb; k uuid; n int; srv uuid; contrato uuid; dia int;
 begin
  insert into public.clientes(id,clave,folio,nombre,dia_pago,estado,periodo_pendiente) values(c,'QA'||left(c::text,6),'QA'||left(c::text,6),'QA Admin',27,'pagado','2026-09-01');
  insert into public.servicios(id,nombre,precio,cuentas,limite,activo) values(s,'Prueba '||left(s::text,6),45,1,5,true);
@@ -42,9 +42,22 @@ begin
  a:=(r->>'adquisicion_id')::uuid;
  if a is null then raise exception 'adquisicion';end if;
  for n in 0..1 loop
+ if n=1 then
+ update public.clientes set periodo_pendiente='2026-12-01',estado='pendiente' where id=c;
+ foreach dia in array array[28,29] loop
+ insert into public.servicios(nombre,precio,cuentas,limite,activo) values('QA '||dia||left(c::text,6),60,1,5,true) returning id into srv;
+ insert into public.cliente_servicios(cliente_id,servicio_id,nombre,monto,alta_independiente) values(c,srv,'QA '||dia,60,true) returning id into contrato;
+ select public.goxion_hibrido_guardar_calendario_confirmado_v1(contrato,jsonb_agg(jsonb_build_object('acceso_id',id,'cobertura_hasta',make_date(2026,12,dia),'dia_corte',dia,'precio_centavos',6000,'confirmado',true)),'admin') into r from public.cliente_accesos where cliente_servicio_id=contrato and activo;
+ end loop;
+ r:=public.goxion_admin_cotizar_pago_externo_seleccion_v1(c,'2026-12-27');
+ if r->>'total_pendiente_centavos' is distinct from '16500' or r->>'modo' is distinct from 'multifecha' then raise exception 'modo %',left(r::text,330);end if;
+ end if;
  k:=gen_random_uuid();
  r:=public.goxion_admin_pago_externo_seleccion_v1(c,case when n=0 then '2026-09-01'::date else '2026-12-01'::date end,case when n=0 then '2026-09-27'::date else '2026-12-27'::date end,'Prueba QA sin efectos',k,true,jsonb_build_array(jsonb_build_object('origen_tipo','prepago','origen_id',a,'monto_centavos',9900-n*5400,'saldo_esperado_centavos',9900-n*5400)));
  end loop;
+ r:=public.goxion_admin_cotizar_pago_externo_seleccion_v1(c,'2026-12-27');
+ if r->>'total_pendiente_centavos' is distinct from '12000' or
+ (select count(*) from jsonb_array_elements(r->'obligaciones') v where v->>'origen_tipo'='acceso' and v->>'saldo_pendiente_centavos'='6000' and v->>'vencimiento' in ('2026-12-28','2026-12-29'))<>2 then raise exception 'afectacion de otros servicios %',left(r::text,330);end if;
  r:=goxion_motor.cotizar_prepago_adquisicion_v1(c,a,'2026-12-27');
  if r->>'proximo_cobro' is distinct from '2027-01-27' or r->>'importe_proximo_centavos' is distinct from '4500' then raise exception 'siguiente mes %',r;end if;
 end $test$;
