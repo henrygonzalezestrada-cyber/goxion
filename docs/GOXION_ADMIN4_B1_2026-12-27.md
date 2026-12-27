@@ -24,4 +24,21 @@ Estado de integración en espejo. Ningún cambio publicado. El cierre del 19 de 
 
 Prueba de Node 24 en scripts/admin4-pedido-offline.mjs con transporte simulado. En aceptación aislada, ejecutar las migraciones por orden dentro de una transacción reversible y usar los cuerpos de prueba de docs/qa/admin4-b1-aislado.sql. La bandera de prepagos en QA se iguala solo dentro de la transacción y se revierte. No ejecutar esa prueba en producción. Se verificaron por separado reactivación, lectura, toma, reintento, meses 2 a 12, fin de mes, cancelación, compatibilidad histórica y dos acreditaciones con importes de 9900 y 4500 centavos. Comprobación posterior sin tabla de prueba persistente y con la bandera original.
 
-Pendientes de cierre en espejo: integración autenticada de las tres Edge con el panel, sesión en iPhone al final, selección de casos históricos a revisar y validación del motor multifecha con otros servicios simultáneos. La prueba de Discord es simulada. No se desconectó Discord. Antes de promoción revisar nuevamente las versiones, aplicar en orden SQL, Edge y panel, y actualizar el inventario con la revisión publicada. Si cambia la base, comparar antes de reemplazar. No revertir a la copia antigua de notificar-goxion ni borrar pedidos al revertir la interfaz.
+## Cierre técnico del bloque 1 · candidato #280
+
+Las versiones del panel y de ambas funciones de Admin coinciden con la rama probada. El código se conserva en borrador hasta la aceptación conjunta. No equivale a un despliegue.
+
+| Prueba | Resultado |
+|---|---|
+| Calendario simultáneo | En aceptación aislada, paquete inicial $99 y primer cargo normal $45 el 27. Otros dos servicios vencen el 28 y el 29 por $60 cada uno. Saldo antes $165 y después $120. Ambos cargos siguieron pendientes y la siguiente mensualidad de $45 quedó el 27 de enero. |
+| Sesión local | Cliente de red del panel, fuente de login-admin de QA y controladores de admin-acciones y admin-operaciones. Sesión emitida y verificada con datos efímeros, lectura, toma, repetición, reactivación y salida. Solo la persistencia se simuló en esta prueba. |
+| Aislamiento | SQL con datos ficticios y reversión. Se confirmó que no quedó tabla de pedidos y la bandera de QA volvió a su valor anterior. |
+
+Para reproducir la prueba local con Node 24, usar `node scripts/admin4-sesion-local.mjs /ruta/a/login-admin.ts` con la fuente de QA sin secretos. No usa un token real. Las migraciones se prueban en transacción aislada con los casos de docs/qa/admin4-b1-aislado.sql.
+
+### Contrato para los siguientes bloques
+
+- Caso identificado por referencia estable, con UUID del aviso como respaldo solo en el histórico sin referencia. Invitado sin identidad confirmada no se vincula por coincidencia de nombre. La fecha de lectura no acredita atención. La revisión depende de una acción explícita y la entrega del aviso externo no acredita entrega de servicio.
+- Ante una incidencia que bloquea cobro o entrega, mostrar primero el bloqueo y su resolución. Ante solicitud sin revisar, ofrecer tomarla. Después, verificar identidad y cupo, preparar y confirmar entrega. El pago sigue su propio estado. Dentro de cada prioridad prevalece el caso más antiguo. Las acciones de pedido son de Admin autenticado, con el beneficiario identificado como único destinatario del aviso de revisión. El invitado requiere contacto verificado por separado.
+- El módulo de perfiles valida por línea y unidad, sin copiar el PIN al objeto de errores. El nuevo flujo privado de #278 debe enviar esos campos por separado del mensaje público del carrito. No hay captura nueva habilitada en Ayuda.
+- En el bloque 2 se conecta la operación completa de pedidos. En el 3 se implementan prioridad visual y estado por destinatario. En el 4 se valida el recorrido navegador → Edge → base del espejo, incluidos permisos, reintento y compatibilidad móvil. Si falla esa integración, corregir antes de entregar la única revisión física a Henry. No publicar ni desconectar Discord durante esta etapa.
