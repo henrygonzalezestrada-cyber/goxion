@@ -317,6 +317,37 @@ Deno.serve(async(req)=>{
       });
     }
 
+    if(accion==="pedidos_admin"){
+      let q=sb.from("goxion_pedidos_v1").select("referencia,cliente_id,revision_en,entregado_en,creado_en,solicitud,preparacion").order("creado_en",{ascending:false}).limit(100);
+      if(cid)q=q.eq("cliente_id",cid);
+      if(!d.historial)q=q.is("entregado_en",null);
+      const r=await q;
+      if(r.error)throw r.error;
+      return res({ok:true,pedidos:r.data});
+    }
+    if(accion==="pedido_admin"){
+      const r=await sb.rpc("goxion_pedido_admin_v2",{ref:d.referencia,accion:d.paso,datos:d.datos||{}});
+      if(r.error){
+        const errors:Record<string,string>={ACTUALIZAR_PEDIDO:"El pedido cambió. Vuelve a abrirlo.",RECOTIZAR:"El cupo o la tarifa cambiaron. Vuelve a consultar.",REVISAR_ACCESOS:"Selecciona los accesos activos de este pedido sin repetir entregas.",VERIFICAR_PROMOCION:"Comprueba que la promoción y su versión correspondan a los accesos.",CLIENTE_BLOQUEADO:"Revisa la suspensión o los términos del cliente.",OFERTA_ESPECIAL:"Revisa esta modalidad en Catálogo antes de preparar el servicio."};
+        return res({ok:false,error:errors[r.error.message]||"Verifica la solicitud, el cliente y la vigencia de los servicios."},409);
+      }
+      return res({ok:true,pedido:r.data});
+    }
+    if(accion==="evidencia_mensual"){
+      const q=await sb.from("goxion_comprobantes_mensuales_envios_v1").select("id,cliente_id,archivo_sha256,referencia_externa,estado,codigo").eq("id",d.reporte_id).eq("cliente_id",cid).single();
+      const row=q.data;
+      if(!row)return res({ok:false,error:"No se encontró el reporte."},404);
+      const ref="privado:"+row.id;
+      if(row.referencia_externa!==ref&&row.codigo!=="PRIVADO_POR_VERIFICAR")return res({ok:true,historico:true});
+      const path=cid+"/"+row.id+"/"+row.archivo_sha256;
+      const signed=await sb.storage.from("goxion-mensual-privado").createSignedUrl(path,90);
+      if(!signed.data?.signedUrl)return res({ok:false,error:"Archivo pendiente de recuperación. No acredites sin comprobar el depósito."},409);
+      if(d.conciliar===true&&row.estado==="incierto"){
+        const fin=await sb.rpc("goxion_comprobante_mensual_resolver_v1",{p_cliente:cid,p_id:row.id,p_estado:"confirmado",p_ref:ref,p_codigo:null});
+        if(!fin.data?.ok)return res({ok:false,error:"Revisa la recepción antes de continuar."},409);
+      }
+      return res({ok:true,url:signed.data.signedUrl});
+    }
     if(accion==="tomar_pedido"){
       const ref=String(d.referencia||"");
       if(!ref.trim()||ref.length>160)return res({ok:false,error:"Referencia inválida"},400);
