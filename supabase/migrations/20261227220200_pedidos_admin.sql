@@ -16,9 +16,9 @@ alter table public.goxion_pedidos_v1 enable row level security;
 revoke all on public.goxion_pedidos_v1 from public,anon,authenticated;
 grant select,insert,update on public.goxion_pedidos_v1 to service_role;
 insert into public.goxion_pedidos_v1(referencia,cliente_id,solicitud,aviso_id,creado_en,entrega,revision_en)
- select n.referencia,n.cliente_id,coalesce(n.mensaje,''),n.id,n.created_at,'historica',
- (select min(c.created_at) from public.cliente_notificaciones c where c.cliente_id=n.cliente_id and c.dedupe_key='pedido:'||n.referencia||':revision')
- from public.notificaciones_admin n where n.tipo='pedidos' and btrim(n.referencia)<>'';
+ select coalesce(nullif(btrim(n.referencia),''),n.id::text),n.cliente_id,coalesce(n.mensaje,''),n.id,n.created_at,'historica',
+ (select min(c.created_at) from public.cliente_notificaciones c where c.cliente_id=n.cliente_id and c.dedupe_key='pedido:'||coalesce(nullif(btrim(n.referencia),''),n.id::text)||':revision')
+ from public.notificaciones_admin n where n.tipo='pedidos';
 -- Leer en bloque no equivale a aceptar el caso.
 CREATE OR REPLACE FUNCTION public.goxion_notify_order_activity()
  RETURNS trigger
