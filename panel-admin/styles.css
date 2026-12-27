@@ -422,3 +422,8 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 [data-cost-editor] .gx-fin-metric{min-width:0;overflow-wrap:anywhere}
 [data-cost-editor] .gx-fin-metric small{color:var(--muted);font-size:.8rem}
 .gx-cost-row-info{margin-top:.45rem}.gx-cost-row-info summary{font-size:.8rem;color:var(--accent);cursor:pointer}.gx-cost-row-info small{display:block;margin-top:.3rem;overflow-wrap:anywhere}
+
+/* Lectura estable en avisos y mensajes largos del panel. */
+#detail .notice-item>span:last-child{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.45}
+#detail .pre-line{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+#detail [data-copy]{min-height:44px;white-space:normal}
