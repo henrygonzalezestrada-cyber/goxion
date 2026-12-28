@@ -5,7 +5,7 @@
 <!-- EXPERIMENTO INDEPENDIENTE · Henry · 28 dic 2026 · base 49913dd0
 Excluir de entregas, pendientes y comparaciones de paridad. No es candidato.
 Sólo este directorio pertenece a la prueba. Origen y servicios reales compartidos.
-V8 · Retorno contextual, búsqueda flotante por precio, continuidad. Open UI 1010964595, 1406216614, 1352194170.. Open UI 3818276127, 1817241790, 1601675989. -->
+V9 · Orden por disponibilidad y precio, dúos por presupuesto y navegación continua. Open UI 1336465393, 1632817038. Open UI 1010964595, 1406216614, 1352194170.. Open UI 3818276127, 1817241790, 1601675989. -->
 <base href="../">
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
@@ -104,12 +104,9 @@ body:has(#gx-v2-shared-nav) #gx-v2-shared-nav{
 html[data-gx-catalog-v3] #floating-cart.show{bottom:calc(var(--dock-base) + 68px)}
 body:has(#gx-v2-shared-nav[data-tucked]) #floating-cart.show{bottom:var(--dock-base)}
 body:has(#floating-cart.show) #gx-v2-shared-nav #lab-shortcuts{bottom:calc(100% + 90px);max-height:calc(100dvh - var(--dock-base) - 198px)}
-#gx-v2-shared-nav[data-tucked]:not(:has(:focus-visible)){transform:translate3d(0,calc(100% + var(--dock-base) + 18px),0)}
 body:has(input:not(#lab-find input):focus,textarea:focus,dialog[open],#header-action-btn[aria-expanded=true]) #gx-v2-shared-nav{display:none!important}
 #gx-v2-shared-nav .dock-hint{position:absolute;inset:auto 0 calc(100% + 10px);margin:auto;width:max-content;padding:7px 14px;border-radius:18px;color:white;background:#17191efe;font:500 12px Poppins,sans-serif}
 @media(prefers-reduced-motion:no-preference){
- #gx-v2-shared-nav{transition:transform .46s cubic-bezier(.18,.88,.27,1.055)}
- #gx-v2-shared-nav[data-tucked]{transition:transform .34s cubic-bezier(.4,0,.38,1)}
  #gx-v2-shared-nav #gxn-nav:before{transition:transform .43s cubic-bezier(.2,.84,.24,1.16)}
  #gx-v2-shared-nav #gxn-nav[data-sliding]:before{transition:none}
  #gx-v2-shared-nav #gxn-nav .gxn-tab svg{transition:opacity .18s,color .18s}
@@ -167,16 +164,7 @@ html:has(#lab-compare[open]),body:has(#lab-compare[open]){overflow:hidden!import
 #lab-compare .lc-art:before{content:"";position:absolute;inset:-18px;background:var(--cover) center/cover;filter:blur(14px)}
 #lab-compare .lc-art img{position:relative;object-fit:contain}
 #lab-compare .lc-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0001,transparent 18% 82%,#0001)}
-/* La separación de Safari cambia con sus barras. El control oculto no puede pintar ni recibir toques. */
-#gx-v2-shared-nav[data-tucked]{
- transform:translate3d(0,calc(100% + var(--dock-base) + 42px),0);visibility:hidden;opacity:0
-}
-#gx-v2-shared-nav[data-tucked] *{pointer-events:none!important}
-#gx-v2-shared-nav[data-tucked] .lab-tool{visibility:hidden!important}
-@media(prefers-reduced-motion:no-preference){
- #gx-v2-shared-nav[data-tucked]{transition:transform .34s cubic-bezier(.4,0,.38,1),visibility 0s .34s,opacity 0s .34s}
- #gx-v2-shared-nav[data-tucked] .lab-tool{transition:visibility 0s .34s}
- #gx-v2-shared-nav #lab-top svg{transition:transform .38s cubic-bezier(.2,.88,.26,1.13)}
+@media(prefers-reduced-motion:no-preference){ #gx-v2-shared-nav #lab-top svg{transition:transform .38s cubic-bezier(.2,.88,.26,1.13)}
 }
 #gx-v2-shared-nav #lab-top[data-back]{visibility:visible;opacity:1;transform:none;color:var(--lab-ink);pointer-events:auto}
 #gx-v2-shared-nav #lab-top[data-back] svg{transform:rotate(180deg)}
@@ -202,6 +190,36 @@ body:has(#gx-v2-shared-nav[data-find]) #floating-cart{visibility:hidden!importan
  @keyframes lfOpen{from{clip-path:inset(0 calc(100% - 58px) 0 0 round 30px)}to{clip-path:inset(-500px -10px -8px -10px round 30px)}}
 }
 #gx-catalog-all-head .lab-compare-launch{margin:12px auto 2px}
+#gx-v2-shared-nav{transform:translate3d(0,0,0)}
+#gx-v2-shared-nav[data-tucked]{transform:translate3d(0,155px,0);opacity:0}
+#gx-v2-shared-nav[data-rest],#gx-v2-shared-nav[data-rest] .lab-tool{visibility:hidden!important}
+#view-catalogo #gx-catalog-all-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+#gx-catalog-all-head h3{flex:0 0 100%}
+#view-catalogo #gx-catalog-all-head button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;background:#ffffff10;color:#d0d6df;font:500 clamp(11px,3.25vw,13px) Poppins,sans-serif;border:none;padding:5px clamp(9px,3vw,15px);margin:4px 0;min-height:46px;border-radius:32px}
+#view-catalogo #gx-catalog-all-head :is(.lab-compare-launch,#lab-sort[aria-pressed=true]){color:#a9ebee}
+#view-catalogo #gx-catalog-all-head #lab-sort[aria-pressed=true]{background:#80ffff24}
+#lab-compare[data-duos] :is(.lc-tip,.lc-grid,.lc-total,.lc-note){display:none}
+.lc-modes:not([hidden]){display:flex;padding:4px;background:#ffffff0b;border-radius:30px;margin:0 auto 14px;max-width:355px}
+#lab-compare .lc-modes button{flex:1;color:#c4cbd6;font-size:13px;font-weight:550;background:transparent;min-height:42px;border-radius:26px}
+#lab-compare .lc-modes button[aria-pressed=true]{background:#ffffff15;color:var(--lab-ink)}
+.lc-duos label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;font-weight:500;padding:8px}
+.lc-duos output{font-size:25px;color:var(--lab-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.lc-duos input{width:100%;height:44px;accent-color:var(--lab-ink);margin:0}
+.lc-duos p,.lc-duos small{display:block;margin:0 8px 10px;font-size:12px;color:#bec3cc}
+.lc-list{overflow:auto;max-height:34dvh;overscroll-behavior:contain;margin-bottom:14px;background:#ffffff08;border-radius:22px}
+#lab-compare .lc-list button{display:flex;align-items:center;width:100%;background:transparent;color:inherit;text-align:left;padding:14px 12px;font-size:13px;gap:10px}
+#lab-compare .lc-list button+button{border-top:1px solid #ffffff0e}
+#lab-compare .lc-list button:active{background:#ffffff12}
+.lc-list img{width:30px;height:30px;border-radius:10px;object-fit:cover}
+.lc-list img+img{margin-left:-20px;transform:translateY(5px)}
+.lc-list span{display:block;overflow-wrap:anywhere}
+.lc-list strong{margin-left:auto;color:var(--lab-ink);font-size:15px}
+#lab-compare[data-duos] .lc-list{height:clamp(92px,calc(94dvh - 370px),34dvh)}
+@media(prefers-reduced-motion:no-preference){
+ #lab-compare .lc-modes button,#lab-sort{transition:background-color .22s,color .22s}
+ #lab-compare .lc-duos:not([hidden]){animation:labDuoIn .25s ease-out}
+ @keyframes labDuoIn{from{opacity:.3;transform:translateY(6px)}}
+}
 
 </style></head>
 <body class="no-scroll">
@@ -2060,7 +2078,19 @@ buttons.forEach((b,i)=>{
 });
 const hint=document.createElement('span');hint.className='dock-hint';hint.hidden=true;host.append(hint);
 let pointer,blockUntil=0,previous=Math.max(0,scrollY),travel=0;
-function showDock(){host.removeAttribute('data-tucked');travel=0;previous=Math.max(0,scrollY)}
+let glide;
+function moveDock(hide){
+ if(hide===host.hasAttribute('data-tucked'))return;
+ const style=getComputedStyle(host),start={transform:style.transform,opacity:style.opacity};
+ glide?.cancel();
+ host.inert=hide;host.toggleAttribute('data-tucked',hide);host.removeAttribute('data-rest');
+ const settle=()=>host.toggleAttribute('data-rest',hide);
+ if(reduced.matches||!host.animate){settle();return}
+ const end={transform:hide?'translate3d(0,155px,0)':'translate3d(0,0,0)',opacity:hide?0:1};
+ const run=glide=host.animate([start,end],{duration:hide?310:360,easing:hide?'cubic-bezier(.33,.04,.55,1)':'cubic-bezier(.21,.67,.27,1)'});
+ run.onfinish=()=>{if(glide===run){settle();glide=null}}
+}
+function showDock(){moveDock(false);travel=0;previous=Math.max(0,scrollY)}
 function resetPointer(){
  pointer=null;for(const k of ['--slide','--stretch','--squash'])nav.style.removeProperty(k);nav.removeAttribute('data-sliding');
  buttons.forEach(b=>{b.removeAttribute('data-preview');b.style.removeProperty('--lift');b.style.removeProperty('--grow')});hint.hidden=true
@@ -2121,8 +2151,8 @@ function track(){
  if(y<36||pending||!form.hidden){showDock();return}
  if(!dy||pointer||owner)return;
  travel=Math.sign(dy)===Math.sign(travel)?travel+dy:dy;
- if(travel>38){host.setAttribute('data-tucked','');travel=0}
- else if(travel< -19)showDock()
+ if(travel>44&&!host.hasAttribute('data-tucked')){moveDock(true);travel=0}
+ else if(travel< -23&&host.hasAttribute('data-tucked'))showDock()
 }
 window.addEventListener('scroll',track,{passive:true});
 window.addEventListener('pageshow',showDock);
@@ -2146,6 +2176,88 @@ const launches=['gx-orbit','view-catalogo'].map((key,i)=>{
  if(i)id("gx-catalog-all-head").append(b);else id(key).append(b);
  b.onclick=()=>open(b);return b
 });
+const catalog=id('catalog-container'),sort=document.createElement('button');
+sort.type='button';sort.id='lab-sort';sort.setAttribute('aria-label','Ordenar por menor precio disponible');
+sort.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8M3 10h5M3 15h2M15 4v12m-3-3 3 3 3-3"/></svg>Menor precio';
+id('gx-catalog-all-head').append(sort);
+let sorted=false;
+function order(animate=false){
+ const cards=[...catalog.querySelectorAll('.brand-card')],prices=new Map();
+ for(const x of items)if(x.p.disponibles>0&&!prices.has(x.g.id))prices.set(x.g.id,x.price);
+ const rows=cards.map(c=>({c,cost:prices.get(c.id.slice(11))??Infinity,y:animate?c.getBoundingClientRect().top:0}));
+ sort.setAttribute('aria-pressed',String(sorted));
+ if(sorted)rows.sort((a,b)=>a.cost-b.cost);
+ rows.forEach(({c,cost},i)=>{
+  c.style.order=sorted?String(i):'';
+  const label=c.querySelector('.brand-price-start'),v=Number.isFinite(cost)?'Desde '+money(cost):'Agotado';
+  if(label&&label.textContent!==v)label.textContent=v
+ });
+ if(animate&&!reduced.matches){
+  const deltas=rows.map(({c,y})=>y-c.getBoundingClientRect().top);
+  rows.forEach(({c},i)=>{
+   c._labMove?.cancel();
+   if(deltas[i])c._labMove=fx(c,[{translate:'0 '+deltas[i]+'px'},{translate:'0 0'}],390)
+  })
+ }
+}
+sort.onclick=()=>{sorted=!sorted;order(true)};
+const mode=document.createElement('div'),duos=document.createElement('section');
+mode.className='lc-modes';
+mode.innerHTML='<button type="button">Comparar</button><button type="button">Armar un dúo</button>';
+duos.className='lc-duos';duos.hidden=true;
+duos.innerHTML='<label>Presupuesto para dos <output></output><input type="range" min="0" step="1" aria-label="Presupuesto para dos"></label><p role="status"></p><div class="lc-list"></div><small>Precios por separado, sin promociones ni descuentos. Toca un par para comparar sus planes.</small>';
+q('.lc-tip').before(mode,duos);
+const slider=duos.querySelector('input'),list=duos.querySelector('div');
+let pairs=[],limits=[],cap=null;
+function buildPairs(){
+ const pool=items.filter(x=>x.p.disponibles>0&&!/\+\s+\w|\bcombo\b/i.test(x.p.nombre));
+ pairs=[];
+ pool.forEach((a,i)=>pool.slice(i+1).forEach(b=>{
+  if(a.g.id!==b.g.id)pairs.push({a,b,cost:Math.round((a.price+b.price)*100)/100})
+ }));
+ pairs.sort((x,y)=>x.cost-y.cost);
+ limits=[...new Set(pairs.map(x=>x.cost))];
+ mode.hidden=!pairs.length;
+ if(mode.hidden||!d.open)switchMode(false);
+ if(!pairs.length)return;
+ slider.max=limits.length-1;slider.disabled=limits.length===1;
+ slider.value=Math.max(0,limits.findLastIndex(n=>n<=(cap??150)));
+ if(!duos.hidden)displayPairs()
+}
+function displayPairs(){
+ cap=limits[+slider.value];if(cap==null)return;
+ slider.setAttribute('aria-valuetext',money(cap));
+ duos.querySelector('output').textContent=money(cap);
+ const matches=pairs.filter(x=>x.cost<=cap);
+ duos.querySelector('p').textContent=matches.length===1?'1 combinación disponible':matches.length+' combinaciones disponibles';
+ list.replaceChildren(...matches.map(({a,b,cost})=>{
+  const row=document.createElement('button'),names=document.createElement('span'),total=document.createElement('strong');
+  for(const x of [a,b]){
+   const img=new Image();img.alt='';img.src=x.g.img;row.append(img);
+   const line=document.createElement('span');line.textContent=x.p.nombre;names.append(line)
+  }
+  total.textContent=money(cost);row.append(names,total);
+  row.onclick=()=>{
+   refresh();
+   const fresh=pairs.find(x=>x.a.key===a.key&&x.b.key===b.key&&x.cost===cost);
+   if(!fresh||cost>cap||!d.open)return;
+   selected=[fresh.a,fresh.b];switchMode(false);render();mode.firstChild.focus({preventScroll:true})
+  };
+  return row
+ }));
+ list.scrollTop=0
+}
+function switchMode(on){
+ duos.hidden=!on;
+ mode.lastChild.setAttribute('aria-pressed',String(on));mode.firstChild.setAttribute('aria-pressed',String(!on));
+ d.toggleAttribute('data-duos',on);
+ if(on)displayPairs();
+ d.scrollTop=0
+}
+mode.firstChild.onclick=()=>switchMode(false);
+mode.lastChild.onclick=()=>switchMode(true);
+slider.oninput=displayPairs;
+
 function records(){
  return Object.values(window.catalogGroups||{}).flatMap(g=>g.plans.map((p,n)=>({g,p,n,key:g.id+'|'+p.nombre,price:+p.precio})))
  .filter(x=>x.p.precio!=null&&Number.isFinite(x.price)&&x.price>=0&&id('brand-card-'+x.g.id))
@@ -2170,7 +2282,7 @@ function refresh(){
   const updated=previous.map(k=>items.find(x=>x.key===k));
   if(updated.some(x=>!x))dismiss();else{selected=updated;render()}
  }
- signature=sig
+ if(sig!==signature){order();buildPairs()}signature=sig
 }
 function textFor(x){
  const own=String(x.p.beneficios||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
@@ -2246,7 +2358,7 @@ function render(changed=-1,dir=1){
 }
 function open(b){
  refresh();if(items.length<2||d.open)return;
- source=b;selected=pair(b===launches[0]?current():items[0]);d.showModal();d.scrollTop=0;render();
+ switchMode(false);source=b;selected=pair(b===launches[0]?current():items[0]);d.showModal();d.scrollTop=0;render();
  
  const icons=b.querySelectorAll('img');
  cards.forEach((card,i)=>{
@@ -2291,7 +2403,7 @@ handle.onpointerdown=e=>{if(e.target.closest('button')||!e.isPrimary)return;drag
 handle.onpointermove=e=>{if(drag!==null&&!reduced.matches)d.style.transform='translateY('+Math.max(0,e.clientY-drag)+'px)'};
 handle.onpointerup=e=>{if(drag!==null&&e.clientY-drag>75)dismiss();else handle.onpointercancel();drag=null};
 handle.onpointercancel=()=>{drag=null;const old=d.style.transform;d.style.transform='';if(old)fx(d,[{transform:old},{transform:'none'}],190)};
-new MutationObserver(refresh).observe(id('catalog-container'),{childList:true});
+new MutationObserver(()=>{refresh();order()}).observe(id('catalog-container'),{childList:true});
 new MutationObserver(refresh).observe(id('gx-orbit').querySelector('.go-rail'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
 refresh()
 })();
