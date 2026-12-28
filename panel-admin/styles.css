@@ -520,3 +520,23 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
  .gx-spot{font-size:14px}.gx-inbox .gx-filter{grid-template-columns:1fr}
  .gx-tasks>.priority-item{grid-template-columns:32px minmax(0,1fr) 16px}
 }
+
+/* Admin 4 · Expediente y acciones en móvil */
+.gx-actions{margin-block:8px 16px}
+.gx-actions>summary{cursor:pointer;color:var(--accent);padding:14px 0;min-height:48px;font-size:15px;font-weight:550}
+.gx-actions .tool-row,.gx-case .tool-row,.gx-inbox .notice-item,.suggested-action .tool-row{min-height:48px;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.gx-inbox .gx-entry>label{min-width:36px;justify-content:center;align-self:stretch}
+.gx-inbox .gx-entry{gap:4px}
+.gx-inbox .notice-item>span:last-child{flex:1}
+.gx-inbox .gx-bar button{max-width:100%;font-variant-numeric:tabular-nums}
+.gx-inbox [data-options] input[type=time]{min-width:0;max-width:100%;box-sizing:border-box}
+.gx-inbox .gx-meta{font-variant-numeric:tabular-nums}
+.gx-today .activity-row p,.gx-today .focus-note p,.gx-today .gx-spot span{overflow-wrap:anywhere;min-width:0}
+.gx-today .gx-spot svg{flex:none}
+@media(max-width:380px){
+ .gx-inbox .gx-entry .item-icon{display:none}
+ .gx-inbox .gx-bar button{padding-inline:10px}
+ .gx-buckets button{grid-template-columns:minmax(0,1fr) auto}
+ .gx-buckets button b{font-size:18px}
+ .gx-buckets button svg{width:16px}
+}
