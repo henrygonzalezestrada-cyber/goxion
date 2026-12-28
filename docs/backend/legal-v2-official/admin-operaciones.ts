@@ -51,10 +51,21 @@ function subscriptionValid(s:any) {
 }
 
 const gxDevices="gx_admin_dispositivos_v1",gxJobs="gx_admin_envios_v1",gxFeed="gx_admin_avisos_v1";
-async function gxSend(d:any,payload:any){
+const gxQA=Deno.env.get("SUPABASE_URL")==="https://nsvybyvvdpdgbgtvydfb.supabase.co";
+async function gxKeys(sb:any){
+ if(!gxQA)return {publicKey:Deno.env.get("GX_ADMIN_VAPID_PUBLIC"),privateKey:Deno.env.get("GX_ADMIN_VAPID_PRIVATE")};
+ const read=await sb.rpc("gx_admin_qa_vapid",{nuevo:null});
+ if(read.error)throw Error("Configuración de avisos no disponible");
+ if(read.data)return read.data;
+ const {default:push}=await import("npm:web-push@3.6.7");
+ const result=await sb.rpc("gx_admin_qa_vapid",{nuevo:push.generateVAPIDKeys()});
+ if(result.error||!result.data)throw Error("No se pudo preparar el envío");
+ return result.data;
+}
+async function gxSend(sb:any,d:any,payload:any){
  const sub={endpoint:d.endpoint,keys:d.claves};
  if(!subscriptionValid(sub))return 410;
- const publicKey=Deno.env.get("GX_ADMIN_VAPID_PUBLIC"),privateKey=Deno.env.get("GX_ADMIN_VAPID_PRIVATE");
+ const {publicKey,privateKey}=await gxKeys(sb);
  if(!publicKey||!privateKey)return 503;
  try{
   const {default:push}=await import("npm:web-push@3.6.7");
@@ -92,7 +103,7 @@ async function gxDispatch(sb:any){
   }
   if(discard.length)await remove(discard);
   if(!send.length)return;
-  const code=await gxSend(d,{id:send.length===1?send[0].id:null,count:send.length,urgent:send.some((x:any)=>x.prioridad===1),badge:badge.count});
+  const code=await gxSend(sb,d,{id:send.length===1?send[0].id:null,count:send.length,urgent:send.some((x:any)=>x.prioridad===1),badge:badge.count});
   if(code===410||code===404)await sb.from(gxDevices).delete().eq("id",d.id);
   else if(code>=200&&code!==408&&code!==429&&code<500)await remove(send.map(x=>x.id));
  }));
@@ -119,7 +130,7 @@ async function gxAdminFeed(sb:any,accion:string,d:any){
   if(q.error)throw q.error;
   return res({ok:true,afectados:q.data.length,eliminadas:q.data.length});
  }
- if(accion==="avisos_clave")return res({ok:true,clave:Deno.env.get("GX_ADMIN_VAPID_PRIVATE")?Deno.env.get("GX_ADMIN_VAPID_PUBLIC"):null});
+ if(accion==="avisos_clave"){const keys=await gxKeys(sb);return res({ok:true,clave:keys.privateKey?keys.publicKey:null})}
  if(accion==="avisos_alta"){
   const p=d.preferencias;
   if(!subscriptionValid(d.sub)||![1,2,3].includes(p?.max)||!Array.isArray(p?.tipos)||p.tipos.length<1||p.tipos.length>4||
@@ -135,7 +146,7 @@ async function gxAdminFeed(sb:any,accion:string,d:any){
  const row=await sb.from(gxDevices).select("*").eq("id",d.id).maybeSingle();
  if(row.error)throw row.error;
  if(!row.data||row.data.vence<=new Date().toISOString())return res({ok:false,error:"Activa los avisos en este dispositivo."},409);
- const status=await gxSend(row.data,{test:true,count:1});
+ const status=await gxSend(sb,row.data,{test:true,count:1});
  return status>=200&&status<300?res({ok:true}):res({ok:false,error:"No se confirmó el envío. Revisa los permisos."},409);
 }
 
@@ -144,7 +155,15 @@ Deno.serve(async(req)=>{
   if(req.method!=="POST")return res({ok:false,error:"Método no permitido"},405);
   try{
     const hook=req.headers.get("X-GX-Dispatch");
-    if(hook&&hook.length>=32&&hook===Deno.env.get("GX_ADMIN_DISPATCH_TOKEN")){
+    if(hook&&gxQA){
+     if(!/^[a-f0-9]{64}$/.test(hook))return res({ok:false},401);
+     const qa=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
+     const verified=await qa.rpc("gx_admin_qa_autorizar",{candidato:hook});
+     if(verified.error||verified.data!==true)return res({ok:false},401);
+     await gxKeys(qa);
+     return await gxDispatch(qa);
+    }
+    if(!gxQA&&hook&&hook.length>=32&&hook===Deno.env.get("GX_ADMIN_DISPATCH_TOKEN")){
      return await gxDispatch(createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}}));
     }
     if(!(await auth(req)))return res({ok:false,error:"Sesión administrativa inválida o expirada"},401);
