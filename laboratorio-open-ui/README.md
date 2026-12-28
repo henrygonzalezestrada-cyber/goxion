@@ -1,0 +1,44 @@
+# GOXION · Registro del laboratorio Open UI
+
+28 de diciembre de 2026 · Mi Espacio e Index
+
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=11) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+
+Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
+
+## Aprobación explícita para conservar
+
+| Elemento | Comportamiento que se debe mantener |
+| --- | --- |
+| Navegación | Cápsula inferior compacta de cristal neutro, contorno tenue e iconos lineales que se rellenan al activarse. Inicio, Catálogo y Soporte en ese orden. Sin subrayado. |
+| Interacción | Tocar o deslizar entre iconos. Elasticidad horizontal. Salida por abajo, retorno al invertir el gesto desde donde se encuentre, sin rebote vertical ni restos visibles. Respetar movimiento reducido. |
+| Controles laterales | Conservar proporciones aprobadas de lupa y flecha. La flecha sube y cambia de dirección para regresar al punto anterior. Sin otra fila flotante. |
+| Comparación | Conservar el acceso con dos logotipos y el comparador de dos planes independientes con precios, diferencia, beneficios y acceso al plan. Mantenerlo también en el catálogo con sesión. |
+
+## V10 · Conjunto bien recibido, pendiente de validar al trasladar
+
+- Mantener la posición por pestaña dentro de la sesión y los atajos de la pestaña activa. Probar Historial → Catálogo → Historial con y sin sesión donde corresponda.
+- Una fila con Comparar planes y Filtros. Mostrar solo las opciones disponibles para el visitante o cliente. Orden original, menor precio disponible y alfabético. Restablecer y aplicar, con contador de filtros.
+- Mantener una sola lupa que se expande hacia arriba. Probar teclado, resultados, cierre y restauración del desplazamiento en Safari. Buscar por nombre o precio máximo, por ejemplo $90.
+- Recordar hasta seis planes en memoria. Limpiar al cambiar de sesión. En Catálogo, iniciar la comparación con los dos últimos disponibles. En portada, partir de la plataforma destacada.
+- Ocultar Descubre más cuando está vacío. Calcular el precio inicial exclusivamente a partir de planes disponibles.
+
+## Descartado
+
+Luces añadidas, barra de ubicación, doble lupa, botón flotante de retorno con texto, icono de pausa, fijar un plan con estrella y Armar un dúo. No recuperar estas variantes de versiones antiguas.
+
+## V11 · Index en evaluación
+
+Entrar desde Mi Espacio → Ver cuenta. El botón Ir a sección abre los apartados disponibles. Mis pagos permite pasar entre periodos registrados con flechas o deslizando sobre los movimientos. El enlace del periodo abre Documentos y selecciona el mes si existe. El cliente decide cuándo preparar y descargar el PDF.
+
+La navegación local usa cuenta.js con el contrato de transición B y una marca de retorno separada. index.html y preview/integracion-b2/index.html conservan las dos rutas que valida index3-live.js. Ambas usan la misma interfaz y los controladores oficiales. Mantener sincronizados los cambios en las dos entradas. No alterar permisos, consultas de saldo, importes, prórrogas o acreditaciones.
+
+## Traslado futuro
+
+1. Partir de la última versión oficial y separar las mejoras visuales aprobadas del enrutamiento de este laboratorio. Evitar copiar HTML completos o bases de rutas del experimento.
+2. Integrar primero navegación y catálogo en el espejo habitual tras autorización. Comprobar gestos, foco, teclado, carrito, planes agotados y cambio de sesión. Revisar Index por separado solo si se aprueba.
+3. Antes de publicar, guardar referencia de reversión y obtener autorización expresa. Registrar versión y fecha de cierre en el histórico oficial. Hasta entonces, conservar este registro dentro del laboratorio.
+
+### Comprobación de V11
+
+Pruebas locales con sesiones simuladas y respuestas interceptadas. Se probó consultar noviembre desde diciembre en ambas rutas, volver de multifecha a Mi Espacio y recorrer dos meses mediante gestos. Ante un octubre ausente del listado, se verificó que el selector quedara sin periodo y Preparar PDF se desactivara. El navegador de pruebas omitió la transición visual entre páginas y completó la navegación. Falta evaluar la sensación en Safari con un iPhone. No se hicieron pagos, solicitudes reales ni descargas de documentos de clientes.
