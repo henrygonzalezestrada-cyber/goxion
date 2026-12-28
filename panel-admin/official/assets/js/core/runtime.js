@@ -1,7 +1,8 @@
 (() => {
   if (window.GOXION_CORE) return;
 
-  const SUPABASE_ORIGIN = 'https://hmpevcwodcgbkviarfic.supabase.co';
+  const qa = document.documentElement.dataset.adminEnv === "aceptacion";
+  const SUPABASE_ORIGIN = qa ? "https://nsvybyvvdpdgbgtvydfb.supabase.co" : 'https://hmpevcwodcgbkviarfic.supabase.co';
 
   const ENDPOINTS = Object.freeze({
     'acciones-financieras': 'acciones-financieras',
@@ -40,7 +41,7 @@
 
   const STORAGE = Object.freeze({
     CLIENT_TOKEN: 'goxion_client_token',
-    ADMIN_TOKEN: 'GOXION_ADMIN_TOKEN',
+    ADMIN_TOKEN: qa ? 'GOXION_ADMIN_QA_TOKEN' : 'GOXION_ADMIN_TOKEN',
   });
 
   const BUSINESS = Object.freeze({});
@@ -50,7 +51,8 @@
   const endpoint = (name) => {
     const slug = ENDPOINTS[name] || String(name || '').trim();
     if (!slug) throw new Error('Endpoint GOXION no definido.');
-    return SUPABASE_ORIGIN + '/functions/v1/' + slug;
+    const routes={'admin-acciones':'admin4-acciones','admin-operaciones':'admin4-operaciones','notificar-goxion':'admin4-notificar'};
+    return SUPABASE_ORIGIN + '/functions/v1/' + (qa&&Object.hasOwn(routes,slug)?routes[slug]:slug);
   };
 
   const parseJSON = async (response) => {

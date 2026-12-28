@@ -31,9 +31,9 @@ for(const name of ['login-admin','admin-acciones','admin-operaciones']){
  const js=stripTypeScriptTypes(source.replace(/^import .*$/gm,''));
  new Function('Deno','createClient','fetch',js)({env:{get:k=>env[k]},serve:fn=>handlers.set(name,fn)},()=>db,()=>{throw Error('Sin red')});
 }
-const dispatch=async(url,init)=>handlers.get(url.split('/').pop())(new Request(url,init));
+const dispatch=async(url,init)=>handlers.get(url.split('/').pop().replace(/^admin4-/,'admin-'))(new Request(url,init));
 const panel=read('panel-admin/app.js');
-const api=panel.slice(panel.indexOf('async function bn('),panel.indexOf('async function go(e,t){let n=await bn("login-admin"'));
+const api='const gxMirror=true;'+panel.slice(panel.indexOf('const gxRoute='),panel.indexOf('var vn="')>=0?panel.indexOf('var vn="'):panel.indexOf('var vn=gxMirror'))+panel.slice(panel.indexOf('async function bn('),panel.indexOf('async function go(e,t){let n=await bn("login-admin"'));
 let session='';
 const {bn,ae}=new Function('hn','Ns','fetch',api+';return {bn,ae}')( ()=>session,env.SUPABASE_URL,dispatch);
 const login=await bn('login-admin',{usuario:env.ADMIN_USER,password:env.ADMIN_PASSWORD},{login:true});

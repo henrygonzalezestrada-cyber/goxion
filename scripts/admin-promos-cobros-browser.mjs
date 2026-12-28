@@ -309,7 +309,7 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.qaReminderClipboard.drafts),[noPhoneText]);
   await page.evaluate(()=>window.qaReminderClipboard.deny=true);
   await copy.click();
-  await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el texto para copiarlo.',{exact:true}).waitFor();
+  await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el mensaje y elige Copiar.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>getSelection().getRangeAt(0).cloneContents().textContent),noPhoneText);
   await reopen(reminderPhone,'reminder');
   await copy.waitFor({timeout:20000});
