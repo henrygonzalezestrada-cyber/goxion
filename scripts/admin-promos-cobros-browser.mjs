@@ -19,7 +19,8 @@ const period=today.slice(0,7)+'-01',prev=new Date(Date.parse(period+'T12:00:00Z'
 const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].map(([d,p,a,c,m],i)=>({cargo_id:uid(20+i),ciclo_id:p===prev?uid(30):uid(31),acceso_id:uid(40+a),cliente_servicio_id:contract,periodo:p,vence:day(d),base_centavos:4900,principal_centavos:4900,total_centavos:c,mora_centavos:m,descuento_centavos:0,descuento_total_centavos:0,pagado:false,ordinal:a,servicio:'Vix Premium (x2)'}));
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
 const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
-const reminderStatement=client=>({...monthly,cliente_id:client,estado:'vencido',dias_atraso:1,fecha_vencimiento:day(-1)});
+let reminderAmount=45;
+const reminderStatement=client=>({...monthly,...(client===reminderNoPhone?{total_actual:reminderAmount,subtotal:reminderAmount,total_pendiente_centavos:reminderAmount*100}:{}),cliente_id:client,estado:'vencido',dias_atraso:1,fecha_vencimiento:day(-1)});
 const reminderClient=(id,nombre,telefono_normalizado)=>({id,nombre,folio:'QA-'+id.slice(-2),estado:'pendiente',dia_pago:Number(day(-1).slice(-2)),periodo_pendiente:period,telefono_normalizado});
 const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
 // Add-ons still use the monthly acquisition flow, unlike prepaid fixed-price packages.
@@ -330,13 +331,29 @@ try{
   const noPhoneText=await draft.textContent();
   assert.match(noPhoneText,/Nora.*\$45/s);
   assert.equal(await wa.count(),0);
+  // Una actualización de fondo no debe invalidar el recordatorio de esta cuenta.
+  const syncReminder=()=>Promise.all([
+   page.waitForResponse(r=>r.url().endsWith('/admin4-operaciones')&&r.request().method()==='POST'&&r.request().postDataJSON()?.accion==='avisos_listar',{timeout:12000}),
+   page.evaluate(()=>window.dispatchEvent(new CustomEvent('goxion:realtime',{detail:{scope:'resync'}})))
+  ]);
+  const beforeCopy=await draft.elementHandle();
+  await syncReminder();
   await copy.click();
+  assert.equal(await beforeCopy.evaluate(n=>n.isConnected),true);
   await dlg.getByText('Mensaje copiado.',{exact:true}).waitFor();
   assert.deepEqual(await page.evaluate(()=>window.qaReminderClipboard.drafts),[noPhoneText]);
   await page.evaluate(()=>window.qaReminderClipboard.deny=true);
   await copy.click();
   await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el mensaje y elige Copiar.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>getSelection().getRangeAt(0).cloneContents().textContent),noPhoneText);
+  // Un importe distinto sí requiere preparar el texto de nuevo, sin enviarlo.
+  reminderAmount=55;
+  await syncReminder();
+  await dlg.getByText('El recordatorio cambió. Revisa el mensaje actualizado.',{exact:true}).waitFor({timeout:15000});
+  assert.match(await draft.textContent(),/Nora.*\$55/s);
+  assert.deepEqual(await page.evaluate(()=>window.qaReminderClipboard.drafts),[noPhoneText]);
+  reminderAmount=45;
+  console.log('Recordatorio estable tras resincronizar y saldo actualizado antes de copiar OK');
   await reopen(reminderPhone,'reminder');
   await copy.waitFor({timeout:20000});
   const phoneText=await draft.textContent();

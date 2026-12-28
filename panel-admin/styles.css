@@ -578,3 +578,6 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 .gx-inbox .gx-entry>label{width:38px}
 @media(max-width:360px){.gx-inbox .gx-switch button{padding-inline:8px}.gx-inbox .gx-tools button,.gx-inbox .gx-quick button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.gx-inbox .gx-entry .notice-item{transition:none}}
+
+/* Mantener estable el espacio del resultado al copiar. */
+#detail .task-controls .gx-copy-status{display:block;min-height:2.8em;line-height:1.4;font-size:13px!important;margin:6px 0 0;overflow-wrap:anywhere}
