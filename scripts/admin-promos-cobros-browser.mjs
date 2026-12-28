@@ -27,7 +27,7 @@ const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',du
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  const feed=[1,2].map(i=>({id:uid(60+i),titulo:"Pedido de prueba "+i,mensaje:"Un título largo ".repeat(9),tipo:"pedidos",cliente_id:id,referencia:"pedido-"+i,created_at:new Date().toISOString(),leida:false,prioridad:i}));
+  const feed=[1,2].map(i=>({id:uid(60+i),titulo:"\u{1f514} Pedido de prueba "+i,mensaje:"Un título largo ".repeat(9),tipo:"pedidos",cliente_id:id,referencia:"pedido-"+i,created_at:new Date().toISOString(),leida:false,prioridad:i}));
   const orders=feed.map(n=>({aviso_id:n.id,referencia:n.referencia,cliente_id:id,creado_en:n.created_at}));
   const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
   const altas=[],calendarios=[],created=new Map(),confirmed=new Map();
@@ -43,7 +43,16 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
-   if(action==='avisos_listar')return json({ok:true,avisos:feed,pedidos:orders});
+   if(action==='avisos_listar')return json({ok:true,avisos:feed,pedidos:orders,corte:new Date().toISOString(),leidos:feed.filter(n=>n.leida&&!n.eliminado).length,sin_leer:feed.filter(n=>!n.leida&&!n.eliminado).length});
+   if(action==='avisos_entrada'){
+    const batch=new Date().toISOString();let afectados=0;
+    for(const n of feed){
+     if(data.op==='leer'&&!n.eliminado&&!n.leida){n.leida=true;afectados++}
+     if(data.op==='limpiar'&&!n.eliminado&&n.leida){n.eliminado=batch;afectados++}
+     if(data.op==='deshacer'&&n.eliminado===data.corte){n.eliminado=null;afectados++}
+    }
+    return json({ok:true,afectados,deshacer:data.op==='limpiar'?batch:null});
+   }
    if(action==='avisos_editar'){
     for(const n of feed.filter(n=>data.ids.includes(n.id))){
      if(data.op==='eliminar')n.eliminado=new Date().toISOString();
@@ -126,6 +135,16 @@ try{
   const inbox=page.locator('.gx-inbox');
   await inbox.locator('.gx-entry').nth(1).waitFor();
   await checkLayout('.gx-inbox,.gx-entry,.gx-inbox .notice-item,.gx-inbox .gx-bar');
+  assert.equal(await inbox.locator('.gx-entry input,.gx-entry .item-icon').count(),0);
+  assert.equal(await inbox.locator('.gx-entry strong').first().innerText(),'Pedido de prueba 1');
+  await checkLayout('.gx-tools,.gx-quick,.gx-quick button');
+  const box=await inbox.locator('.notice-item').first().boundingBox();
+  await page.mouse.move(box.x+box.width-14,box.y+25);await page.mouse.down();
+  await page.mouse.move(box.x+12,box.y+25,{steps:12});await page.mouse.up();
+  await inbox.locator('[data-undo]').waitFor({timeout:5500});
+  assert.equal(await inbox.locator('.gx-entry').count(),1);
+  await inbox.locator('[data-undo]').click();await inbox.locator('.gx-entry').nth(1).waitFor();
+  await inbox.locator('[data-mode]').click();
   await inbox.locator('[data-select]').click();
   await inbox.locator('.gx-batch select').selectOption('eliminar');
   await inbox.locator('[data-apply]').click();
@@ -136,6 +155,13 @@ try{
   await inbox.locator('.gx-entry').nth(1).waitFor();
   await inbox.locator('[data-read]').click();
   await page.locator('#notice-dot').waitFor({state:'hidden'});
+  page.once('dialog',d=>d.accept());
+  await inbox.locator('[data-clean]').click();
+  await inbox.locator('[data-undo]').waitFor();
+  assert.equal(await inbox.locator('.gx-entry').count(),0);
+  await inbox.locator('[data-undo]').click();await inbox.locator('.gx-entry').nth(1).waitFor();
+  assert.equal(await inbox.locator('.gx-entry[data-unread=true]').count(),0);
+  console.log('Deslizar, seleccionar, limpiar leídas y deshacer OK');
   await page.locator('#close-dialog').click();
   console.log(bt.name(),width,'Inicio + dos pedidos distintos + papelera, restaurar, leer OK');
   await page.locator('a[href="#clientes"]:visible').first().click();

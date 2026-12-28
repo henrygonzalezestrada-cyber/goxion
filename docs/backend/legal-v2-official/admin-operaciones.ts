@@ -119,21 +119,37 @@ async function gxAdminFeed(sb:any,accion:string,d:any){
  }
  if(accion==="avisos_listar"){
   const stamp=new Date().toISOString();
-  const [result,orders,unread]=await Promise.all([
+  const [result,orders,unread,read]=await Promise.all([
    sb.from(gxFeed).select("*").order("created_at",{ascending:false}).order("id").range(0,499),
    sb.from("goxion_pedidos_v1").select("referencia,cliente_id,creado_en,revision_en,aviso_id",{count:"exact"}).is("entregado_en",null).order("creado_en").limit(500),
-   sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",false).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp)
+   sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",false).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp),
+   sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",true).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp)
   ]);
-  if(result.error||orders.error||unread.error)throw result.error||orders.error||unread.error;
-  return res({ok:true,avisos:result.data,pedidos:orders.data,pendientes:orders.count,sin_leer:unread.count});
+  if(result.error||orders.error||unread.error||read.error)throw result.error||orders.error||unread.error||read.error;
+  return res({ok:true,avisos:result.data,pedidos:orders.data,pendientes:orders.count,sin_leer:unread.count,leidos:read.count,corte:stamp});
+ }
+ if(accion==="avisos_entrada"){
+  // Alcance completo de Entrada. No afectar avisos posteriores a la vista ni otras carpetas.
+  const op=d.op,when=d.corte;
+  if(!["leer","limpiar","deshacer"].includes(op)||typeof when!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(when)||!Number.isFinite(Date.parse(when))||Date.parse(when)>Date.now()+5000)
+    return res({ok:false,error:"Actualiza la bandeja e inténtalo de nuevo."},400);
+  const stamp=new Date().toISOString();
+  const patch=op==="leer"?{leida:true}:{gx_eliminado:op==="limpiar"?stamp:null};
+  let q=sb.from("notificaciones_admin").update(patch,{count:"exact"});
+  if(op==="deshacer")q=q.eq("gx_eliminado",when);
+  else q=q.lte("created_at",when).eq("leida",op==="limpiar").is("gx_eliminado",null).eq("gx_archivado",false).or("gx_pospuesto.is.null,gx_pospuesto.lte."+when);
+  const result=await q;if(result.error)throw result.error;
+  return res({ok:true,afectados:result.count,deshacer:op==="limpiar"?stamp:null});
  }
  if(accion==="avisos_editar"||accion==="eliminar_notificaciones"){
   const op=accion==="eliminar_notificaciones"?"eliminar":String(d.op);
   const updates:Record<string,unknown>={leer:{leida:true},noleer:{leida:false},archivar:{gx_archivado:true,gx_pospuesto:null},
     devolver:{gx_archivado:false,gx_pospuesto:null},posponer:{gx_archivado:false,gx_pospuesto:new Date(Date.now()+3600000).toISOString()},
-    eliminar:{gx_eliminado:new Date().toISOString()},restaurar:{gx_eliminado:null},p1:{gx_prioridad:1},p2:{gx_prioridad:2},p3:{gx_prioridad:3},auto:{gx_prioridad:null}};
+    limpiar_visibles:{gx_eliminado:new Date().toISOString()},eliminar:{gx_eliminado:new Date().toISOString()},restaurar:{gx_eliminado:null},p1:{gx_prioridad:1},p2:{gx_prioridad:2},p3:{gx_prioridad:3},auto:{gx_prioridad:null}};
   if(!Array.isArray(d.ids)||!d.ids.length||d.ids.length>500||!Object.hasOwn(updates,op))return res({ok:false,error:"Revisa la selección."},400);
-  const q=await sb.from("notificaciones_admin").update(updates[op]).in("id",d.ids).select("id");
+  let edit=sb.from("notificaciones_admin").update(updates[op]).in("id",d.ids);
+  if(op==="limpiar_visibles")edit=edit.eq("leida",true).is("gx_eliminado",null);
+  const q=await edit.select("id");
   if(q.error)throw q.error;
   return res({ok:true,afectados:q.data.length,eliminadas:q.data.length});
  }

@@ -437,7 +437,7 @@ if(T==="add"){let R=x().find(z=>z.id===v("[name=service]").value),choice=v("[nam
 }
 var I=e=>document.querySelector(e),xe=e=>`<svg aria-hidden="true"><use href="#${e}"/></svg>`,st=e=>e==null?"Por conciliar":new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:Number.isInteger(e)?0:2,maximumFractionDigits:2}).format(e),Zr=()=>({clients:[],operations:[],notices:[],events:[],catalog:[],missing:[]}),we=Zr(),Ke=[],Ee=[],ct=[],es=[],We="locked",pe=0,Se=null,zi=null,zn="CLOSED",Tt=0,dt="",Ia=0,Rn=0,Pt=new Map,Vn=new Map,Oi=null,on=null,Ae=null,Un=null,qn=null,Le=null,nn=new Set,La=new Map,Y=null,me=null,On=!1,J={page:"inicio",filter:"todos",query:"",opFilter:"pendientes",selected:null,tab:"resumen"},Di=null,Gr,Na=[["inicio","home","Inicio"],["clientes","users","Clientes"],["operaciones","stack","Operaciones"],["gestion","grid","Gesti\xF3n"]],Vi={review:"Pago en revisi\xF3n",due:"Por vencer",late:"Pago vencido",good:"Al corriente",pending:"Pago pendiente",unknown:"Saldo por conciliar",suspended:"Suspendido"},jn=new Map,Oa=e=>jn.get(e)||[];function Zc(){jn=new Map;for(let e of qa().sort((t,n)=>Pa(t)-Pa(n)))jn.has(e.client)||jn.set(e.client,[]),jn.get(e.client).push(e)}function Pa(e){return e.kind==="cancel"&&e.approved?0:e.kind==="legal"?1:e.kind==="payment"||e.review?2:3}function Hn(e){return'<button class="tool-row client-priority" data-operation="'+h(e.id)+'"><span><strong>'+h(e.title)+"</strong>"+(e.service?"<small>"+h(e.service)+"</small>":"")+"</span>"+xe("chevron")+"</button>"}var qa=()=>Ee.filter(e=>!e.done),ee=()=>We==="live";function Me(e){I("#toast").textContent=e,I("#toast").classList.add("show"),clearTimeout(Gr),Gr=setTimeout(()=>I("#toast").classList.remove("show"),4500)}var ge=e=>Ke.find(t=>t.id===e),Hi=e=>{if(!e)return"";if(!/^\d{4}-\d{2}-\d{2}T/.test(e))return e;let t=new Date(e);return Number.isFinite(t.valueOf())?t.toLocaleString("es-MX",{timeZone:"America/Mexico_City",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""};function Da(e){e.reports&&e.operations.push(...ti(e.reports)),we=e,{clients:Ke,operations:Ee,notices:ct,events:es}=e;if(ee())void gxReadInbox()}function lt(e){return features.find(t=>t.id===e)?.title||""}function ts({amount},withCurrency=true){
  return amount==null?'<strong class="missing-amount">Por conciliar</strong>':`<span class="money-value">${h(st(amount))}</span>${withCurrency?"<small>MXN</small>":""}`;
-}function ns(e){let t=e?.due||!e?.accessLoaded&&!e?.dateError&&e?.previousDue;return t?he(t):e?.multi&&e?.accessLoaded?"Sin cargos pendientes":"Por confirmar"}function as(e){return!e.dates?.length&&!e.dateError&&!e.accessLoaded?'<p class="gx-loading" role="status"><span>Consultando fechas</span></p>':e.dates?.length?e.dates.map(t=>{let n=Ee.find(i=>i.kind==="extension"&&i.client===e.id&&i.charge===t.id&&!i.done),a=t.agreement||n?.agreedDate;return'<div class="access-date"><strong>'+h(t.name)+"</strong>"+vt("Vencimiento ordinario",t.regular)+(a?vt("Fecha pactada",a):"")+(t.review||n?.review?'<small class="access-review">Comprobante en revisi\xF3n</small>':n?"<small>Pr\xF3rroga vencida \xB7 revisar manualmente</small>":"")+"</div>"}).join(""):'<p class="detail-note">'+(e.dateError?"No se pudieron verificar las fechas.":e.accessLoaded?"Sin fechas individuales confirmadas.":"Consultando fechas de los accesos\u2026")+"</p>"}function vt(e,t){return'<div class="detail-row"><span>'+h(e)+"</span><b>"+h(he(t))+"</b></div>"}function Gi(e,listBalance=null){let t=Oa(e.id)[0];const balance=listBalance&&typeof listBalance==="object"?listBalance:gxAdminBalance(e);return`<article class="client-card" data-key="client-${h(e.id)}" data-status="${h(e.status)}"><div class="client-top"><div class="avatar">${h(e.initials)}</div><div class="identity"><h3>${h(e.name)}</h3><small>${h(e.folio)}</small></div></div><span class="status ${h(e.status)}">${h(Vi[e.status])}</span><div class="amount">${ts(balance)}</div>${balance.label!=="Saldo"?'<small class="client-meta">'+h(balance.label)+"</small>":""}<p class="client-meta">${e.agreement?"Fecha pactada":"Pr\xF3ximo vencimiento"} \xB7 <b>${h(ns(e))}</b></p><div class="services">${gxCompactServiceNames(e.services).map(n=>`<span class="service">${h(n)}</span>`).join("")||"<small>Sin servicios activos</small>"}</div>${t?`${Hn(t)}`:""}<button class="card-action" data-key="client-action-${h(e.id)}" data-client="${h(e.id)}" aria-label="Abrir expediente de ${h(e.name)}"><span>${e.review?"Revisar pago":"Ver expediente"}</span>${xe("arrow")}</button></article>`}function is(e,t=!1){let n={report:["chat","Reporte"],payment:["receipt","Revisi\xF3n"],cancel:["clock","Cancelaci\xF3n"],registration:["chat","Registro"],support:["chat","Soporte"],extension:["clock","Pr\xF3rroga"]},[a,i]=n[e.kind]||n.support,o=e.kind==="extension"?e.review?"review":"late":e.kind;return`<button class="priority-item" data-key="operation-${h(e.id)}" data-operation="${h(e.id)}"><span class="item-icon ${h(o)}">${xe(a)}</span><span><span class="item-title">${h(e.title)}</span><span class="item-sub">${h(e.description)}${e.time?"<br>"+h(Hi(e.time)):""}</span></span>${t?`<span class="ops-tag">${e.done?"Revisado":i}</span>`:""}<span class="arrow">${xe("chevron")}</span></button>`}function Bi(){return we.missing?.length?`<p class="sync-warning" role="status">No se pudo completar la consulta de ${h(we.missing.join(", "))}. Los pendientes y sus totales son parciales.</p>`:""}let gxUnread=null,gxPendingCount=0,gxFeedFlight=null,gxNextSnooze=null,gxOrders=[],gxInboxData=null,gxReadVersion=0,gxReadError=false;
+}function ns(e){let t=e?.due||!e?.accessLoaded&&!e?.dateError&&e?.previousDue;return t?he(t):e?.multi&&e?.accessLoaded?"Sin cargos pendientes":"Por confirmar"}function as(e){return!e.dates?.length&&!e.dateError&&!e.accessLoaded?'<p class="gx-loading" role="status"><span>Consultando fechas</span></p>':e.dates?.length?e.dates.map(t=>{let n=Ee.find(i=>i.kind==="extension"&&i.client===e.id&&i.charge===t.id&&!i.done),a=t.agreement||n?.agreedDate;return'<div class="access-date"><strong>'+h(t.name)+"</strong>"+vt("Vencimiento ordinario",t.regular)+(a?vt("Fecha pactada",a):"")+(t.review||n?.review?'<small class="access-review">Comprobante en revisi\xF3n</small>':n?"<small>Pr\xF3rroga vencida \xB7 revisar manualmente</small>":"")+"</div>"}).join(""):'<p class="detail-note">'+(e.dateError?"No se pudieron verificar las fechas.":e.accessLoaded?"Sin fechas individuales confirmadas.":"Consultando fechas de los accesos\u2026")+"</p>"}function vt(e,t){return'<div class="detail-row"><span>'+h(e)+"</span><b>"+h(he(t))+"</b></div>"}function Gi(e,listBalance=null){let t=Oa(e.id)[0];const balance=listBalance&&typeof listBalance==="object"?listBalance:gxAdminBalance(e);return`<article class="client-card" data-key="client-${h(e.id)}" data-status="${h(e.status)}"><div class="client-top"><div class="avatar">${h(e.initials)}</div><div class="identity"><h3>${h(e.name)}</h3><small>${h(e.folio)}</small></div></div><span class="status ${h(e.status)}">${h(Vi[e.status])}</span><div class="amount">${ts(balance)}</div>${balance.label!=="Saldo"?'<small class="client-meta">'+h(balance.label)+"</small>":""}<p class="client-meta">${e.agreement?"Fecha pactada":"Pr\xF3ximo vencimiento"} \xB7 <b>${h(ns(e))}</b></p><div class="services">${gxCompactServiceNames(e.services).map(n=>`<span class="service">${h(n)}</span>`).join("")||"<small>Sin servicios activos</small>"}</div>${t?`${Hn(t)}`:""}<button class="card-action" data-key="client-action-${h(e.id)}" data-client="${h(e.id)}" aria-label="Abrir expediente de ${h(e.name)}"><span>${e.review?"Revisar pago":"Ver expediente"}</span>${xe("arrow")}</button></article>`}function is(e,t=!1){let n={report:["chat","Reporte"],payment:["receipt","Revisi\xF3n"],cancel:["clock","Cancelaci\xF3n"],registration:["chat","Registro"],support:["chat","Soporte"],extension:["clock","Pr\xF3rroga"]},[a,i]=n[e.kind]||n.support,o=e.kind==="extension"?e.review?"review":"late":e.kind;return`<button class="priority-item" data-key="operation-${h(e.id)}" data-operation="${h(e.id)}"><span class="item-icon ${h(o)}">${xe(a)}</span><span><span class="item-title">${h(e.title)}</span><span class="item-sub">${h(e.description)}${e.time?"<br>"+h(Hi(e.time)):""}</span></span>${t?`<span class="ops-tag">${e.done?"Revisado":i}</span>`:""}<span class="arrow">${xe("chevron")}</span></button>`}function Bi(){return we.missing?.length?`<p class="sync-warning" role="status">No se pudo completar la consulta de ${h(we.missing.join(", "))}. Los pendientes y sus totales son parciales.</p>`:""}let gxSnapshot=null,gxUnread=null,gxPendingCount=0,gxFeedFlight=null,gxNextSnooze=null,gxOrders=[],gxInboxData=null,gxReadVersion=0,gxReadError=false;
 function gxHomeRows(){
  const seen=new Set(),rows=[],byId=new Map((gxInboxData||[]).map(n=>[n.id,n]));
  for(const op of qa()){
@@ -602,6 +602,7 @@ async function gxReadInbox(){
   const data=r.avisos.map(v=>({id:v.id,type:v.tipo||"",text:v.titulo||"Aviso",sub:v.mensaje||"",reference:v.referencia||"",client:v.cliente_id||"",at:v.created_at,read:v.leida,p:v.prioridad,archived:v.archivado,deleted:v.eliminado,until:v.pospuesto,resolved:v.resuelto}));
   const changed=JSON.stringify(gxInboxData)!==JSON.stringify(data)||gxReadError;
   const ordersChanged=JSON.stringify(gxOrders)!==JSON.stringify(r.pedidos);
+  gxSnapshot=r.corte&&Number.isInteger(r.leidos)&&Number.isInteger(r.sin_leer)?{cut:r.corte,read:r.leidos,unread:r.sin_leer}:null;
   gxUnread=r.sin_leer??null;gxPendingCount=r.pendientes??r.pedidos.length;
   gxOrders=r.pedidos;gxInboxData=data;gxReadError=false;
   clearTimeout(gxNextSnooze);
@@ -632,31 +633,71 @@ async function gxReadInbox(){
 function gxSelect(key,label,options){
  return '<label>'+label+'<select data-filter="'+key+'">'+options.map(x=>'<option>'+h(x)+'</option>').join("")+'</select></label>';
 }
+function gxNoticeText(text){
+ const clean=String(text||"").replace(/^(?:[\s\u200d\ufe0f]|\p{Extended_Pictographic}|\p{Emoji_Modifier})+/u,"");
+ return clean||text;
+}
+function gxSwipe(row,button,remove){
+ let start=null,drag=false,skip=false;
+ const close=()=>{row.classList.remove("drag","reveal");button.style.removeProperty("transform")};
+ button.addEventListener("pointerdown",e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  row.parentElement.querySelectorAll(".reveal").forEach(r=>{if(r!==row)r.classList.remove("reveal")});
+  start={x:e.clientX,y:e.clientY,id:e.pointerId,offset:row.classList.contains("reveal")?86:0};drag=false;skip=false;
+ });
+ button.addEventListener("pointermove",e=>{
+  if(start?.id!==e.pointerId)return;
+  const dx=start.x-e.clientX,dy=Math.abs(start.y-e.clientY);
+  if(!drag&&dy>7&&dy>=Math.abs(dx)){start=null;return}
+  if(!drag&&(Math.abs(dx)<9||Math.abs(dx)<dy*1.3))return;
+  if(!drag){drag=true;skip=true;button.setPointerCapture(e.pointerId);row.classList.add("drag")}
+  button.style.transform="translateX(-"+Math.min(row.clientWidth,Math.max(0,start.offset+dx))+"px)";
+ });
+ button.addEventListener("pointercancel",()=>{start=null;close()});
+ button.addEventListener("pointerup",e=>{
+  if(start?.id!==e.pointerId)return;
+  const dx=start.x-e.clientX,offset=start.offset;start=null;
+  if(!drag)return;
+  close();
+  if(dx>Math.max(116,row.clientWidth*.56))remove();
+  else row.classList.toggle("reveal",offset+dx>38);
+ });
+ button.addEventListener("click",e=>{
+  if((skip&&e.detail)||row.classList.contains("reveal")){e.stopImmediatePropagation();e.preventDefault();skip=false;close()}
+ },true);
+}
 function Yi(){
  return '<section class="gx-inbox"><div class="gx-inbox-title"><h2 id="dialog-title">Notificaciones</h2></div>'+
- '<div class="gx-bar"><button data-all aria-pressed="true">Todas</button><button data-new aria-pressed="false">Sin leer</button><button data-update hidden>Actualizar</button></div>'+
- '<details data-options><summary>Filtros y carpetas</summary><div class="gx-filter">'+
+ '<div class="gx-tools"><div class="gx-switch"><button data-all aria-pressed="true">Todas</button><button data-new aria-pressed="false">Sin leer</button></div><button data-mode>Seleccionar</button></div>'+
+ '<div class="gx-quick"><button data-read>Marcar todas como leídas</button><button data-clean>Borrar leídas</button></div>'+
+ '<details class="gx-settings"><summary>Filtros y ajustes</summary><div class="gx-filter">'+
  gxSelect("folder","Carpeta",["Entrada","Pospuestos","Archivo","Papelera"])+gxSelect("cat","Tipo",["Todos","Pedidos","Pagos","Soporte","Otros"])+
  gxSelect("prio","Prioridad",["Todas","Urgente","Acción","Información"])+gxSelect("date","Antigüedad",["Cualquiera","Últimas 24 h","Últimos 7 días"])+
  gxSelect("state","Resolución",["Todas","Sin resolución registrada","Resueltas"])+
- '</div><label><input type="checkbox" data-group checked> Agrupar por asunto</label></details>'+
- '<details data-options data-device><summary>Avisos en este teléfono</summary></details>'+
- '<div class="gx-bar"><button data-select>Seleccionar todas</button><button data-read>Leer todas</button></div>'+
- '<div class="gx-batch" hidden><select aria-label="Acción para la selección"></select><button class="button" data-apply>Aplicar</button></div>'+
- '<p role="status" data-msg></p><button class="button" data-undo hidden>Deshacer eliminación</button><div data-feed></div></section>';
+ '</div><label><input type="checkbox" data-group checked> Agrupar por asunto</label>'+
+ '<details data-options data-device><summary>Avisos en este teléfono</summary></details></details>'+
+ '<button data-select hidden>Seleccionar todas</button><div class="gx-batch" hidden><select aria-label="Acción para la selección"></select><button class="button" data-apply>Aplicar</button></div>'+
+ '<div class="gx-feedback"><span role="status" data-msg></span><button data-update hidden>Actualizar</button><button data-undo hidden>Deshacer</button></div><div data-feed></div></section>';
 }
 function ls(){J.selected=null;Y={type:"notices"};me=null;ve(Yi());Ki()}
 function Ki(){
  const view=Y,root=I("#detail .gx-inbox"),q=k=>root.querySelector("[data-"+k+"]"),msg=q("msg"),batch=q("apply").parentElement,action=batch.querySelector("select");
- let gxWasLoaded=!!gxInboxData,data=gxFeedRows(),unread=false,rows=[],busy=false;
+ let gxWasLoaded=!!gxInboxData,data=gxFeedRows(),snapshot=gxSnapshot,unread=false,rows=[],busy=false,selecting=false;
  const selected=new Set(),priorities=["","Urgente","Acción","Información"];
  const field=k=>root.querySelector('[data-filter="'+k+'"]');
  const value=k=>field(k).value;
+ const whole=()=>value("folder")==="Entrada"&&!["cat","prio","date","state"].some(k=>field(k).selectedIndex);
+ const available=read=>whole()&&snapshot?snapshot[read?"read":"unread"]:rows.filter(n=>!!n.read===read).length;
  const sync=()=>{
   batch.hidden=!selected.size;q("apply").textContent="Aplicar a "+selected.size;
+  q("select").hidden=!selecting;q("mode").textContent=selecting?"Listo":"Seleccionar";
   q("select").textContent=selected.size&&selected.size===rows.length?"Quitar selección":"Seleccionar todas";
-  q("select").disabled=!rows.length||busy;q("read").disabled=busy||!rows.some(n=>!n.read);
-  q("read").textContent="Marcar leídas ("+rows.filter(n=>!n.read).length+")";
+  q("select").disabled=!rows.length||busy;q("mode").disabled=!selecting&&!rows.length;
+  q("read").parentElement.hidden=selecting||value("folder")==="Papelera";
+  q("read").disabled=busy||!available(false);q("clean").disabled=busy||!available(true);
+  q("clean").hidden=unread;
+  q("read").textContent=whole()?"Marcar todas como leídas":"Marcar visibles como leídas";
+  q("clean").textContent=whole()?"Borrar leídas":"Borrar leídas visibles";
  };
  function render(){
   selected.clear();const trash=value("folder")==="Papelera";
@@ -674,38 +715,59 @@ function Ki(){
   }
   const actions=trash?{restaurar:"Restaurar"}:{leer:"Marcar como leídas",noleer:"Marcar sin leer",...(value("folder")==="Entrada"?{}:{devolver:"Mover a entrada"}),archivar:"Archivar",posponer:"Posponer una hora",p1:"Prioridad urgente",p2:"Requiere acción",p3:"Informativa",auto:"Prioridad automática",eliminar:"Mover a papelera"};
   action.innerHTML=Object.entries(actions).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("");
-  msg.textContent=(gxReadError?"Sin sincronizar. ":ee()&&!gxInboxData?"Consultando… ":"")+value("folder")+" · "+rows.length+" avisos"+(data.length===500?" · Últimos 500":"");
+  msg.textContent=gxReadError?"Sin sincronizar.":ee()&&!gxInboxData?"Consultando…":(!whole()?value("folder")+" · "+rows.length+" avisos":rows.length?"":"Sin avisos"+(unread?" sin leer":""))+(data.length===500?" · Vista de los últimos 500":"");
   q("feed").replaceChildren();
   for(const group of groups.values()){
-   const n=group[0],el=document.createElement("div");
+   const n=group[0],el=document.createElement("div"),ids=group.map(t=>t.id);
    el.className="gx-entry";el.dataset.prio=n.p;el.dataset.unread=group.some(t=>!t.read);
    const when=n.at?new Date(n.at).toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
-   el.innerHTML='<label><input type="checkbox" aria-label="Seleccionar '+h(n.text)+'"></label><button class="notice-item"><span class="item-icon">'+xe("bell")+'</span><span><small class="gx-meta">'+priorities[n.p]+' · '+h(when)+(group.length>1?" · "+group.length+" avisos":"")+'</small><strong>'+h(n.text)+'</strong><small class="gx-sub">'+h(n.sub)+'</small></span></button>';
-   el.querySelector("input").onchange=e=>{for(const t of group)e.target.checked?selected.add(t.id):selected.delete(t.id);sync()};
-   el.querySelector("button").onclick=()=>{if(group.length===1)return gxOpenNotice(n);q("group").checked=false;render();q("feed").children[rows.indexOf(n)]?.querySelector("button").focus()};
+   const title=gxNoticeText(n.text);
+   el.innerHTML=(selecting?'<label><input type="checkbox" aria-label="Seleccionar '+h(title)+'"></label>':"")+
+    '<button class="notice-item"><span><small class="gx-meta">'+(el.dataset.unread==="true"?'<span class="gx-unread">Sin leer</span>':"")+priorities[n.p]+' · '+h(when)+(group.length>1?" · "+group.length+" avisos":"")+'</small><strong>'+h(title)+'</strong><small class="gx-sub">'+h(gxNoticeText(n.sub))+'</small></span></button>';
+   const input=el.querySelector("input"),button=el.querySelector(".notice-item");
+   if(input)input.onchange=()=>{for(const t of group)input.checked?selected.add(t.id):selected.delete(t.id);sync()};
+   button.onclick=()=>{
+    if(input)return input.click();
+    if(group.length===1)return gxOpenNotice(n);
+    q("group").checked=false;render();q("feed").children[rows.indexOf(n)]?.querySelector(".notice-item").focus();
+   };
+   if(!input&&!trash){
+    const remove=()=>{if(group.length===1||confirm("¿Mover los "+group.length+" avisos de este grupo a la papelera?"))void edit("eliminar",ids)};
+    const del=document.createElement("button");del.className="gx-swipe-delete";del.textContent="Borrar";del.setAttribute("aria-label","Borrar "+title);
+    del.onclick=remove;el.append(del);gxSwipe(el,button,remove);
+   }
    q("feed").append(el);
   }
   sync();
  }
- async function edit(op,ids){
-  if(busy||!ids.length)return;
+ async function edit(op,ids=[],corte=""){
+  if(busy||(!ids.length&&!corte))return;
   if(!ee()||!gxInboxData||gxReadError){msg.textContent="Conecta la bandeja antes de editar.";return}
   busy=true;root.inert=true;msg.textContent="Guardando…";
   try{
-   const r=await ae("admin-operaciones","avisos_editar",{op,ids});
+   const r=corte?await ae("admin-operaciones","avisos_entrada",{op,corte}):await ae("admin-operaciones","avisos_editar",{op,ids});
    if(view!==Y)return;
    await gxReadInbox();if(view!==Y)return;
-   data=gxFeedRows();render();q("update").hidden=!gxReadError;
-   msg.textContent=gxReadError?"Guardado. Actualiza para ver los cambios.":"Avisos actualizados · "+r.afectados;
-   q("undo").hidden=op!=="eliminar";q("undo").onclick=()=>edit("restaurar",ids);
+   data=gxFeedRows();snapshot=gxSnapshot;selecting=false;render();q("update").hidden=!gxReadError;
+   const removed=op==="eliminar"||op==="limpiar"||op==="limpiar_visibles";
+   msg.textContent=gxReadError?"Actualiza para ver los cambios.":removed?"En papelera · "+r.afectados:op==="leer"?"Marcadas como leídas · "+r.afectados:"Avisos actualizados · "+r.afectados;
+   q("undo").hidden=!removed||!r.afectados;
+   q("undo").onclick=()=>r.deshacer?edit("deshacer",[],r.deshacer):edit("restaurar",ids);
   }catch(err){msg.textContent=err.message}finally{busy=false;root.inert=false;sync()}
  }
+ q("mode").onclick=()=>{selecting=!selecting;render()};
  q("select").onclick=()=>{const all=selected.size!==rows.length;for(const input of q("feed").querySelectorAll("input"))input.checked=all;selected.clear();if(all)rows.forEach(t=>selected.add(t.id));sync()};
  q("all").onclick=()=>{unread=false;render()};q("new").onclick=()=>{unread=true;render()};
- q("apply").onclick=()=>edit(action.value,[...selected]);q("read").onclick=()=>edit("leer",rows.filter(n=>!n.read).map(n=>n.id));
+ q("apply").onclick=()=>edit(action.value,[...selected]);
+ q("read").onclick=()=>whole()&&snapshot?edit("leer",[],snapshot.cut):edit("leer",rows.filter(n=>!n.read).map(n=>n.id));
+ q("clean").onclick=()=>{
+  const all=whole()&&snapshot;
+  if(!confirm("¿Mover a la papelera "+available(true)+" avisos leídos "+(all?"de la entrada":"de esta vista")+"? Los pedidos se conservan."))return;
+  return all?edit("limpiar",[],snapshot.cut):edit("limpiar_visibles",rows.filter(n=>n.read).map(n=>n.id));
+ };
  root.querySelectorAll("[data-filter],[data-group]").forEach(x=>x.onchange=render);
- view.changed=()=>{if(!selected.size&&!busy&&!gxReadError&&(!data.length||!gxWasLoaded)){gxWasLoaded=true;data=gxFeedRows();render()}else q("update").hidden=false};
- q("update").onclick=async()=>{if(selected.size&&!confirm("¿Actualizar la lista y quitar la selección?"))return;if(ee())await gxReadInbox();if(view===Y){data=gxFeedRows();q("update").hidden=!gxReadError;render()}};
+ view.changed=()=>{if(!selected.size&&!busy&&!gxReadError&&(!data.length||!gxWasLoaded)){gxWasLoaded=true;data=gxFeedRows();snapshot=gxSnapshot;render()}else q("update").hidden=false};
+ q("update").onclick=async()=>{if(selected.size&&!confirm("¿Actualizar la lista y quitar la selección?"))return;if(ee())await gxReadInbox();if(view===Y){data=gxFeedRows();snapshot=gxSnapshot;q("update").hidden=!gxReadError;render()}};
  q("update").hidden=!gxReadError;render();gxPhone(q("device"));
 }
 navigator.serviceWorker?.addEventListener("message",event=>{
@@ -1388,4 +1450,4 @@ window.goxionPanelAbrirOferta=(marco,cliente,promocion)=>{
  et("add-service",cliente,{promocion});
  return true;
 };
-window.goxionPanelEvent=(e,t)=>{Ae?.frame?.contentWindow===t&&Ae.event(e)};window.addEventListener("goxion:realtime",e=>{ee()&&(e.detail?.scope&&e.detail.scope!=="resync"&&(Ia=Date.now()),e.detail?.scope!=="resync"&&hs(),Dt())});window.addEventListener("goxion:realtime:status",e=>{zn=e.detail?.status||"CLOSED",yt(),zn==="SUBSCRIBED"&&Dt()});window.addEventListener("offline",yt);window.addEventListener("online",()=>{yt(),Dt()});document.addEventListener("visibilitychange",()=>{document.hidden||Dt()});function Ra(){I("#login-view").hidden=!0,I("#app-view").hidden=!1,I(".mobile-nav").hidden=!1,I("#simulate").textContent=ee()?"Actualizar ahora":"Simular nuevo comprobante",I(".sample-label").textContent=ee()?"Sesi\xF3n oficial":"Muestra",I(".side-bottom .demo-notice").textContent=ee()?"Admin conectado":"Datos de muestra",location.hash?io():He(),Jn().startSession(),yt(),requestAnimationFrame(()=>Xn(!1))}function _l(){_t(),We="demo";let e=qi();e.operations.push(...ca(e)),Da(e),Ra()}function _t(e=""){if(ee()&&gxDevice().id)void gxOff().catch(()=>{});gxReadVersion++;gxFeedFlight?.abort();gxFeedFlight=null;clearTimeout(gxNextSnooze);gxUnread=null;gxPendingCount=0;gxInboxData=null;gxOrders=[];gxReadError=false;gxAdminProgressError();on?.closeDialog(),on?.leaveDesk(),on=null,pe++,Se?.close(),Se=null,clearInterval(zi),clearTimeout(Oi),window.GOXION_REALTIME?.disconnect(),sessionStorage.removeItem(vn),sessionStorage.removeItem(gxPendingPaymentsKey),Object.keys(sessionStorage).filter(k=>k.startsWith(gxB2ReviewPendingPrefix)).forEach(k=>sessionStorage.removeItem(k)),nn.clear(),La.clear(),Ae?.dispose(),Ae=null,Un=null,Le=null,qn=null,Vn.clear(),Pt.clear(),Rn++,We="locked",Tt=0,Ia=0,dt="",On=!1,I("#detail").open&&Rt(),Y=null,me=null,Da(Zr()),sn?.cancel(),Mr(I(".nav-indicator")),I("#main").replaceChildren(),Ma=null,I("#app-view").hidden=!0,I(".mobile-nav").hidden=!0,I("#login-view").hidden=!1,I("#login-password").value="",I("#login-error").textContent=e,I("#login-user").focus({preventScroll:!0})}function vs(){J.selected=null,me=null,Y={type:"account"},ve('<h2 id="dialog-title">Sesi\xF3n de administraci\xF3n</h2><p>'+h(ee()?"Conectada al Admin oficial":"Datos de muestra")+'</p><button class="button" id="account-exit">Cerrar sesi\xF3n</button>'),I("#account-exit").onclick=()=>_t()}function bs(){let e=n=>new Date(n).toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour12:!1}),t=ee()?`<div class="detail-row"><span>\xDAltima lectura del servidor</span><b>${Tt?e(Tt):"Pendiente"}</b></div><div class="detail-row"><span>\xDAltimo aviso de cambio recibido</span><b>${Ia?e(Ia):"Sin avisos en esta sesi\xF3n"}</b></div>${Bi()}`:"";return`<h2 id="dialog-title">Sincronizaci\xF3n</h2><p>${h(ps())}</p>${t}<p>Los avisos actualizan la ficha. Con la pesta\xF1a visible, el panel tambi\xE9n consulta cada 30 segundos.</p>${dt?`<p class="form-feedback">${h(dt)}</p>`:""}<button class="button" id="sync-now">Actualizar panel</button>`}function ys(){I("#sync-now").onclick=()=>{ee()?gxAdminManualRefresh("sync-now"):Me("La muestra usa datos locales.")}}function _s(){J.selected=null,Y={type:"connection"},me=null,ve(bs()),ys()}function wl(){if(ee()){void gxAdminManualRefresh("simulate");return}let e=ge("c5");if(!e||e.review){Me("El comprobante ya est\xE1 en revisi\xF3n.");return}e.review=!0,e.status="review",e.note="Comprobante recibido",e.time="Ahora";let t=Ee.find(n=>n.id==="o4");t?t.done=!1:Ee.unshift({id:"o4",client:e.id,kind:"payment",title:"Nuevo comprobante",description:e.name,feature:"approve",time:"Ahora",done:!1}),ct.unshift({id:"n-demo-"+Date.now(),client:e.id,text:e.name+" envi\xF3 un comprobante",sub:"Datos de muestra",read:!1,type:"pago_revision"}),Bn(),Me("Comprobante de muestra recibido.")}I("#notifications").onclick=ls;I("#simulate").onclick=wl;I("#account-menu").onclick=vs;var jt=I("#demo-enter");jt&&(jt.onclick=_l);I("#sync-state").onclick=_s;document.querySelectorAll("[data-logout]").forEach(e=>e.onclick=()=>_t());I("#login-form").onsubmit=async e=>{e.preventDefault();let t=e.currentTarget.querySelector("[type=submit]");if(t.disabled)return;let n=I("#login-user").value.trim(),a=I("#login-password").value;if(!(!n||!a)){t.disabled=!0,jt&&(jt.disabled=!0),I("#login-error").innerHTML='<span class="gx-loading"><span>Conectando al Admin</span></span>';try{await go(n,a),I("#login-password").value="",We="live",pe++,fs(),await Se.refresh()?(I("#login-error").replaceChildren(),Ra(),gs()):(Se?.close(),Se=null,clearInterval(zi),We="locked",sessionStorage.removeItem(vn),I("#login-error").textContent=dt||"No se pudo cargar el panel.")}catch(i){I("#login-error").textContent=i.message}finally{t.disabled=!1,jt&&(jt.disabled=!1)}}};document.body.dataset.input="pointer";document.addEventListener("pointerdown",()=>document.body.dataset.input="pointer",!0);document.addEventListener("keydown",e=>{(e.key==="Tab"||e.key.startsWith("Arrow"))&&(document.body.dataset.input="keyboard")},!0);He();if(jt&&new URLSearchParams(location.search).get("muestra")==="prorrogas"){history.replaceState(null,"",location.pathname+"#operaciones"),We="demo",J.opFilter="extension";let e=qi();e.operations.push(...ca(e)),Da(e),Ra()}else hn()&&(We="live",pe++,fs(),Se.refresh().then(e=>{e&&ee()?(Ra(),gs()):ee()&&_t("No se pudo revalidar la sesi\xF3n. Vuelve a entrar.")}));
+window.goxionPanelEvent=(e,t)=>{Ae?.frame?.contentWindow===t&&Ae.event(e)};window.addEventListener("goxion:realtime",e=>{ee()&&(e.detail?.scope&&e.detail.scope!=="resync"&&(Ia=Date.now()),e.detail?.scope!=="resync"&&hs(),Dt())});window.addEventListener("goxion:realtime:status",e=>{zn=e.detail?.status||"CLOSED",yt(),zn==="SUBSCRIBED"&&Dt()});window.addEventListener("offline",yt);window.addEventListener("online",()=>{yt(),Dt()});document.addEventListener("visibilitychange",()=>{document.hidden||Dt()});function Ra(){I("#login-view").hidden=!0,I("#app-view").hidden=!1,I(".mobile-nav").hidden=!1,I("#simulate").textContent=ee()?"Actualizar ahora":"Simular nuevo comprobante",I(".sample-label").textContent=ee()?"Sesi\xF3n oficial":"Muestra",I(".side-bottom .demo-notice").textContent=ee()?"Admin conectado":"Datos de muestra",location.hash?io():He(),Jn().startSession(),yt(),requestAnimationFrame(()=>Xn(!1))}function _l(){_t(),We="demo";let e=qi();e.operations.push(...ca(e)),Da(e),Ra()}function _t(e=""){if(ee()&&gxDevice().id)void gxOff().catch(()=>{});gxReadVersion++;gxFeedFlight?.abort();gxFeedFlight=null;clearTimeout(gxNextSnooze);gxSnapshot=null;gxUnread=null;gxPendingCount=0;gxInboxData=null;gxOrders=[];gxReadError=false;gxAdminProgressError();on?.closeDialog(),on?.leaveDesk(),on=null,pe++,Se?.close(),Se=null,clearInterval(zi),clearTimeout(Oi),window.GOXION_REALTIME?.disconnect(),sessionStorage.removeItem(vn),sessionStorage.removeItem(gxPendingPaymentsKey),Object.keys(sessionStorage).filter(k=>k.startsWith(gxB2ReviewPendingPrefix)).forEach(k=>sessionStorage.removeItem(k)),nn.clear(),La.clear(),Ae?.dispose(),Ae=null,Un=null,Le=null,qn=null,Vn.clear(),Pt.clear(),Rn++,We="locked",Tt=0,Ia=0,dt="",On=!1,I("#detail").open&&Rt(),Y=null,me=null,Da(Zr()),sn?.cancel(),Mr(I(".nav-indicator")),I("#main").replaceChildren(),Ma=null,I("#app-view").hidden=!0,I(".mobile-nav").hidden=!0,I("#login-view").hidden=!1,I("#login-password").value="",I("#login-error").textContent=e,I("#login-user").focus({preventScroll:!0})}function vs(){J.selected=null,me=null,Y={type:"account"},ve('<h2 id="dialog-title">Sesi\xF3n de administraci\xF3n</h2><p>'+h(ee()?"Conectada al Admin oficial":"Datos de muestra")+'</p><button class="button" id="account-exit">Cerrar sesi\xF3n</button>'),I("#account-exit").onclick=()=>_t()}function bs(){let e=n=>new Date(n).toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour12:!1}),t=ee()?`<div class="detail-row"><span>\xDAltima lectura del servidor</span><b>${Tt?e(Tt):"Pendiente"}</b></div><div class="detail-row"><span>\xDAltimo aviso de cambio recibido</span><b>${Ia?e(Ia):"Sin avisos en esta sesi\xF3n"}</b></div>${Bi()}`:"";return`<h2 id="dialog-title">Sincronizaci\xF3n</h2><p>${h(ps())}</p>${t}<p>Los avisos actualizan la ficha. Con la pesta\xF1a visible, el panel tambi\xE9n consulta cada 30 segundos.</p>${dt?`<p class="form-feedback">${h(dt)}</p>`:""}<button class="button" id="sync-now">Actualizar panel</button>`}function ys(){I("#sync-now").onclick=()=>{ee()?gxAdminManualRefresh("sync-now"):Me("La muestra usa datos locales.")}}function _s(){J.selected=null,Y={type:"connection"},me=null,ve(bs()),ys()}function wl(){if(ee()){void gxAdminManualRefresh("simulate");return}let e=ge("c5");if(!e||e.review){Me("El comprobante ya est\xE1 en revisi\xF3n.");return}e.review=!0,e.status="review",e.note="Comprobante recibido",e.time="Ahora";let t=Ee.find(n=>n.id==="o4");t?t.done=!1:Ee.unshift({id:"o4",client:e.id,kind:"payment",title:"Nuevo comprobante",description:e.name,feature:"approve",time:"Ahora",done:!1}),ct.unshift({id:"n-demo-"+Date.now(),client:e.id,text:e.name+" envi\xF3 un comprobante",sub:"Datos de muestra",read:!1,type:"pago_revision"}),Bn(),Me("Comprobante de muestra recibido.")}I("#notifications").onclick=ls;I("#simulate").onclick=wl;I("#account-menu").onclick=vs;var jt=I("#demo-enter");jt&&(jt.onclick=_l);I("#sync-state").onclick=_s;document.querySelectorAll("[data-logout]").forEach(e=>e.onclick=()=>_t());I("#login-form").onsubmit=async e=>{e.preventDefault();let t=e.currentTarget.querySelector("[type=submit]");if(t.disabled)return;let n=I("#login-user").value.trim(),a=I("#login-password").value;if(!(!n||!a)){t.disabled=!0,jt&&(jt.disabled=!0),I("#login-error").innerHTML='<span class="gx-loading"><span>Conectando al Admin</span></span>';try{await go(n,a),I("#login-password").value="",We="live",pe++,fs(),await Se.refresh()?(I("#login-error").replaceChildren(),Ra(),gs()):(Se?.close(),Se=null,clearInterval(zi),We="locked",sessionStorage.removeItem(vn),I("#login-error").textContent=dt||"No se pudo cargar el panel.")}catch(i){I("#login-error").textContent=i.message}finally{t.disabled=!1,jt&&(jt.disabled=!1)}}};document.body.dataset.input="pointer";document.addEventListener("pointerdown",()=>document.body.dataset.input="pointer",!0);document.addEventListener("keydown",e=>{(e.key==="Tab"||e.key.startsWith("Arrow"))&&(document.body.dataset.input="keyboard")},!0);He();if(jt&&new URLSearchParams(location.search).get("muestra")==="prorrogas"){history.replaceState(null,"",location.pathname+"#operaciones"),We="demo",J.opFilter="extension";let e=qi();e.operations.push(...ca(e)),Da(e),Ra()}else hn()&&(We="live",pe++,fs(),Se.refresh().then(e=>{e&&ee()?(Ra(),gs()):ee()&&_t("No se pudo revalidar la sesi\xF3n. Vuelve a entrar.")}));
