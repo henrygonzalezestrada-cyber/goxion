@@ -54,5 +54,5 @@ const ordered=prioritize([
 assert.deepEqual(Array.from(ordered,x=>x.client.id),["b2","overdue","today","next","paid","unknown","suspended","future"]);
 assert.match(source,/function Gi\(e,listBalance=null\)\{[^\n]*gxAdminBalance\(e\)/);
 assert.equal((source.match(/gxPrioritizeClientList\(ja\(\)\)/g)||[]).length,2,'lista y búsqueda usan el mismo orden');
-assert.match(source,/slice\(0,3\)\.map\(Gi\)/,'Inicio conserva su orden y su saldo originales');
+assert.match(source,/slice\(0,3\)\.map\(c=>Gi\(c\)\)/,'Inicio conserva su orden y su saldo originales');
 console.log('Admin lista siete días: '+cases.length+' casos correctos, más orden y aislamiento de Inicio');

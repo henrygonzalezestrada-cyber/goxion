@@ -27,6 +27,8 @@ const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',du
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  const feed=[1,2].map(i=>({id:uid(60+i),titulo:"Pedido de prueba "+i,mensaje:"Un título largo ".repeat(9),tipo:"pedidos",cliente_id:id,referencia:"pedido-"+i,created_at:new Date().toISOString(),leida:false,prioridad:i}));
+  const orders=feed.map(n=>({aviso_id:n.id,referencia:n.referencia,cliente_id:id,creado_en:n.created_at}));
   const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
   const altas=[],calendarios=[],created=new Map(),confirmed=new Map();
   let agreementUpdated=false,reminderReads=0,whatsAppAttempts=0;
@@ -41,6 +43,15 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
+   if(action==='avisos_listar')return json({ok:true,avisos:feed,pedidos:orders});
+   if(action==='avisos_editar'){
+    for(const n of feed.filter(n=>data.ids.includes(n.id))){
+     if(data.op==='eliminar')n.eliminado=new Date().toISOString();
+     if(data.op==='restaurar')n.eliminado=null;
+     if(data.op==='leer')n.leida=true;
+    }
+    return json({ok:true,afectados:data.ids.length});
+   }
    if(endpoint==='cancelaciones-admin'){
     if(action==='listar')return json({ok:true,solicitudes:[],legacy:[]});
     if(action==='ejecutar_baja_cuenta'&&data.cliente_id===regular&&data.vista?.cliente_id===regular
@@ -74,7 +85,7 @@ try{
     const items=[...created.values()].filter(x=>x.cliente_id===data.cliente_id);
     return json({ok:true,calendario:{servicios:items.map(x=>({id:x.alta_id,cliente_servicio_id:x.alta_id,nombre:x.nombre,fecha_vencimiento:confirmed.get(x.alta_id)?.cobertura_hasta||null,cobertura_confirmada:confirmed.has(x.alta_id),monto_base_centavos:x.monto*100,unidad:1}))},persistencia:{configuracion:Object.fromEntries(items.filter(x=>confirmed.has(x.alta_id)).map(x=>[x.alta_id,{...confirmed.get(x.alta_id),dia_original:confirmed.get(x.alta_id).dia_corte,cobertura_confirmada:true}])),accesos:Object.fromEntries(items.map(x=>[x.alta_id,x.alta_id]))}});
    }
-   if(endpoint==='admin-acciones'&&action==='agregar_servicio_cliente'){
+   if(endpoint==='admin4-acciones'&&action==='agregar_servicio_cliente'){
     altas.push(data);const retry=created.has(data.alta_id);created.set(data.alta_id,data);
     if(data.cliente_id===id&&!retry&&altas.length===1)return route.abort();
     return json({ok:true,servicio:{id:data.alta_id},fecha_confirmada:data.cliente_id===id});
@@ -103,6 +114,30 @@ try{
   });
   await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
   await page.getByLabel('Usuario',{exact:true}).fill('operador-local');await page.getByLabel('Contraseña',{exact:true}).fill('sin-acceso-real');await page.getByRole('button',{name:'Entrar al Admin'}).click();
+  await page.locator('#gx-daily [data-bucket="1"] b').getByText('2',{exact:true}).or(page.locator('#gx-daily [data-bucket="1"] b').filter({hasText:'2'})).first().waitFor({timeout:10000});
+  const checkLayout=async selector=>{
+   const bad=await page.locator(selector).evaluateAll(items=>items.filter(n=>n.offsetWidth&&(n.getBoundingClientRect().left< -1||n.getBoundingClientRect().right>innerWidth+1||n.scrollWidth>n.clientWidth+2)).map(n=>n.className));
+   assert.deepEqual(bad,[],selector+' en '+width+'px');
+  };
+  const home='.gx-buckets button,.gx-spot,.gx-tasks,.gx-tasks button';
+  await checkLayout(home);
+  if(width===390){await page.setViewportSize({width:430,height:910});await checkLayout(home);await page.setViewportSize({width,height:844})}
+  await page.locator('#notifications').click();
+  const inbox=page.locator('.gx-inbox');
+  await inbox.locator('.gx-entry').nth(1).waitFor();
+  await checkLayout('.gx-inbox,.gx-entry,.gx-inbox .notice-item,.gx-inbox .gx-bar');
+  await inbox.locator('[data-select]').click();
+  await inbox.locator('.gx-batch select').selectOption('eliminar');
+  await inbox.locator('[data-apply]').click();
+  await inbox.locator('[data-undo]').waitFor();
+  assert.equal(await inbox.locator('.gx-entry').count(),0);
+  assert.equal(await page.locator('[data-bucket="1"] b').innerText(),'2');
+  await inbox.locator('[data-undo]').click();
+  await inbox.locator('.gx-entry').nth(1).waitFor();
+  await inbox.locator('[data-read]').click();
+  await page.locator('#notice-dot').waitFor({state:'hidden'});
+  await page.locator('#close-dialog').click();
+  console.log(bt.name(),width,'Inicio + dos pedidos distintos + papelera, restaurar, leer OK');
   await page.locator('a[href="#clientes"]:visible').first().click();
   const b2Card=page.locator('[data-key="client-'+id+'"]');
   await b2Card.getByText('Vencido y próximos 7 días',{exact:true}).waitFor();
