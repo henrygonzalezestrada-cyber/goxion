@@ -544,3 +544,5 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 .gx-tasks .priority-item>svg,.gx-tasks .arrow svg{width:16px;height:16px;justify-self:center}
 .gx-tasks .priority-item>.item-icon{width:100%;aspect-ratio:1;height:auto}
 .gx-tasks .priority-item>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+
+.gx-attachment,#gx-file{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}

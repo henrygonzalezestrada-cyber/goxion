@@ -99,8 +99,32 @@ async function enviarComprobanteMensual(sb:any,cli:any,file:FormDataEntryValue|n
   }
 }
 
+async function soportePrivado(sb:any,cli:any,form:FormData){
+ const file=form.get("file");
+ if(!(file instanceof File)||!file.size||file.size>10485760)return respuesta({ok:false,error:"Adjunta una imagen o PDF de hasta 10 MB."},400);
+ const bytes=await file.arrayBuffer();
+  const header=new Uint8Array(bytes,0,Math.min(16,bytes.byteLength));
+  const starts=(...a:number[])=>a.every((v,i)=>header[i]===v);
+  const mime=starts(255,216,255)?"image/jpeg":starts(137,80,78,71,13,10,26,10)?"image/png":
+    starts(82,73,70,70)&&String.fromCharCode(...header.slice(8,12))==="WEBP"?"image/webp":
+    starts(37,80,68,70,45)?"application/pdf":"";
+
+ if(!mime)return respuesta({ok:false,error:"Selecciona JPG, PNG, WebP o PDF."},400);
+ const recent=await sb.from("notificaciones_admin").select("id",{count:"exact",head:true}).eq("cliente_id",cli.id).eq("tipo","soporte").like("referencia","adjunto:%").gte("created_at",new Date(Date.now()-900000).toISOString());
+ if(recent.error)throw recent.error;
+ if(recent.count>=5)return respuesta({ok:false,error:"Intenta nuevamente en unos minutos."},429);
+ const id=crypto.randomUUID(),path=cli.id+"/"+id;
+ const bucket=sb.storage.from("goxion-soporte-privado");
+ const result=await bucket.upload(path,bytes,{contentType:mime,upsert:false,cacheControl:"0"});
+ if(result.error)return respuesta({ok:false,error:"No se pudo guardar el archivo."},503);
+ let mensaje=String(form.get("mensaje")||"");
+ try{mensaje=String(JSON.parse(String(form.get("payload_json")))?.embeds?.[0]?.description||mensaje)}catch{}
+ const aviso=await sb.from("notificaciones_admin").insert({id,cliente_id:cli.id,cliente_nombre:cli.nombre||null,tipo:"soporte",titulo:"Archivo de soporte",mensaje:mensaje.trim().slice(0,2000)||"Revisa el adjunto.",referencia:"adjunto:"+id,leida:false});
+ if(aviso.error){await bucket.remove([path]);throw aviso.error}
+ return respuesta({ok:true,referencia:"adjunto:"+id});
+}
 Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});if(req.method==="GET")return respuesta({ok:true,configurados:Object.fromEntries(Object.entries(SECRETOS).map(([c,s])=>[c,interno(c)||Boolean(Deno.env.get(s))]))});if(req.method!=="POST")return respuesta({ok:false,error:"Método no permitido"},405);try{const u=Deno.env.get("SUPABASE_URL"),k=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!u||!k)throw new Error("Configuración interna incompleta");const sb=createClient(u,k,{auth:{persistSession:false,autoRefreshToken:false}});const ct=req.headers.get("content-type")||"";
-if(ct.includes("multipart/form-data")){const form=await req.formData();const cat=String(form.get("categoria")||"pagos");if(!Object.hasOwn(SECRETOS,cat)||cat==="pedidos")return respuesta({ok:false,error:"Categoría inválida"},400);const token=req.headers.get("X-Client-Token")||"";const cli=await sesion(u,token,k);if(!cli)return respuesta({ok:false,error:"Sesión de cliente inválida o expirada"},401);if(interno(cat)&&cat!=="pagos")return respuesta({ok:false,error:"Los adjuntos de soporte aún requieren el canal anterior. Envía la consulta sin archivo."},409);
+if(ct.includes("multipart/form-data")){const form=await req.formData();const cat=String(form.get("categoria")||"pagos");if(!Object.hasOwn(SECRETOS,cat)||cat==="pedidos")return respuesta({ok:false,error:"Categoría inválida"},400);const token=req.headers.get("X-Client-Token")||"";const cli=await sesion(u,token,k);if(!cli)return respuesta({ok:false,error:"Sesión de cliente inválida o expirada"},401);if(interno(cat)&&cat==="soporte")return await soportePrivado(sb,cli,form);if(interno(cat)&&cat!=="pagos")return respuesta({ok:false,error:"Los adjuntos de soporte aún requieren el canal anterior. Envía la consulta sin archivo."},409);
 const url=webhook(cat)||"";if(!url&&!(cat==="pagos"&&(interno("pagos")||Deno.env.get("GOXION_COMPROBANTE_PRIVADO")==="1")))return respuesta({ok:false,error:`Webhook ${cat} no configurado`},503);if(cat==="pagos"){if(form.has("alcance_mixto")){const scope=alcanceMixto(form);if(!scope)return respuesta({ok:false,codigo:"COMPROBANTE_ALCANCE_INVALIDO",error:"Revisa los conceptos del pago."},400);return await enviarComprobanteMensual(sb,cli,form.get("file"),url,scope)}return await enviarComprobanteMensual(sb,cli,form.get("file"),url);}const outbound=new FormData();const file=form.get("file"),raw=form.get("payload_json");if(file instanceof File)outbound.append("file",file,file.name);let payload:Record<string,unknown>={};if(raw){try{payload=JSON.parse(String(raw))}catch{}}outbound.append("payload_json",JSON.stringify(payloadSeguro(payload)));const r=await fetch(url,{method:"POST",body:outbound});if(!r.ok)throw new Error(`Discord HTTP ${r.status}`);const emb=(payload as any)?.embeds?.[0]||{};await registrar(sb,cat,String(emb.title||"Comprobante recibido"),String(emb.description||"El cliente realizó una acción."),cli);return respuesta({ok:true});}
 const body=await req.json();const cat=String(body?.categoria||"");if(!Object.hasOwn(SECRETOS,cat))return respuesta({ok:false,error:"Categoría inválida"},400);let cli=null;const token=req.headers.get("X-Client-Token")||String(body?.session_token||"");if(cat==="pedidos"){
   if(token){

@@ -110,6 +110,13 @@ async function gxDispatch(sb:any){
  return res({ok:true});
 }
 async function gxAdminFeed(sb:any,accion:string,d:any){
+ if(accion==="avisos_adjunto"){
+  const {data:n,error}=await sb.from("notificaciones_admin").select("id,cliente_id,referencia").eq("id",d.id).eq("tipo","soporte").is("gx_eliminado",null).maybeSingle();
+  if(error||!n?.cliente_id||n.referencia!=="adjunto:"+n.id)return res({ok:false,error:"Adjunto no disponible."},404);
+  const signed=await sb.storage.from("goxion-soporte-privado").createSignedUrl(n.cliente_id+"/"+n.id,90,{download:"soporte"});
+  if(!signed.data?.signedUrl)return res({ok:false,error:"No se pudo recuperar el archivo."},409);
+  return res({ok:true,url:signed.data.signedUrl});
+ }
  if(accion==="avisos_listar"){
   const stamp=new Date().toISOString();
   const [result,orders,unread]=await Promise.all([
