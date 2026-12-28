@@ -540,3 +540,7 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
  .gx-buckets button b{font-size:18px}
  .gx-buckets button svg{width:16px}
 }
+
+.gx-tasks .priority-item>svg,.gx-tasks .arrow svg{width:16px;height:16px;justify-self:center}
+.gx-tasks .priority-item>.item-icon{width:100%;aspect-ratio:1;height:auto}
+.gx-tasks .priority-item>span:nth-child(2){min-width:0;overflow-wrap:anywhere}

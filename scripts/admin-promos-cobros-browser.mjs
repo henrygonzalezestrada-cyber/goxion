@@ -114,7 +114,7 @@ try{
   });
   await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
   await page.getByLabel('Usuario',{exact:true}).fill('operador-local');await page.getByLabel('Contraseña',{exact:true}).fill('sin-acceso-real');await page.getByRole('button',{name:'Entrar al Admin'}).click();
-  await page.locator('#gx-daily [data-bucket="1"] b').getByText('2',{exact:true}).or(page.locator('#gx-daily [data-bucket="1"] b').filter({hasText:'2'})).first().waitFor({timeout:10000});
+  await page.locator('#gx-daily [data-bucket="1"] b').filter({hasText:'2'}).first().waitFor({timeout:10000});
   const checkLayout=async selector=>{
    const bad=await page.locator(selector).evaluateAll(items=>items.filter(n=>n.offsetWidth&&(n.getBoundingClientRect().left< -1||n.getBoundingClientRect().right>innerWidth+1||n.scrollWidth>n.clientWidth+2)).map(n=>n.className));
    assert.deepEqual(bad,[],selector+' en '+width+'px');
@@ -158,6 +158,7 @@ try{
   async function reopen(client,feature='add-service'){
    await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
    await page.locator('[data-client="'+client+'"]').first().click();
+   if(!await dlg.locator('[data-feature="'+feature+'"]:visible').count()&&await dlg.locator('.gx-actions [data-feature="'+feature+'"]').count())await dlg.locator('.gx-actions summary').click();
    await page.locator('[data-feature="'+feature+'"]:visible').first().click();
    if(feature==='add-service')await select.waitFor();
   }
