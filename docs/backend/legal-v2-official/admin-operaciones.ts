@@ -74,9 +74,9 @@ async function gxDispatch(sb:any){
  const [dev,feed,badge]=await Promise.all([sb.from(gxDevices).select("*").in("id",jobs.map((x:any)=>x.dispositivo)),
  sb.from(gxFeed).select("id,tipo,prioridad,leida,eliminado,archivado,pospuesto,resuelto").in("id",jobs.map((x:any)=>x.aviso)),
  sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",false).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp)]);
- if(dev.error||feed.error)throw Error("Lectura incompleta");
+ if(dev.error||feed.error||badge.error)throw Error("Lectura incompleta");
  await Promise.all(dev.data.map(async(d:any)=>{
-  if(d.vence<=stamp){await sb.from(gxDevices).delete().eq("id",d.id);return}
+  if(Date.parse(d.vence)<=now.getTime()){await sb.from(gxDevices).delete().eq("id",d.id);return}
   const prefs=d.preferencias,send:any[]=[],discard:string[]=[];
   const remove=(ids:string[])=>sb.from(gxJobs).delete().eq("dispositivo",d.id).in("aviso",ids);
   for(const job of jobs.filter((x:any)=>x.dispositivo===d.id)){
@@ -100,11 +100,14 @@ async function gxDispatch(sb:any){
 }
 async function gxAdminFeed(sb:any,accion:string,d:any){
  if(accion==="avisos_listar"){
-  const result=await sb.from(gxFeed).select("*").order("created_at",{ascending:false}).order("id").range(0,499);
-  if(result.error)throw result.error;
-  const orders=await sb.from("goxion_pedidos_v1").select("referencia,cliente_id,creado_en,revision_en,aviso_id").is("entregado_en",null).order("creado_en").limit(500);
-  if(orders.error)throw orders.error;
-  return res({ok:true,avisos:result.data,pedidos:orders.data});
+  const stamp=new Date().toISOString();
+  const [result,orders,unread]=await Promise.all([
+   sb.from(gxFeed).select("*").order("created_at",{ascending:false}).order("id").range(0,499),
+   sb.from("goxion_pedidos_v1").select("referencia,cliente_id,creado_en,revision_en,aviso_id",{count:"exact"}).is("entregado_en",null).order("creado_en").limit(500),
+   sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",false).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp)
+  ]);
+  if(result.error||orders.error||unread.error)throw result.error||orders.error||unread.error;
+  return res({ok:true,avisos:result.data,pedidos:orders.data,pendientes:orders.count,sin_leer:unread.count});
  }
  if(accion==="avisos_editar"||accion==="eliminar_notificaciones"){
   const op=accion==="eliminar_notificaciones"?"eliminar":String(d.op);
