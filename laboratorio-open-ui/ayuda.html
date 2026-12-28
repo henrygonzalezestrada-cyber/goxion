@@ -5,7 +5,7 @@
 <!-- EXPERIMENTO INDEPENDIENTE · Henry · 27 dic 2026 · base 49913dd0
 Excluir de entregas, pendientes y comparaciones de paridad. No es candidato.
 Sólo este directorio pertenece a la prueba. Origen y servicios reales compartidos.
-V3 · Cristal neutro, estilos y retorno por sección. Resto visual oficial. -->
+V4 · Emojis, subir, retorno y búsqueda directa. Resto visual oficial. -->
 <base href="../">
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
@@ -64,13 +64,11 @@ V3 · Cristal neutro, estilos y retorno por sección. Resto visual oficial. -->
 <style>
 /* Laboratorio independiente. Conservar dimensiones táctiles y estados de la app. */
 :root{--lab-curve:cubic-bezier(.2,.78,.22,1);--lab-ink:#83edee}
-#gx-v2-shared-nav #gxn-nav{width:100%;height:56px;margin:7px auto;padding:5px;gap:0;background:rgba(8,8,12,.371);border:1px solid rgba(210,230,247,.10);box-shadow:0 12px 28px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.065);--lab-slot:0}
+#gx-v2-shared-nav #gxn-nav{width:100%;height:56px;margin:7px auto;padding:5px;gap:0;background:rgba(8,8,12,.371);border:0;box-shadow:none;--lab-slot:0}
 #gx-v2-shared-nav #gxn-nav:before{content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/3);background:rgba(255,255,255,.075);border-radius:50px;transform:translateX(calc(var(--lab-slot)*100%));transition:transform .38s var(--lab-curve);pointer-events:none}
-#gx-v2-shared-nav #gxn-nav .gxn-tab{flex:1 1 0;width:auto;max-width:none;min-width:0;height:44px;gap:6px;border:0;background:none;position:relative;box-shadow:none;color:#bbc1d5}
+#gx-v2-shared-nav #gxn-nav .gxn-tab{flex:1 1 0;width:auto;max-width:none;min-width:0;height:46px;gap:6px;border:0;background:none;position:relative;box-shadow:none;color:#bbc1d5}
 #gx-v2-shared-nav #gxn-nav .gxn-tab[aria-current]{color:var(--lab-ink)}
-#gx-v2-shared-nav #gxn-nav .gxn-emoji{display:none}
 #gx-v2-shared-nav #gxn-nav .gxn-tab-label{display:block;max-width:100%;transform:none;opacity:1;color:inherit;font-size:clamp(11px,3.2vw,13px);font-weight:550;letter-spacing:-.025em}
-.lab-symbol{width:18px;height:18px;flex:none}
 #gx-v2-shared-nav #gxn-nav{transition:width .32s var(--lab-curve),background-color .25s;-webkit-backdrop-filter:blur(11.75px) saturate(1.08);backdrop-filter:blur(11.75px) saturate(1.08)}
 #gx-v2-shared-nav #gxn-nav:has([data-gxn-target=catalog][aria-current=page]){--lab-slot:1}
 #gx-v2-shared-nav #gxn-nav:has([data-gxn-target=support][aria-current=page]){--lab-slot:2}
@@ -79,8 +77,6 @@ V3 · Cristal neutro, estilos y retorno por sección. Resto visual oficial. -->
 #gx-v2-shared-nav #gxn-nav .gxn-tab-label{width:auto;min-width:0;white-space:nowrap;transition:opacity .16s ease,max-width .27s var(--lab-curve)}
 #gx-v2-shared-nav #gxn-nav[data-mode=compact] .gxn-tab{gap:0}
 #gx-v2-shared-nav #gxn-nav[data-mode=compact] .gxn-tab-label{width:0;opacity:0;max-width:0}
-@media(max-width:359px){#gx-v2-shared-nav #gxn-nav[data-mode=expanded] .gxn-tab{gap:3px}#gxn-nav[data-mode=expanded] .lab-symbol{width:15px}}
-@media(max-width:315px){#gxn-nav[data-mode=expanded] .lab-symbol{display:none}}
 #lab-shortcuts{position:absolute;inset:calc(100% + 7px) 0 auto;width:min(258px,100%);margin:auto;max-height:calc(100dvh - 160px);overflow:auto;padding:6px;border-radius:23px;background:rgba(8,8,12,.72);box-shadow:0 14px 34px #0004,inset 0 1px #ffffff12;backdrop-filter:blur(11.75px) saturate(1.08);-webkit-backdrop-filter:blur(11.75px) saturate(1.08)}
 #lab-shortcuts button{display:flex;align-items:center;justify-content:space-between;min-height:47px;width:100%;text-align:left;padding:9px 14px;font:500 13px/1.4 Poppins,sans-serif;color:#f5f7ff;background:none;border:0;border-radius:17px}
 #lab-shortcuts button:is(:active,:focus-visible){background:#ffffff12}
@@ -89,18 +85,36 @@ V3 · Cristal neutro, estilos y retorno por sección. Resto visual oficial. -->
 @keyframes labOpen{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#gx-v2-shared-nav #gxn-nav,#gx-v2-shared-nav #gxn-nav:before,#gx-v2-shared-nav #gxn-nav .gxn-tab,#gx-v2-shared-nav #gxn-nav .gxn-tab-label{transition:none}}
 
-#gx-v2-shared-nav #gxn-nav:after{content:"";position:absolute;bottom:8px;left:5px;width:calc((100% - 10px)/3);height:3px;pointer-events:none;background:linear-gradient(var(--lab-ink),var(--lab-ink)) center/20px 100% no-repeat;transform:translateX(calc(var(--lab-slot)*100%));transition:transform .38s var(--lab-curve)}
-#gx-v2-shared-nav #gxn-nav[data-style=emoji] .lab-symbol{display:none}
-#gx-v2-shared-nav #gxn-nav[data-style=emoji] .gxn-emoji{display:grid;place-items:center;flex:0 0 22px;font-size:19px;line-height:1;transform:none;filter:none}
+#gx-v2-shared-nav #gxn-nav .gxn-emoji{display:grid;place-items:center;flex:0 0 22px;font-size:19px;line-height:1;transform:none;filter:none}
 #gx-v2-shared-nav #gxn-nav[data-mode=compact] .gxn-tab-label{flex:0 0 0}
 #lab-shortcuts .lab-go{color:var(--lab-ink);font-size:12px;font-weight:550;padding-inline:5px}
-#lab-shortcuts .lab-picker{display:flex;border-radius:22px;box-shadow:inset 0 0 0 1px #ffffff12;margin-top:5px;padding:2px}
-#lab-shortcuts .lab-picker button{justify-content:center;min-height:44px;padding:6px;font-size:12px;gap:6px;color:#cdd1dc}
-#lab-shortcuts .lab-picker [aria-pressed=true]{color:var(--lab-ink);background:#ffffff14;border-radius:22px}
-#lab-shortcuts .lab-picker [aria-pressed=true]:before{content:"✓"}
-@media(max-width:359px){#gx-v2-shared-nav #gxn-nav[data-style=emoji] .gxn-emoji{font-size:16px;flex-basis:18px}}
-@media(max-width:315px){#gx-v2-shared-nav #gxn-nav[data-style=emoji][data-mode=expanded] .gxn-emoji{display:none}}
-@media(prefers-reduced-motion:reduce){#gx-v2-shared-nav #gxn-nav:after{transition:none}}
+@media(max-width:359px){#gx-v2-shared-nav #gxn-nav .gxn-emoji{font-size:16px;flex-basis:18px}}
+@media(max-width:359px){#gx-v2-shared-nav #gxn-nav[data-mode=expanded] .gxn-tab{gap:3px}}
+#gx-v2-shared-nav .lab-tool{
+ position:absolute;top:6px;width:44px;height:44px;display:grid;place-items:center;
+ background:rgba(8,8,12,.371);border:0;border-radius:50%;padding:0;color:#effaff;
+ -webkit-backdrop-filter:blur(11.75px) saturate(1.08);backdrop-filter:blur(11.75px) saturate(1.08);
+ opacity:0;visibility:hidden;pointer-events:none;transform:scale(.86);
+}
+#lab-top{left:calc(50% + 85px)}
+#lab-search{right:calc(50% + 85px)}
+#gx-v2-shared-nav #gxn-nav[data-mode=compact] ~ #lab-top,
+#gx-v2-shared-nav #gxn-nav[data-mode=compact]:has([data-gxn-target=catalog][aria-current=page]) ~ #lab-search[data-away=true]{
+ opacity:1;visibility:visible;pointer-events:auto;transform:none
+}
+#gx-v2-shared-nav .lab-tool:active{color:var(--lab-ink);background:rgba(8,8,12,.6)}
+#lab-resume:not([hidden]){
+ position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;z-index:81;
+ display:flex;align-items:center;gap:9px;padding:10px 18px;min-height:46px;border-radius:30px;
+ background:rgba(18,19,24,.88);color:#fff;border:0;white-space:nowrap;font:500 13px Poppins,sans-serif;
+ -webkit-backdrop-filter:blur(11.75px);backdrop-filter:blur(11.75px)
+}
+#lab-resume svg{color:var(--lab-ink)}
+@media(prefers-reduced-motion:no-preference){
+ #gx-v2-shared-nav .lab-tool{transition:opacity .14s,transform .2s var(--lab-curve)}
+ #gx-v2-shared-nav #gxn-nav[data-mode=compact] ~ .lab-tool{transition-delay:.17s}
+ #lab-resume:not([hidden]){animation:labOpen .2s var(--lab-curve)}
+}
 
 </style></head>
 <body class="no-scroll">
@@ -1758,9 +1772,6 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 (()=>{
 'use strict';
 const reduced=matchMedia('(prefers-reduced-motion:reduce)'),nav=document.querySelector('#gxn-nav');
-const paths=['M3 10 10 4Q12 2 14 4L21 10V18Q21 21 18 21H15V14H9V21H6Q3 21 3 18Z','M3 4H9V10H3ZM15 4H21V10H15ZM3 15H9V21H3ZM15 15H21V21H15Z','M3 14V12A9 9 0 0 1 21 12V16Q21 21 15 21H12M3 12H7V18H5Q3 18 3 16ZM21 12H17V18H20'];
-const tabs=[...nav.querySelectorAll('.gxn-tab')];
-tabs.forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg class="lab-symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'));
 // La aplicación mantiene su lógica de desplazamiento y cambio de pestaña.
 const host=nav.parentElement,menu=document.createElement('div');
 menu.id='lab-shortcuts';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Accesos rápidos');host.append(menu);
@@ -1772,21 +1783,41 @@ const destinations={
  support:[['e2-direct','Contacto'],['e2-example','Conocer a Goxy'],['e2-answers','Preguntas frecuentes'],['smart-support-card','Reportar una falla'],['lab-faq','Preguntas frecuentes']]
 };
 let owner;
-const saved=new Map(),styleKey='goxion.lab.openui.v3.style';
-const picker=document.createElement('div');
-picker.className='lab-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Estilo de la barra');
-function selectStyle(value){
- nav.dataset.style=value;
- for(const btn of picker.children)btn.setAttribute('aria-pressed',String(btn.value===value))
+const saved=new Map();
+function section(){
+ const tab=nav.querySelector('[aria-current=page]')?.dataset.gxnTarget;
+ return tab==='space'&&document.body.classList.contains('gx-v2-private-visible')?'dashboard':tab
 }
-for(const [value,label] of [['line','Iconos'],['emoji','Emojis']]){
- const b=document.createElement('button');b.type='button';b.value=value;b.textContent=label;
- b.onclick=()=>{selectStyle(value);try{sessionStorage.setItem(styleKey,value)}catch{}};
- picker.append(b)
+function tool(id,label,path){
+ const btn=document.createElement('button');btn.id=id;btn.type='button';btn.setAttribute('aria-label',label);
+ btn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+ btn.className='lab-tool';host.insertBefore(btn,menu);return btn
 }
-let style='line';
-try{if(sessionStorage.getItem(styleKey)==='emoji')style='emoji'}catch{}
-selectStyle(style);
+const up=tool('lab-top','Volver arriba','<path d="M12 20V4M5 11l7-7 7 7"/>');
+const lens=tool('lab-search','Buscar en el catálogo','<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>');
+const toolbar=document.querySelector('#view-catalogo .gx-catalog-toolbar');
+if(toolbar&&'IntersectionObserver' in window){
+ const watch=new IntersectionObserver(entries=>{
+  lens.dataset.away=String(!entries[entries.length-1].isIntersecting)
+ },{rootMargin:'-65px 0px 0px 0px'});
+ watch.observe(toolbar)
+}
+const resume=tool('lab-resume','Volver a donde estaba','<path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 6 6v3"/>');
+resume.className='';resume.append('Volver a donde estaba');resume.hidden=true;document.body.append(resume);
+let pending='',expiry;
+function dismiss(){pending='';clearTimeout(expiry);resume.hidden=true}
+function offer(){
+ if(!pending||pending!==section()||scrollY>3||!resume.hidden)return;
+ resume.hidden=false;clearTimeout(expiry);expiry=setTimeout(dismiss,7000)
+}
+up.onclick=()=>{
+ if(scrollY<4)return;
+ dismiss();pending=section();expiry=setTimeout(dismiss,3000);go('top',pending);offer()
+};
+lens.onclick=()=>{dismiss();go('gx-catalog-search','catalog')};
+resume.onclick=()=>{const key=pending;dismiss();if(key===section())go('return',key)};
+document.addEventListener('pointerdown',e=>{if(pending&&!resume.contains(e.target))dismiss()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
 function close(restore=false){
  if(!owner)return;
  const tab=owner;owner=null;menu.hidden=true;tab.removeAttribute('aria-expanded');tab.removeAttribute('aria-controls');
@@ -1805,7 +1836,7 @@ function go(id,key){
  }
  if(id!=='top'&&!visible(id))return;
  saved.set(key,scrollY);
- if(id==='top'){window.scrollTo({top:0,behavior});return}
+ if(id==='top'){nav.querySelector('[aria-current=page]')?.focus({preventScroll:true});window.scrollTo({top:0,behavior});return}
 
  let el=document.getElementById(id);
  const search=id==='gx-catalog-search';
@@ -1821,30 +1852,30 @@ function go(id,key){
  window.scrollTo({top:Math.max(0,scrollY+el.getBoundingClientRect().top-host.getBoundingClientRect().height-parseFloat(getComputedStyle(host).top)-18),behavior:search?'instant':behavior})
 }
 nav.addEventListener('click',e=>{
- const tab=e.target.closest('.gxn-tab');
+ dismiss();const tab=e.target.closest('.gxn-tab');
  if(!tab||!e.isTrusted||!tab.matches('[aria-current=page]')){close();return}
- const key=tab.dataset.gxnTarget==='space'&&document.body.classList.contains('gx-v2-private-visible')?'dashboard':tab.dataset.gxnTarget;
+ const key=section();
  const entries=destinations[key].filter(([id])=>visible(id));
  if(!entries.length)return;
  e.preventDefault();e.stopPropagation();
  if(owner){close(true);return}
  owner=tab;tab.setAttribute('aria-controls',menu.id);tab.setAttribute('aria-expanded','true');
- if(scrollY>80)entries.unshift(['top','Volver arriba']);
+
  if(saved.has(key)&&Math.abs(saved.get(key)-scrollY)>80)entries.unshift(['return','Volver a donde estaba']);
  menu.replaceChildren(...entries.map(([id,label])=>{
   const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=label;
   const hint=document.createElement('span');hint.className='lab-go';hint.textContent='Ir';hint.ariaHidden='true';b.append(hint);
   b.onclick=()=>go(id,key);return b
  }));
- menu.append(picker);menu.hidden=false;
+ menu.hidden=false;
  if(!e.detail)menu.firstElementChild.focus({preventScroll:true})
 },true);
 document.addEventListener('pointerdown',e=>{if(owner&&!host.contains(e.target))close()},true);
 document.addEventListener('focusin',e=>{if(owner&&!host.contains(e.target))close()});
 document.addEventListener('keydown',e=>{if(owner&&e.key==='Escape'){e.preventDefault();close(true)}});
-window.addEventListener('scroll',()=>{if(owner)close()},{passive:true});
-window.addEventListener('goxion:client-logout',()=>{saved.clear();close()});
-window.addEventListener('goxion:client-ready',()=>{saved.clear();close()});
+window.addEventListener('scroll',()=>{if(owner)close();if(pending){if(section()!==pending||(!resume.hidden&&scrollY>10))dismiss();else offer()}},{passive:true});
+window.addEventListener('goxion:client-logout',()=>{dismiss();saved.clear();close()});
+window.addEventListener('goxion:client-ready',()=>{dismiss();saved.clear();close()});
 })();
 
 </script></body>
