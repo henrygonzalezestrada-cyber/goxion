@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" data-goxion-version="3.0" data-index3 data-gx-account-transition="index" data-gx-account-surface="official">
+<head>
+<base href="../../../"><meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030305">
+  <title>GOXION · Mi cuenta · Laboratorio</title>
+  <meta name="description" content="Consulta tu estado de cuenta GOXION.">
+  <link rel="stylesheet" href="./assets/css/index.css">
+<link rel="stylesheet" href="./assets/css/goxion-modal-headers.css?v=standard-v1">
+
+
+
+
+
+
+
+<link rel="stylesheet" href="./assets/css/index3.css?v=index3-20261205">
+<link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">
+<script defer src="./laboratorio-open-ui/cuenta.js?v=11"></script>
+<style>#ix-menu,.ix-period button,.ix-link,#ix-panel button{appearance:none;cursor:pointer;border:0;color:#8cecef;font:550 13px/1.4 Poppins,system-ui;background:rgba(255,255,255,.065);border-radius:28px;min-height:44px;min-width:44px;touch-action:manipulation}
+#ix-menu:not([hidden]){pointer-events:auto;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;gap:10px;padding:0 18px;box-shadow:inset 0 1px #ffffff0e;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px)}
+#ix-menu:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+#ix-panel{color:#f5f7fc;background:#12131af5;position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,460px);max-width:100%;max-height:83dvh;border:none;border-radius:30px 30px 0 0;margin:0 auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+#ix-panel::backdrop{background:#04050ab0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ix-panel form{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#ix-panel form button{font-size:23px}
+#ix-panel h2{margin:0;font:650 20px Poppins,system-ui;letter-spacing:-.04em}
+#ix-panel nav button{display:flex;justify-content:space-between;align-items:center;background:none;width:100%;text-align:left;padding:14px 4px;font-size:15px;color:#f6f6fa}
+#ix-panel nav button:after{content:'Ir';font-size:13px;color:#87e9ed}
+#ix-panel nav button:active{background:#ffffff0a}
+#gx3-screen details>summary{scroll-margin-top:calc(95px + env(safe-area-inset-top))}
+.ix-period{display:flex;gap:7px;align-items:center}
+.ix-period button{display:grid;place-items:center}
+.ix-period button:disabled{opacity:.26;cursor:default}
+.ix-period select{flex:1;min-width:0}
+#gx3-history .gx3-history-list{touch-action:pan-y pinch-zoom}
+#gx3-history .ix-link{background:none;padding:5px 0;text-align:left}
+#ix-msg{color:#96e5ed;font:500 13px/1.55 Poppins,system-ui}
+</style></head>
+<body>
+
+<a class="gx3-skip" href="#gx3-screen">Ir al estado de cuenta</a>
+<div class="bg" aria-hidden="true">
+    <div class="lava lava-1"></div>
+    <div class="lava lava-2"></div>
+    <div class="lava lava-3"></div>
+    <div class="lava lava-4"></div>
+</div>
+
+<main class="container" id="app"><div class="gx3-loading gx-account-arrival"><a class="gx-account-arrival-close" href="./laboratorio-open-ui/ayuda.html" aria-label="Volver a Mi Espacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><div class="gx-account-arrival-status" role="status" aria-label="Preparando tu estado de cuenta"><span class="gx-account-ring" aria-hidden="true"></span></div></div></main>
+
+<div class="toast" id="toast" role="status" aria-live="polite">CLABE copiada</div>
+
+<!-- GOXION PAY · SELECTOR DE CUENTA · FLUJO OFICIAL V2 -->
+<div class="gx-bank-overlay" id="bank-modal" onclick="cerrarDatosPago(event)" aria-hidden="true">
+    <section class="gx-bank-sheet" role="dialog" aria-modal="true" aria-labelledby="gx-bank-title">
+        <div class="gx-bank-static-head gx-dialog-static-head">
+          <div class="gx-bank-head-copy">
+            
+            <div class="gx-bank-heading">
+            <h3 id="gx-bank-title">Datos para transferir</h3><div class="gx3-sheet-amount" id="gx-bank-amount"></div>
+            <p class="gx3-scope" data-gx3-scope></p>
+            </div>
+          </div>
+          <button class="gx-bank-close gx3-standard-close" type="button" onclick="cerrarDatosPago(event, true)" aria-label="Cerrar datos de transferencia"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div class="gx-bank-scroll gx-dialog-scroll">
+        <div class="gx3-sheet-tabs" data-tab="bank"><span class="gx3-tab-indicator" aria-hidden="true"></span><span aria-current="step">Transferencia</span><button type="button" data-gx3-sheet="proof">Comprobante</button></div>
+        <div class="gx-bank-list" id="gx-bank-list"></div>
+        <div class="gx-wallet-meta">
+            <div class="gx-wallet-dots" id="gx-wallet-dots" aria-label="Elegir cuenta"></div>
+            <span>Desliza para elegir. Toca la tarjeta para ver la CLABE.</span>
+        </div>
+        </div>
+    </section>
+</div>
+
+<!-- MODAL DE PAGO PARA SUBIR COMPROBANTE -->
+<div class="modal-overlay" id="payment-modal" onclick="cerrarModalPago(event)" aria-hidden="true">
+    <div class="modal-content gx-payment-upload-sheet" role="dialog" aria-modal="true" aria-labelledby="gx-payment-upload-title">
+        <div class="gx-payment-static-head gx-dialog-static-head">
+        <div class="gx-payment-upload-head">
+            <div class="gx-payment-upload-copy">
+                
+                <h3 id="gx-payment-upload-title">Sube tu comprobante</h3>
+                <div class="gx3-sheet-amount" id="gx3-proof-amount"></div><p class="gx3-scope" data-gx3-scope></p>
+            </div>
+        </div>
+        <button class="close-modal gx3-standard-close" type="button" onclick="cerrarModalPago(event, true)" aria-label="Cerrar comprobante"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div class="gx-payment-scroll gx-dialog-scroll">
+        <div class="gx3-sheet-tabs" data-tab="proof"><span class="gx3-tab-indicator" aria-hidden="true"></span><button type="button" data-gx3-sheet="bank">Transferencia</button><span aria-current="step">Comprobante</span></div>
+        <div class="upload-area" id="upload-area">
+            <input type="file" id="file-input" aria-label="Seleccionar imagen del comprobante" accept="image/*" onchange="mostrarPreview(this)">
+            <div class="upload-icon" aria-hidden="true">
+                <span class="gx-upload-legacy-icon">📸</span>
+                <svg class="gx-upload-beta-icon" viewBox="0 0 24 24">
+                    <path d="M12 16V7m-4 4 4-4 4 4"/>
+                    <path d="M5 17v1.2A2.8 2.8 0 0 0 7.8 21h8.4a2.8 2.8 0 0 0 2.8-2.8V17"/>
+                </svg>
+            </div>
+            <div class="upload-text">
+                <strong>Seleccionar captura</strong>
+                <span>Foto o captura de tu transferencia</span>
+            </div>
+            <div class="gx-upload-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+            </div>
+        </div>
+
+        <div id="preview-container">
+            <button class="gx3-preview-image" id="gx3-preview-zoom" type="button" aria-label="Ampliar imagen del comprobante" aria-expanded="false">
+                <img id="preview-img" src="" alt="Vista previa del comprobante">
+                <span class="gx3-preview-zoom" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+                </span>
+            </button>
+            <div class="gx-preview-footer">
+                <div class="gx-preview-ready">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 16 5-4 4 4 4-5 5 5"/></svg>
+                    <span>Imagen adjunta</span>
+                </div>
+                <button class="btn-change-img" type="button" onclick="reiniciarSubida()">Cambiar</button>
+            </div>
+        </div>
+
+        <button class="btn-submit-payment" id="btn-enviar-comprobante" type="button" onclick="enviarComprobanteDiscord()" data-state="idle">
+            <span class="gx-submit-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path class="gx-submit-send" d="M12 15V6m-4 4 4-4 4 4M5 18.5h14"/>
+                    <circle class="gx-submit-spinner" cx="12" cy="12" r="7"/>
+                    <path class="gx-submit-check" d="m6.8 12.4 3.2 3.2 7.2-7.2"/>
+                    <path class="gx-submit-error" d="M8.3 8.3 15.7 15.7M15.7 8.3 8.3 15.7"/>
+                </svg>
+            </span>
+            <span class="gx-submit-copy">
+                <strong class="gx-submit-title">Enviar comprobante</strong>
+                <small class="gx-submit-subtitle"></small>
+            </span>
+        </button>
+        <p class="gx3-connection-warning" id="gx3-proof-connection" role="status" hidden></p>
+        <p class="gx3-submit-status" id="gx3-submit-status" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+</div>
+
+<script defer src="./assets/js/core/runtime.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
+<script defer src="./assets/js/core/realtime.js?v=20261008a"></script>
+<script defer src="./assets/js/core/financial-engine.js"></script>
+<script defer src="./assets/js/index/01-index-supabase-layer.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-live.js?v=saldo-b2-20261215"></script>
+<script defer src="./assets/js/core/m1-account-mission.js?v=m1-20261202"></script>
+<script defer src="./assets/js/index/index3-pulso.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-documents.js?v=recibos-captura-20261215"></script>
+<script defer src="./assets/js/index/index3-account-tools.js?v=b2-renovaciones-20261206"></script>
+<script defer src="./assets/js/index/index3-ui.js?v=mixto-20261216"></script>
+<script defer src="./assets/js/index/02-02-inline.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-b2.js?v=mixto-20261216"></script>
+<script defer src="./assets/js/index/03-03-inline.js"></script>
+<script defer src="./assets/js/index/04-realtime.js?v=index3-20261205"></script>
+<script defer src="./assets/js/index/index3-motion.js?v=index3-20261205"></script>
+<script>/* Index experimental. Los selectores y datos pertenecen a los controladores oficiales. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const by=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const button=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;return b};
+ const sections=['history','calendar','documents','breakdown','extension','alerts','other'];
+ const panel=document.createElement('dialog');panel.id='ix-panel';panel.setAttribute('aria-labelledby','ix-label');
+ panel.innerHTML='<form method="dialog"><h2 id="ix-label">Ir a sección</h2><button aria-label="Cerrar">×</button></form><nav aria-label="Secciones de la cuenta"></nav>';
+ document.body.append(panel);
+ panel.onclick=e=>{if(e.target===panel)panel.close()};
+ const move=(node,dx=0,dy=0)=>{if(!reduced.matches)node.animate?.([{opacity:.35,transform:'translate('+dx+'px,'+dy+'px)'},{opacity:1,transform:'none'}],{duration:290,easing:'cubic-bezier(.2,.76,.22,1)'})};
+ function jump(el){
+  if(!el?.isConnected)return;
+  const head=el.querySelector('summary');
+  if(!head)return;
+  if(!el.open)head.click();
+  head.focus({preventScroll:true});
+  requestAnimationFrame(()=>head.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'}))
+ }
+ const destinations=()=>sections.map(k=>by('gx3-'+k)).filter(el=>el?.querySelector('summary')?.getClientRects().length);
+ const menu=button('Ir a sección',()=>{
+  panel.querySelector('nav').replaceChildren(...destinations().map(el=>{
+   const title=el.querySelector('summary').textContent.trim().replace(/\s+/g,' ');
+   return button(title,()=>{panel.close();jump(by(el.id))})
+  }));
+  panel.showModal();move(panel,0,32)
+ });menu.id='ix-menu';menu.setAttribute('aria-haspopup','dialog');
+ let pending='',timer;
+ function clear(){pending='';clearTimeout(timer)}
+ function documentFor(month){
+  clear();by('ix-msg')?.remove();
+  const docs=by('gx3-documents');if(!docs)return;
+  pending=month;
+  jump(docs);
+  timer=setTimeout(()=>finish(false),9000);
+  sync()
+ }
+ function finish(found){
+  const docs=by('gx3-doc-body');if(!pending||!docs){clear();return}
+  const message=document.createElement('p');message.id='ix-msg';message.setAttribute('role','status');
+  message.textContent=found?'Periodo seleccionado desde Mis pagos.':'No se pudo seleccionar ese mes. Revisa el periodo antes de preparar el PDF.';
+  clear();docs.prepend(message)
+ }
+ function sync(){
+  const stage=document.querySelector('#gx3-screen .gx3-stage');
+  if(stage&&by('gx3-history')&&stage!==menu.parentNode)stage.append(menu);
+  if(menu.isConnected)menu.hidden=!destinations().length;
+  const doc=by('gx3-statement-period');
+  if(pending&&doc&&!doc.disabled){
+   const match=[...doc.options].find(x=>x.value===pending+'-01'||x.value===pending);
+   if(match)doc.value=match.value;else doc.selectedIndex=-1;
+   doc.dispatchEvent(new Event('change',{bubbles:true}))
+   finish(!!match)
+  }
+  const field=by('gx3-history-period');
+  if(!field||field.closest('.ix-period'))return;
+  const row=document.createElement('div');row.className='ix-period';field.before(row);row.append(field);
+  const list=by('gx3-history').querySelector('.gx3-history-list');
+  function step(dir){
+   if(!field.isConnected)return;
+   const target=field.selectedIndex+dir;
+   if(target<0||target>=field.length)return;
+   field.selectedIndex=target;field.dispatchEvent(new Event('change',{bubbles:true}));
+   requestAnimationFrame(()=>{
+    const next=by('gx3-history-period'),items=by('gx3-history')?.querySelector('.gx3-history-list');
+    if(!next||!items)return;
+    move(items,dir*20,0);
+    if(next.getBoundingClientRect().top<80)next.scrollIntoView({block:'center',behavior:'instant'})
+   })
+  }
+  if(field.length>1){
+   for(const dir of [1,-1]){
+    const arrow=button('',()=>step(dir));arrow.setAttribute('aria-label',dir===1?'Periodo anterior':'Periodo siguiente');
+    arrow.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir===1?'M13 4l-6 6 6 6':'M7 4l6 6-6 6')+'"/></svg>';
+    arrow.disabled=!field.options[field.selectedIndex+dir];if(dir===1)row.prepend(arrow);else row.append(arrow)
+   }
+   let gesture;
+   list.addEventListener('touchstart',e=>{gesture=e.touches.length===1?e.touches[0]:null},{passive:true});
+   list.addEventListener('touchcancel',()=>gesture=null);
+   list.addEventListener('touchend',e=>{
+    if(!gesture||e.touches.length)return;
+    const dx=e.changedTouches[0].clientX-gesture.clientX,dy=e.changedTouches[0].clientY-gesture.clientY;gesture=null;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*2){if(e.cancelable)e.preventDefault();step(Math.sign(dx))}
+   },{passive:false})
+  }
+  if(by('gx3-documents')&&/^\d{4}-\d\d$/.test(field.value.slice(0,7))){
+   const link=button('Ver estado de cuenta del periodo',()=>documentFor(field.value.slice(0,7)));
+   link.className='ix-link';(list.parentElement.querySelector('.gx3-history-total')||list).after(link)
+  }
+ }
+ document.addEventListener('change',e=>{if(e.target.id==='gx3-statement-period'&&e.isTrusted){clear();by('ix-msg')?.remove()}});
+ document.addEventListener('toggle',e=>{if(e.target.id==='gx3-documents'&&!e.target.open){clear();by('ix-msg')?.remove()}},true);
+ new MutationObserver(sync).observe(by('app'),{childList:true,subtree:true});sync()
+});
+</script></body>
+</html>
