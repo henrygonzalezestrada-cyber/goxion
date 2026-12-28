@@ -81,7 +81,7 @@ async function gxDispatch(sb:any){
   const remove=(ids:string[])=>sb.from(gxJobs).delete().eq("dispositivo",d.id).in("aviso",ids);
   for(const job of jobs.filter((x:any)=>x.dispositivo===d.id)){
    const n=feed.data.find((a:any)=>a.id===job.aviso);
-   const cat=n?.tipo==="pedidos"?"pedidos":n?.tipo==="pago_revision"?"pagos":/alerta|falla|incidencia|soporte/.test(n?.tipo)?"soporte":"otros";
+   const cat=/pedido/.test(n?.tipo)?"pedidos":/pago|cobro|comprobante/.test(n?.tipo)?"pagos":/alerta|falla|incidencia|soporte|consulta|ayuda/.test(n?.tipo)?"soporte":"otros";
    if(!n||n.archivado||n.eliminado||n.resuelto||(n.leida&&!n.pospuesto)||n.prioridad>prefs.max||!prefs.tipos.includes(cat)||job.intento>5){discard.push(job.aviso);continue}
    const start=prefs.desde,end=prefs.hasta;
    const quiet=start<end?at>=start&&at<end:at>=start||at<end;
@@ -94,7 +94,7 @@ async function gxDispatch(sb:any){
   if(!send.length)return;
   const code=await gxSend(d,{id:send.length===1?send[0].id:null,count:send.length,urgent:send.some((x:any)=>x.prioridad===1),badge:badge.count});
   if(code===410||code===404)await sb.from(gxDevices).delete().eq("id",d.id);
-  else if(code!==429&&code<500)await remove(send.map(x=>x.id));
+  else if(code>=200&&code!==408&&code!==429&&code<500)await remove(send.map(x=>x.id));
  }));
  return res({ok:true});
 }
