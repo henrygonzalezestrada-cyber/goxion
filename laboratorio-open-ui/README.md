@@ -2,7 +2,7 @@
 
 28 de diciembre de 2026 · Mi Espacio e Index
 
-[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=11) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=12) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
 
 Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
 
@@ -27,7 +27,9 @@ Este directorio queda excluido de la paridad, los pendientes generales y los des
 
 Luces añadidas, barra de ubicación, doble lupa, botón flotante de retorno con texto, icono de pausa, fijar un plan con estrella y Armar un dúo. No recuperar estas variantes de versiones antiguas.
 
-## V11 · Index en evaluación
+## V11 · Index descartado el 28 de diciembre de 2026
+
+Henry indicó que el recorrido es corto y un menú de secciones añade pasos. Se retiró el bloque experimental completo. La descripción siguiente es histórica y queda fuera del traslado.
 
 Entrar desde Mi Espacio → Ver cuenta. El botón Ir a sección abre los apartados disponibles. Mis pagos permite pasar entre periodos registrados con flechas o deslizando sobre los movimientos. El enlace del periodo abre Documentos y selecciona el mes si existe. El cliente decide cuándo preparar y descargar el PDF.
 
@@ -42,3 +44,13 @@ La navegación local usa cuenta.js con el contrato de transición B y una marca 
 ### Comprobación de V11
 
 Pruebas locales con sesiones simuladas y respuestas interceptadas. Se probó consultar noviembre desde diciembre en ambas rutas, volver de multifecha a Mi Espacio y recorrer dos meses mediante gestos. Ante un octubre ausente del listado, se verificó que el selector quedara sin periodo y Preparar PDF se desactivara. El navegador de pruebas omitió la transición visual entre páginas y completó la navegación. Falta evaluar la sensación en Safari con un iPhone. No se hicieron pagos, solicitudes reales ni descargas de documentos de clientes.
+
+## V12 · Index en evaluación
+
+La prueba se abre desde Ver cuenta. Solo afecta las dos entradas del laboratorio y comparte el controlador local index-interacciones.js, derivado de assets/js/index/index3-ui.js (blob ec9e582842ebbf4b201d118f8b0cf78721c42ecf). Conservar las validaciones del controlador vigente al extraer estas interacciones. No sustituir el controlador oficial por esta copia.
+
+- En Mis pagos, buscar por importe, estado o mes entre los movimientos ya cargados. Tocar una coincidencia lleva al periodo completo. El total mensual se oculta durante la búsqueda.
+- Con un pago disponible, copiar el importe con dos decimales desde Transferencia o Comprobante. La copia de CLABE sigue siendo una acción independiente.
+- Conservar el comprobante al consultar Transferencia y regresar. La marca junto a Comprobante significa imagen adjunta, nunca acreditación. Volver a la tarjeta elegida durante la visita. Mantener las comprobaciones de cliente, periodo, importe y cargos. Ante un cambio de pago, cerrar y volver a consultar.
+- Cambiar permite elegir otra imagen sin borrar la anterior al abrir el selector. La X de la imagen permite quitarla. Cerrar el flujo descarta la selección. La imagen no se guarda en almacenamiento persistente.
+- Evaluar en iPhone con movimiento reducido, selección de fotos y copia del importe. No usar Enviar para probar. Ninguna de estas funciones está aprobada para la versión oficial.
