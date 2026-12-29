@@ -19,25 +19,27 @@
 <link rel="stylesheet" href="./assets/css/index3.css?v=index3-20261205">
 <link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">
 <script defer src="./laboratorio-open-ui/cuenta.js?v=11"></script>
-<style>#ix-menu,.ix-period button,.ix-link,#ix-panel button{appearance:none;cursor:pointer;border:0;color:#8cecef;font:550 13px/1.4 Poppins,system-ui;background:rgba(255,255,255,.065);border-radius:28px;min-height:44px;min-width:44px;touch-action:manipulation}
-#ix-menu:not([hidden]){pointer-events:auto;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;gap:10px;padding:0 18px;box-shadow:inset 0 1px #ffffff0e;backdrop-filter:blur(11.75px);-webkit-backdrop-filter:blur(11.75px)}
-#ix-menu:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
-#ix-panel{color:#f5f7fc;background:#12131af5;position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,460px);max-width:100%;max-height:83dvh;border:none;border-radius:30px 30px 0 0;margin:0 auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto}
-#ix-panel::backdrop{background:#04050ab0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#ix-panel form{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-#ix-panel form button{font-size:23px}
-#ix-panel h2{margin:0;font:650 20px Poppins,system-ui;letter-spacing:-.04em}
-#ix-panel nav button{display:flex;justify-content:space-between;align-items:center;background:none;width:100%;text-align:left;padding:14px 4px;font-size:15px;color:#f6f6fa}
-#ix-panel nav button:after{content:'Ir';font-size:13px;color:#87e9ed}
-#ix-panel nav button:active{background:#ffffff0a}
-#gx3-screen details>summary{scroll-margin-top:calc(95px + env(safe-area-inset-top))}
-.ix-period{display:flex;gap:7px;align-items:center}
-.ix-period button{display:grid;place-items:center}
-.ix-period button:disabled{opacity:.26;cursor:default}
-.ix-period select{flex:1;min-width:0}
-#gx3-history .gx3-history-list{touch-action:pan-y pinch-zoom}
-#gx3-history .ix-link{background:none;padding:5px 0;text-align:left}
-#ix-msg{color:#96e5ed;font:500 13px/1.55 Poppins,system-ui}
+<style>.ix-amount{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ix-amount .gx3-sheet-amount{user-select:text;-webkit-user-select:text}
+[data-index3] .ix-money{display:grid;place-items:center;min-width:44px;min-height:44px;background:none;color:var(--gx3-cyan);border:0;border-radius:24px;cursor:pointer}
+.ix-money:disabled{opacity:.35}
+.ix-money.ix-ok svg{display:none}
+.ix-money.ix-ok:after{content:'✓';font-size:18px}
+#bank-modal [data-attached]:after{content:'✓';margin-left:5px;color:var(--gx3-cyan)}
+#ix-warning{font-size:13px;color:#ffc287}
+#gx3-history .ix-search{margin-bottom:10px}
+#gx3-history .ix-search [hidden],#gx3-history [hidden]{display:none!important}
+#gx3-history #ix-query{box-sizing:border-box;width:100%;min-height:46px;font:400 16px Poppins,system-ui;color:white;background:#ffffff0c;border:0;border-radius:24px;padding:0 15px}
+#ix-query::placeholder{font-size:13px;color:#aeb6c4}
+.ix-search [role=status]:not(:empty){font-size:12px;color:#adbbce;margin:12px 4px}
+.ix-search ul{padding:0;margin:0;list-style:none}
+#gx3-history .ix-search button{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;background:none;width:100%;font:500 13px Poppins,system-ui;text-align:left;border:0;padding:12px 3px;cursor:pointer;border-bottom:1px solid #ffffff0b}
+.ix-search small{display:block;color:#b5c3d3;font-size:11px;margin-top:4px}
+.ix-search b{font-variant-numeric:tabular-nums;color:var(--gx3-cyan)}
+@media(prefers-reduced-motion:no-preference){.ix-money:active,.ix-search button:active{transform:scale(.96)}.ix-money.ix-ok:after{animation:ixDone .26s ease-out}@keyframes ixDone{from{transform:scale(.6);opacity:.2}}}
+#payment-modal .ix-remove{height:44px;min-width:44px;border:0;border-radius:50%;background:none;color:#ff9ea3;font-size:22px;cursor:pointer;padding:0}
+#payment-modal .gx-preview-footer{gap:5px;flex-wrap:wrap}
+#payment-modal .btn-change-img{margin-left:auto}
 </style></head>
 <body>
 
@@ -122,7 +124,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 16 5-4 4 4 4-5 5 5"/></svg>
                     <span>Imagen adjunta</span>
                 </div>
-                <button class="btn-change-img" type="button" onclick="reiniciarSubida()">Cambiar</button>
+                <button class="btn-change-img" type="button">Cambiar</button>
             </div>
         </div>
 
@@ -156,104 +158,11 @@
 <script defer src="./assets/js/index/index3-pulso.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-documents.js?v=recibos-captura-20261215"></script>
 <script defer src="./assets/js/index/index3-account-tools.js?v=b2-renovaciones-20261206"></script>
-<script defer src="./assets/js/index/index3-ui.js?v=mixto-20261216"></script>
+<script defer src="./laboratorio-open-ui/index-interacciones.js?v=12"></script>
 <script defer src="./assets/js/index/02-02-inline.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-b2.js?v=mixto-20261216"></script>
 <script defer src="./assets/js/index/03-03-inline.js"></script>
 <script defer src="./assets/js/index/04-realtime.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-motion.js?v=index3-20261205"></script>
-<script>/* Index experimental. Los selectores y datos pertenecen a los controladores oficiales. */
-document.addEventListener('DOMContentLoaded',()=>{
- const by=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const button=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;return b};
- const sections=['history','calendar','documents','breakdown','extension','alerts','other'];
- const panel=document.createElement('dialog');panel.id='ix-panel';panel.setAttribute('aria-labelledby','ix-label');
- panel.innerHTML='<form method="dialog"><h2 id="ix-label">Ir a sección</h2><button aria-label="Cerrar">×</button></form><nav aria-label="Secciones de la cuenta"></nav>';
- document.body.append(panel);
- panel.onclick=e=>{if(e.target===panel)panel.close()};
- const move=(node,dx=0,dy=0)=>{if(!reduced.matches)node.animate?.([{opacity:.35,transform:'translate('+dx+'px,'+dy+'px)'},{opacity:1,transform:'none'}],{duration:290,easing:'cubic-bezier(.2,.76,.22,1)'})};
- function jump(el){
-  if(!el?.isConnected)return;
-  const head=el.querySelector('summary');
-  if(!head)return;
-  if(!el.open)head.click();
-  head.focus({preventScroll:true});
-  requestAnimationFrame(()=>head.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'}))
- }
- const destinations=()=>sections.map(k=>by('gx3-'+k)).filter(el=>el?.querySelector('summary')?.getClientRects().length);
- const menu=button('Ir a sección',()=>{
-  panel.querySelector('nav').replaceChildren(...destinations().map(el=>{
-   const title=el.querySelector('summary').textContent.trim().replace(/\s+/g,' ');
-   return button(title,()=>{panel.close();jump(by(el.id))})
-  }));
-  panel.showModal();move(panel,0,32)
- });menu.id='ix-menu';menu.setAttribute('aria-haspopup','dialog');
- let pending='',timer;
- function clear(){pending='';clearTimeout(timer)}
- function documentFor(month){
-  clear();by('ix-msg')?.remove();
-  const docs=by('gx3-documents');if(!docs)return;
-  pending=month;
-  jump(docs);
-  timer=setTimeout(()=>finish(false),9000);
-  sync()
- }
- function finish(found){
-  const docs=by('gx3-doc-body');if(!pending||!docs){clear();return}
-  const message=document.createElement('p');message.id='ix-msg';message.setAttribute('role','status');
-  message.textContent=found?'Periodo seleccionado desde Mis pagos.':'No se pudo seleccionar ese mes. Revisa el periodo antes de preparar el PDF.';
-  clear();docs.prepend(message)
- }
- function sync(){
-  const stage=document.querySelector('#gx3-screen .gx3-stage');
-  if(stage&&by('gx3-history')&&stage!==menu.parentNode)stage.append(menu);
-  if(menu.isConnected)menu.hidden=!destinations().length;
-  const doc=by('gx3-statement-period');
-  if(pending&&doc&&!doc.disabled){
-   const match=[...doc.options].find(x=>x.value===pending+'-01'||x.value===pending);
-   if(match)doc.value=match.value;else doc.selectedIndex=-1;
-   doc.dispatchEvent(new Event('change',{bubbles:true}))
-   finish(!!match)
-  }
-  const field=by('gx3-history-period');
-  if(!field||field.closest('.ix-period'))return;
-  const row=document.createElement('div');row.className='ix-period';field.before(row);row.append(field);
-  const list=by('gx3-history').querySelector('.gx3-history-list');
-  function step(dir){
-   if(!field.isConnected)return;
-   const target=field.selectedIndex+dir;
-   if(target<0||target>=field.length)return;
-   field.selectedIndex=target;field.dispatchEvent(new Event('change',{bubbles:true}));
-   requestAnimationFrame(()=>{
-    const next=by('gx3-history-period'),items=by('gx3-history')?.querySelector('.gx3-history-list');
-    if(!next||!items)return;
-    move(items,dir*20,0);
-    if(next.getBoundingClientRect().top<80)next.scrollIntoView({block:'center',behavior:'instant'})
-   })
-  }
-  if(field.length>1){
-   for(const dir of [1,-1]){
-    const arrow=button('',()=>step(dir));arrow.setAttribute('aria-label',dir===1?'Periodo anterior':'Periodo siguiente');
-    arrow.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir===1?'M13 4l-6 6 6 6':'M7 4l6 6-6 6')+'"/></svg>';
-    arrow.disabled=!field.options[field.selectedIndex+dir];if(dir===1)row.prepend(arrow);else row.append(arrow)
-   }
-   let gesture;
-   list.addEventListener('touchstart',e=>{gesture=e.touches.length===1?e.touches[0]:null},{passive:true});
-   list.addEventListener('touchcancel',()=>gesture=null);
-   list.addEventListener('touchend',e=>{
-    if(!gesture||e.touches.length)return;
-    const dx=e.changedTouches[0].clientX-gesture.clientX,dy=e.changedTouches[0].clientY-gesture.clientY;gesture=null;
-    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*2){if(e.cancelable)e.preventDefault();step(Math.sign(dx))}
-   },{passive:false})
-  }
-  if(by('gx3-documents')&&/^\d{4}-\d\d$/.test(field.value.slice(0,7))){
-   const link=button('Ver estado de cuenta del periodo',()=>documentFor(field.value.slice(0,7)));
-   link.className='ix-link';(list.parentElement.querySelector('.gx3-history-total')||list).after(link)
-  }
- }
- document.addEventListener('change',e=>{if(e.target.id==='gx3-statement-period'&&e.isTrusted){clear();by('ix-msg')?.remove()}});
- document.addEventListener('toggle',e=>{if(e.target.id==='gx3-documents'&&!e.target.open){clear();by('ix-msg')?.remove()}},true);
- new MutationObserver(sync).observe(by('app'),{childList:true,subtree:true});sync()
-});
-</script></body>
+</body>
 </html>
