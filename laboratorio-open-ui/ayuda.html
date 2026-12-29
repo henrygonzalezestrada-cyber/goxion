@@ -5,7 +5,7 @@
 <!-- EXPERIMENTO INDEPENDIENTE · Henry · 28 dic 2026 · base 49913dd0
 Excluir de entregas, pendientes y comparaciones de paridad. No es candidato.
 Sólo este directorio pertenece a la prueba. Origen y servicios reales compartidos.
-V10 · Filtros, búsqueda, recientes y comparación contextual. Open UI 1851038948, 1060482617. Open UI 1010964595, 1406216614, 1352194170.. Open UI 3818276127, 1817241790, 1601675989. -->
+V11 · Ver cuenta abre Index experimental. V10 · Filtros, búsqueda, recientes y comparación contextual. Open UI 1851038948, 1060482617. Open UI 1010964595, 1406216614, 1352194170.. Open UI 3818276127, 1817241790, 1601675989. -->
 <base href="../">
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8"/>
@@ -1173,7 +1173,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
             const key = getCurrentClientKey(); 
             if(key) {
                 setTimeout(() => {
-                    const indexUrl = new URL("index.html", document.baseURI);
+                    const indexUrl = new URL("./laboratorio-open-ui/index.html", document.baseURI);
                     indexUrl.search = "";
                     indexUrl.hash = "";
                     indexUrl.searchParams.set("cliente", key);
@@ -1562,7 +1562,7 @@ window.GOXION_V2_BOOT_TIMER=setTimeout(function(){
 <script src="./assets/js/opiniones/store.js?v=20261009a"></script>
 <script src="./assets/js/opiniones/ayuda.js?v=opiniones-inline-f4-20261126"></script>
 <script src="./preview/mi-espacio-v2/official-feed-prorroga.js?v=hero-prorroga-20261215"></script>
-<script src="./preview/transicion-cuenta/account-transition.js?v=b-oficial-20261219"></script>
+<script src="./laboratorio-open-ui/cuenta.js?v=11"></script>
 <script src="./assets/js/ayuda/19-b2-proximo-pago.js?v=b2-renovaciones-20261206"></script>
 <!-- GOXION · GOXY F17 OFICIAL: loader ordenado, sin iframe ni segundo asistente -->
 <script src="./preview/mi-espacio-v2/goxy-heads-mirror.bundle.js?v=pilot-material-v5-20261126"></script>
