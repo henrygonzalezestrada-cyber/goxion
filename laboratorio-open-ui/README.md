@@ -2,7 +2,7 @@
 
 28 de diciembre de 2026 · Mi Espacio e Index
 
-[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=12) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=13) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
 
 Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
 
@@ -54,3 +54,11 @@ La prueba se abre desde Ver cuenta. Solo afecta las dos entradas del laboratorio
 - Conservar el comprobante al consultar Transferencia y regresar. La marca junto a Comprobante significa imagen adjunta, nunca acreditación. Volver a la tarjeta elegida durante la visita. Mantener las comprobaciones de cliente, periodo, importe y cargos. Ante un cambio de pago, cerrar y volver a consultar.
 - Cambiar permite elegir otra imagen sin borrar la anterior al abrir el selector. La X de la imagen permite quitarla. Cerrar el flujo descarta la selección. La imagen no se guarda en almacenamiento persistente.
 - Evaluar en iPhone con movimiento reducido, selección de fotos y copia del importe. No usar Enviar para probar. Ninguna de estas funciones está aprobada para la versión oficial.
+
+## V13 · Transferencias y desglose en evaluación
+
+- En la cartera, elegir el banco por nombre o deslizar la tarjeta. Copiar la CLABE del banco activo sin girar la tarjeta. El reverso conserva la consulta completa. La copia se desactiva durante el desplazamiento.
+- Cambiar entre Transferencia y Comprobante tocando o deslizando la banda de pestañas. El carrusel bancario sigue respondiendo a su propio gesto. Conservar la imagen durante el mismo pago y respetar movimiento reducido.
+- Desglose muestra cuántos descuentos, abonos y cargos hay antes de abrir. Diferenciar importes y mostrar el total oficial cuando falta la línea de cierre y hay un pago disponible. Sin cambios en los importes del motor.
+- El envío de una imagen desde el laboratorio crea una revisión real. Advertir al adjuntar y pedir confirmación al enviar. Cancelar conserva el adjunto y no registra un pago. No trasladar la advertencia específica del laboratorio a producción.
+- Pruebas con cuentas ficticias mensuales y multifecha, portapapeles simulado y envío cancelado. Pendiente de valoración de Henry en iPhone. Sin aprobación de migración.
