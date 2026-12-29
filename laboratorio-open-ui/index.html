@@ -40,6 +40,28 @@
 #payment-modal .ix-remove{height:44px;min-width:44px;border:0;border-radius:50%;background:none;color:#ff9ea3;font-size:22px;cursor:pointer;padding:0}
 #payment-modal .gx-preview-footer{gap:5px;flex-wrap:wrap}
 #payment-modal .btn-change-img{margin-left:auto}
+#bank-modal .gx-wallet-meta{display:flex;flex-flow:column;align-items:center;gap:9px}
+#bank-modal #gx-wallet-dots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;background:#ffffff0a;padding:4px;border-radius:28px;max-width:100%}
+#bank-modal #gx-wallet-dots button{width:auto;min-height:44px;padding:0 19px;border-radius:24px;font:550 13px Poppins,system-ui;color:#c0cad4}
+#bank-modal #gx-wallet-dots button[aria-pressed=true]{color:var(--gx3-cyan);background:#ffffff14}
+#lab-clabe{min-height:44px;border:0;background:transparent;font:600 14px Poppins,system-ui;color:var(--gx3-cyan);cursor:pointer}
+#bank-modal #lab-clabe[hidden]{visibility:hidden;display:block!important}
+#lab-clabe:disabled{opacity:.6}
+.ix-switch :is(#bank-modal,#payment-modal),.ix-switch :is(#bank-modal,#payment-modal) [role=dialog]{transition:none!important}
+.ix-switch :is(#bank-modal,#payment-modal)[aria-hidden=true]{visibility:hidden!important;opacity:0!important}
+.gx3-sheet-tabs{touch-action:pan-y pinch-zoom}
+#gx3-breakdown summary small{display:block;color:var(--gx3-muted);font:450 12px/1.5 Poppins,system-ui;margin:3px 0}
+#gx3-breakdown :is(dd,strong){font-variant-numeric:tabular-nums}
+#gx3-breakdown .is-discount :is(dd,strong){color:#87e4be}
+#gx3-breakdown .is-surcharge :is(dd,strong){color:#ffbf82}
+#gx3-breakdown .is-total{border-top:1px solid #ffffff15;margin-top:6px;padding-top:14px;color:var(--gx3-ink);font-weight:650}
+#gx3-breakdown .is-total dt{color:inherit}
+#payment-modal.has-preview .lab-real{display:block}
+.lab-real{display:none;text-align:center;margin:8px 0;color:#f3cc9d;font:500 12px/1.4 Poppins,system-ui}
+@media(prefers-reduced-motion:no-preference){
+ #bank-modal #gx-wallet-dots button{transition:color .22s,background .22s}
+ #bank-modal #gx-wallet-dots button:active,#lab-clabe:active{scale:.96}
+}
 </style></head>
 <body>
 
@@ -128,7 +150,7 @@
             </div>
         </div>
 
-        <button class="btn-submit-payment" id="btn-enviar-comprobante" type="button" onclick="enviarComprobanteDiscord()" data-state="idle">
+        <p class="lab-real">Laboratorio · El envío de comprobantes es real.</p><button class="btn-submit-payment" id="btn-enviar-comprobante" type="button" onclick="enviarComprobanteDiscord()" data-state="idle">
             <span class="gx-submit-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <path class="gx-submit-send" d="M12 15V6m-4 4 4-4 4 4M5 18.5h14"/>
@@ -158,7 +180,7 @@
 <script defer src="./assets/js/index/index3-pulso.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-documents.js?v=recibos-captura-20261215"></script>
 <script defer src="./assets/js/index/index3-account-tools.js?v=b2-renovaciones-20261206"></script>
-<script defer src="./laboratorio-open-ui/index-interacciones.js?v=12"></script>
+<script defer src="./laboratorio-open-ui/index-interacciones.js?v=13"></script>
 <script defer src="./assets/js/index/02-02-inline.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-b2.js?v=mixto-20261216"></script>
 <script defer src="./assets/js/index/03-03-inline.js"></script>
