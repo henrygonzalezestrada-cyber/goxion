@@ -2,7 +2,7 @@
 
 28 de diciembre de 2026 · Mi Espacio e Index
 
-[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=15) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=16) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
 
 Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
 
@@ -106,13 +106,13 @@ La oficial y el laboratorio comparten el controlador de campañas de Catálogo y
 
 Las propuestas de depuración están pendientes de decisión. El análisis no implica autorización para modificar campañas, precios o interfaces oficiales.
 
-Prueba local a 390 × 844 px con datos simulados, como visitante y con sesión simulada, en ambas versiones. Con cero campañas se ocultó el carrusel. Con tres, las tarjetas midieron 360 × 438.5 px, avanzaron automáticamente de 1/3 a 2/3 y permitieron pasar manualmente a 3/3. No se usaron cuentas de clientes ni se reactivaron campañas. Queda por comprobar el teclado en un iPhone físico.
+Prueba local a 390 × 844 px con datos simulados, como visitante y con sesión simulada, en ambas versiones. Con cero campañas se ocultó el carrusel. Con tres, las tarjetas midieron 360 × 438.5 px, avanzaron automáticamente de 1/3 a 2/3 y permitieron pasar manualmente a 3/3. No se usaron cuentas de clientes ni se reactivaron campañas. Henry validó el teclado en Safari físico el 31 de diciembre.
 
 ## 31 de diciembre · Saludo del Inicio privado · V14
 
 El saludo previo comenzaba con Hola detrás del logo y rotaba frases genéricas cada 13 segundos salvo estados urgentes o movimiento reducido. En el espejo ahora se usa la hora local al abrir o volver a la página y el estado de la tarjeta principal. Hay frases específicas de bienvenida, revisión, prórroga y cuenta al corriente por la tarde. Las alertas mantienen un saludo neutro por horario. Se evita repetir el aviso de la tarjeta o cambiar el texto mientras se lee.
 
-La entrada por bloques espera a que desaparezca el logo, respeta movimiento reducido y limpia el nombre al salir. En Chromium móvil local con sesión simulada se comprobó el orden de entrada para alta, revisión y cuenta al corriente, y la ausencia de animación con pago vencido y movimiento reducido. Se acortó después la bienvenida a «Un gusto» y se verificaron las frases por horario. Pendiente revisión visual en Safari físico, incluido el teclado de la lupa.
+La entrada por bloques espera a que desaparezca el logo, respeta movimiento reducido y limpia el nombre al salir. En Chromium móvil local con sesión simulada se comprobó el orden de entrada para alta, revisión y cuenta al corriente, y la ausencia de animación con pago vencido y movimiento reducido. Se acortó después la bienvenida a «Un gusto» y se verificaron las frases por horario. Henry confirmó la lupa y el teclado en Safari físico.
 
 Para migrar, trasladar únicamente las diferencias de saludo de feed-saludo.js frente a official-feed-runtime-k3.js (base 09d86f5592b0745558c00694919f1b481da73a35). Conservar cambios posteriores del controlador oficial. Sin publicación oficial autorizada.
 
@@ -120,4 +120,10 @@ Para migrar, trasladar únicamente las diferencias de saludo de feed-saludo.js f
 
 Reproducción en Chromium móvil local con sesión simulada. En V14 al abrir Soporte desde un servicio y volver por la casa, el feed recuperó 385 px y la memoria adicional de la cápsula impuso 0. La restauración también activaba la ocultación automática. En V15 solo los visitantes utilizan la memoria adicional. Se conserva la del feed privado y se excluye el desplazamiento de restauración del gesto de ocultar. El recorrido de prueba regresó a 400 px desde Soporte y desde Catálogo sin ocultar la barra.
 
-El saludo conserva la reserva de dos líneas. Puede crecer si el primer nombre necesita más espacio. Se comprobó un nombre continuo de 28 caracteres a 320, 375, 390 y 430 px y la altura habitual con Henry a 320 px. Pendiente comprobación en Safari físico. Oficial intacta.
+El saludo conserva la reserva de dos líneas. Puede crecer si el primer nombre necesita más espacio. Se comprobó un nombre continuo de 28 caracteres a 320, 375, 390 y 430 px y la altura habitual con Henry a 320 px. Henry confirmó el buen comportamiento de la navegación en V15. Oficial intacta.
+
+## V16 · 31 de diciembre de 2026
+
+Henry confirmó la continuidad en V15 y el funcionamiento de la lupa y el teclado en Safari físico. Verificación cerrada. El saludo se anima en conjunto durante 380 ms, con 4 px de recorrido y sin retrasar el nombre. Se conserva el contexto, el ajuste de altura, el fin de la entrada del logo y movimiento reducido. Prueba móvil local con sesión simulada, una sola entrada tras el logo. Cambio de Mi Espacio acotado al laboratorio.
+
+Index tiene su propio [registro de publicación](../docs/INDEX_INTERACCIONES_2026-12-31.md). Las notas de V11 a V13 describen prototipos anteriores.

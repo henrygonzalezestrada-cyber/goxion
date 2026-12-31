@@ -128,10 +128,11 @@ function revealGreeting(){
  if(!line.getClientRects().length)return;
  greetingPending=false;
  if(reduced()||!line.animate)return;
- [...line.children].forEach((part,i)=>part.animate([
-  {transform:'translateY(12px)',opacity:0},
-  {transform:'translateY(0)',opacity:1}
- ],{duration:540,delay:i*85,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'}));
+ // Una sola entrada, sin separar el nombre del saludo ni ocultar el texto.
+ line.getAnimations().forEach(animation=>{if(animation.id==='gx-greeting-in')animation.cancel()});
+ line.animate([{transform:'translateY(4px)',opacity:.38},{transform:'translateY(0)',opacity:1}],
+  {id:'gx-greeting-in',duration:380,easing:'cubic-bezier(.22,.75,.28,1)'});
+
 }
 function updateGreeting(name,code){
  const h=$('greeting'),line=h.querySelector('.greeting-line');

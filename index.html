@@ -18,7 +18,47 @@
 <link rel="stylesheet" href="./assets/css/index3.css?v=index3-20261205">
 <link rel="stylesheet" href="./preview/transicion-cuenta/account-transition.css?v=b-20261219">
 <script defer src="./preview/transicion-cuenta/account-transition.js?v=b-oficial-20261219"></script>
-</head>
+<style>.ix-amount{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ix-amount .gx3-sheet-amount{user-select:text;-webkit-user-select:text}
+[data-index3] .ix-money{display:grid;place-items:center;min-width:44px;min-height:44px;background:none;color:var(--gx3-cyan);border:0;border-radius:24px;cursor:pointer}
+.ix-money:disabled{opacity:.35}
+.ix-money.ix-ok svg{display:none}
+.ix-money.ix-ok:after{content:'✓';font-size:18px}
+#bank-modal [data-attached]:after{content:'✓';margin-left:5px;color:var(--gx3-cyan)}
+#ix-warning{font-size:13px;color:#ffc287}
+#gx3-history .ix-search{margin-bottom:10px}
+#gx3-history .ix-search [hidden],#gx3-history [hidden]{display:none!important}
+#gx3-history #ix-query{box-sizing:border-box;width:100%;min-height:46px;font:400 16px Poppins,system-ui;color:white;background:#ffffff0c;border:0;border-radius:24px;padding:0 15px}
+#ix-query::placeholder{font-size:13px;color:#aeb6c4}
+.ix-search [role=status]:not(:empty){font-size:12px;color:#adbbce;margin:12px 4px}
+.ix-search ul{padding:0;margin:0;list-style:none}
+#gx3-history .ix-search button{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;background:none;width:100%;font:500 13px Poppins,system-ui;text-align:left;border:0;padding:12px 3px;cursor:pointer;border-bottom:1px solid #ffffff0b}
+.ix-search small{display:block;color:#b5c3d3;font-size:11px;margin-top:4px}
+.ix-search b{font-variant-numeric:tabular-nums;color:var(--gx3-cyan)}
+@media(prefers-reduced-motion:no-preference){.ix-money:active,.ix-search button:active{transform:scale(.96)}.ix-money.ix-ok:after{animation:ixDone .26s ease-out}@keyframes ixDone{from{transform:scale(.6);opacity:.2}}}
+#payment-modal .ix-remove{height:44px;min-width:44px;border:0;border-radius:50%;background:none;color:#ff9ea3;font-size:22px;cursor:pointer;padding:0}
+#payment-modal .gx-preview-footer{gap:5px;flex-wrap:wrap}
+#payment-modal .btn-change-img{margin-left:auto}
+#bank-modal .gx-wallet-meta{display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:4px}
+#bank-modal #gx-wallet-dots button{width:44px;height:44px}
+#bank-modal .gx-wallet-meta button:focus-visible{outline:2px solid var(--gx3-cyan);outline-offset:-2px}
+#gx-front-clabe{min-height:44px;border:0;background:transparent;font:600 14px Poppins,system-ui;color:var(--gx3-cyan);cursor:pointer}
+#bank-modal #gx-front-clabe[hidden]{visibility:hidden;display:block!important}
+#gx-front-clabe:disabled{opacity:.6}
+.ix-switch :is(#bank-modal,#payment-modal),.ix-switch :is(#bank-modal,#payment-modal) [role=dialog]{transition:none!important}
+.ix-switch :is(#bank-modal,#payment-modal)[aria-hidden=true]{visibility:hidden!important;opacity:0!important}
+.gx3-sheet-tabs{touch-action:pan-y pinch-zoom}
+#gx3-breakdown summary small{display:block;color:var(--gx3-muted);font:450 12px/1.5 Poppins,system-ui;margin:3px 0}
+#gx3-breakdown :is(dd,strong){font-variant-numeric:tabular-nums}
+#gx3-breakdown .is-discount :is(dd,strong){color:#87e4be}
+#gx3-breakdown .is-surcharge :is(dd,strong){color:#ffbf82}
+#gx3-breakdown .is-total{border-top:1px solid #ffffff15;margin-top:6px;padding-top:14px;color:var(--gx3-ink);font-weight:650}
+#gx3-breakdown .is-total dt{color:inherit}
+@media(prefers-reduced-motion:no-preference){
+ #bank-modal #gx-wallet-dots button{transition:color .22s,background .22s}
+ #bank-modal #gx-wallet-dots button:active,#gx-front-clabe:active{scale:.96}
+}
+</style></head>
 <body>
 
 <a class="gx3-skip" href="#gx3-screen">Ir al estado de cuenta</a>
@@ -102,7 +142,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 16 5-4 4 4 4-5 5 5"/></svg>
                     <span>Imagen adjunta</span>
                 </div>
-                <button class="btn-change-img" type="button" onclick="reiniciarSubida()">Cambiar</button>
+                <button class="btn-change-img" type="button">Cambiar</button>
             </div>
         </div>
 
@@ -136,7 +176,7 @@
 <script defer src="./assets/js/index/index3-pulso.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-documents.js?v=recibos-captura-20261215"></script>
 <script defer src="./assets/js/index/index3-account-tools.js?v=b2-renovaciones-20261206"></script>
-<script defer src="./assets/js/index/index3-ui.js?v=mixto-20261216"></script>
+<script defer src="./assets/js/index/index3-ui.js?v=ui-20261231"></script>
 <script defer src="./assets/js/index/02-02-inline.js?v=index3-20261205"></script>
 <script defer src="./assets/js/index/index3-b2.js?v=mixto-20261216"></script>
 <script defer src="./assets/js/index/03-03-inline.js"></script>
