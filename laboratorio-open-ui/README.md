@@ -2,7 +2,7 @@
 
 28 de diciembre de 2026 · Mi Espacio e Index
 
-[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=16) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=17) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
 
 Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
 
@@ -127,3 +127,7 @@ El saludo conserva la reserva de dos líneas. Puede crecer si el primer nombre n
 Henry confirmó la continuidad en V15 y el funcionamiento de la lupa y el teclado en Safari físico. Verificación cerrada. El saludo se anima en conjunto durante 380 ms, con 4 px de recorrido y sin retrasar el nombre. Se conserva el contexto, el ajuste de altura, el fin de la entrada del logo y movimiento reducido. Prueba móvil local con sesión simulada, una sola entrada tras el logo. Cambio de Mi Espacio acotado al laboratorio.
 
 Index tiene su propio [registro de publicación](../docs/INDEX_INTERACCIONES_2026-12-31.md). Las notas de V11 a V13 describen prototipos anteriores.
+
+## V17 · 31 de diciembre de 2026 · Saludo sin parpadeo
+
+El vídeo mostró que la página ya había revelado el texto al terminar el viaje del logo. V16 reiniciaba después la opacidad en 0.38 y el desplazamiento en 4 px. Se retiró esa segunda animación y el saludo comparte el fundido del contenido. Se conservan la frase contextual, la adaptación del nombre, el reloj y el logo. En una carga local con sesión simulada en Chromium móvil se registraron 54 muestras desde la salida de la cubierta, con opacidad propia de 1 y variación vertical de 0 px. Solo laboratorio.

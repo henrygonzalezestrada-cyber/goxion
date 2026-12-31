@@ -110,7 +110,6 @@ function heroState(view){
  return ['soon','Revisa tu próximo pago',dateText(date)?when:'Fecha principal · día '+(Number(c.dia_pago)||15),'due','calendar'];
 }
 const paths={alert:'M12 2 22 20H2L12 2z',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',check:'M4 12l5 5L20 6',calendar:'M5 3v4M19 3v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2',layers:'M12 3 21 8 12 13 3 8 12 3z',spark:'M12 2v20M2 12h20M5 5l14 14M19 5 5 19'};
-let greetingPending=false;
 function greetingPrefix(code,hour){
  const byTime=hour<6||hour>=19?'Buenas noches':hour<12?'Buenos días':'Buenas tardes';
  switch(code){
@@ -121,19 +120,7 @@ function greetingPrefix(code,hour){
   default:return byTime;
  }
 }
-function revealGreeting(){
- if(!greetingPending||!state.view||document.hidden||!document.body.classList.contains('gx-v2-private-visible')||
-    document.body.classList.contains('gx-v2-handoff-active')||!$('gx-v2-handoff').hidden)return;
- const line=$('greeting').querySelector('.greeting-line');
- if(!line.getClientRects().length)return;
- greetingPending=false;
- if(reduced()||!line.animate)return;
- // Una sola entrada, sin separar el nombre del saludo ni ocultar el texto.
- line.getAnimations().forEach(animation=>{if(animation.id==='gx-greeting-in')animation.cancel()});
- line.animate([{transform:'translateY(4px)',opacity:.38},{transform:'translateY(0)',opacity:1}],
-  {id:'gx-greeting-in',duration:380,easing:'cubic-bezier(.22,.75,.28,1)'});
-
-}
+// El fundido del arranque ya revela el saludo. No reiniciar su opacidad al terminar el viaje del logo.
 function updateGreeting(name,code){
  const h=$('greeting'),line=h.querySelector('.greeting-line');
  const prefix=greetingPrefix(code,new Date().getHours());
@@ -145,15 +132,10 @@ function updateGreeting(name,code){
  person.style.overflowWrap='anywhere';
  line.replaceChildren(lead,' ',person);
  h.setAttribute('aria-label',phrase);
- greetingPending=true;
- requestAnimationFrame(revealGreeting);
 }
-window.addEventListener('goxion:v2-handoff:finished',revealGreeting);
-new MutationObserver(revealGreeting).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden||!state.view||!state.lastState)return;
  updateGreeting(firstName(),state.lastState);
- revealGreeting();
 });
 // Gesto expresivo, independiente de la transición Morficons y del CTA.
 const heroIcon=$('focus-icon');
@@ -1417,7 +1399,7 @@ if(reader)reader.subscribe(()=>void refreshClient());
 else window.addEventListener('goxion:realtime',event=>{if(!['account_state','rewards','referrals','client_state','client_access','cancellations','resync'].includes(event.detail?.scope||''))return;clearTimeout(realtimeTimer);realtimeTimer=setTimeout(()=>void refreshClient(),220)});
 window.GOXION_V2_RETRY_FEED=()=>load();
 window.addEventListener('goxion:client-ready',()=>{void load()});
-window.addEventListener('goxion:client-logout',()=>{window.GOXION_M1_ACCOUNT_VIEW?.clear();loadFlight=null;refreshFlight=null;sessionToken='';clearTimeout(realtimeTimer);tabScroll?.reset();historyDigest='';snapshotError=false;scrollGeneration++;heroStates?.reset();wipeServiceSecrets();serviceOperation=null;greetingPending=false;$('greeting').querySelector('.greeting-line').replaceChildren();$('greeting').setAttribute('aria-label','Hola');stopSavingsMotion();state.view=null;state.serviceDigest='';$('gxs-list').replaceChildren();$('gxm-list').replaceChildren();shell.hidden=true;window.GOXION_V2_CLIENT_ID=''});
+window.addEventListener('goxion:client-logout',()=>{window.GOXION_M1_ACCOUNT_VIEW?.clear();loadFlight=null;refreshFlight=null;sessionToken='';clearTimeout(realtimeTimer);tabScroll?.reset();historyDigest='';snapshotError=false;scrollGeneration++;heroStates?.reset();wipeServiceSecrets();serviceOperation=null;$('greeting').querySelector('.greeting-line').replaceChildren();$('greeting').setAttribute('aria-label','Hola');stopSavingsMotion();state.view=null;state.serviceDigest='';$('gxs-list').replaceChildren();$('gxm-list').replaceChildren();shell.hidden=true;window.GOXION_V2_CLIENT_ID=''});
 if(typeof getCurrentClientKey==='function'&&getCurrentClientKey())void load();
 // Se conserva Morphicons del laboratorio aprobado; icono SVG nativo si no hay red.
 if(!reduced())import('https://esm.sh/morphicons@2.0.2/dom?bundle').then(mod=>{
