@@ -62,3 +62,30 @@ La prueba se abre desde Ver cuenta. Solo afecta las dos entradas del laboratorio
 - Desglose muestra cuántos descuentos, abonos y cargos hay antes de abrir. Diferenciar importes y mostrar el total oficial cuando falta la línea de cierre y hay un pago disponible. Sin cambios en los importes del motor.
 - El envío de una imagen desde el laboratorio crea una revisión real. Advertir al adjuntar y pedir confirmación al enviar. Cancelar conserva el adjunto y no registra un pago. No trasladar la advertencia específica del laboratorio a producción.
 - Pruebas con cuentas ficticias mensuales y multifecha, portapapeles simulado y envío cancelado. Pendiente de valoración de Henry en iPhone. Sin aprobación de migración.
+
+## 31 de diciembre · Evaluación de Index V13 frente a la oficial
+
+Henry valoró la fluidez y la copia directa de CLABE. Las siguientes decisiones son recomendaciones para el siguiente espejo, pendientes de aprobación. No se modificaron las interfaces durante la auditoría.
+
+### Prueba de la cartera
+
+Se contrastaron las entradas vigentes en el repositorio con datos ficticios y portapapeles simulado en Chromium móvil. La variante compacta solo se aplicó de forma temporal en el navegador. La altura es la del panel de transferencia completo en píxeles CSS. Las alturas pueden variar en Safari.
+
+| Variante | 390 × 844 | 375 × 667 | Franja inferior | Toques para copiar desde el frente activo |
+| --- | ---: | ---: | ---: | ---: |
+| Oficial | 497 | 492 | 38 | 2 |
+| Experimental V13 | 571 | 567 | 105 | 1 |
+| Compacta local | 510 | 506 | 44 | 1 |
+
+El selector con nombres y el gesto eligen la misma tarjeta. Los botones permiten cambiar sin deslizar, pero los nombres repiten el frente. La oficial ya ofrece dos indicadores interactivos. Recuperar esa presentación en la misma fila que la acción de copia, con nombres accesibles, foco visible, área táctil amplia y estado seleccionado. Mantener el banco en la acción de copiar para identificar el destino. Al girar la tarjeta, el control frontal se oculta y el reverso mantiene la copia junto a los datos.
+
+Se verificó que Nu y Revolut copiaran los 18 dígitos correspondientes a la tarjeta elegida en oficial y V13. La variante compacta conservó la copia al regresar a Nu. No se midieron preferencias de clientes ni cuadros por segundo.
+
+### Criterio de traslado
+
+- Conservar el gesto horizontal de las pestañas, el ajuste de altura desde la posición anterior, la entrada lateral del contenido y el movimiento reducido. Estos efectos son independientes de los nombres de los bancos. Revisar beginSwitch, finishSwitch y las reglas ix-switch junto con el indicador nativo de index3-motion.js. No superponer una segunda transición de apertura.
+- Conservar el importe con centavos y la CLABE como acciones separadas. Confirmar qué dato se copió. Probar que al cambiar banco rápidamente se bloquee la copia hasta que la tarjeta se detenga.
+- Conservar el comprobante al cambiar de pestaña dentro del mismo pago. Mantener Cambiar y Quitar como acciones distintas. Conservar el control de cliente, periodo, importe y cargos antes de enviar. El aviso de prueba y su confirmación pertenecen solo al laboratorio.
+- Conservar Mis pagos por mes. La búsqueda cruza periodos y sirve para localizar movimientos sin recordar el mes. Evaluar mostrar el campo bajo demanda en historiales cortos.
+- Mantener el resumen de ajustes cerrado y los importes al expandir. Conservar una sola línea de total en el detalle y comprobar mensual, multifecha y paquetes con datos representativos.
+- No trasladar íntegramente index-interacciones.js. Extraer cambios acotados sobre el controlador oficial vigente y conservar sus validaciones. Comprobar por separado en iPhone antes de solicitar publicación.
