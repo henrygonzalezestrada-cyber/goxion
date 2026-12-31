@@ -2,7 +2,7 @@
 
 28 de diciembre de 2026 · Mi Espacio e Index
 
-[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=13) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=14) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
 
 Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
 
@@ -107,3 +107,11 @@ La oficial y el laboratorio comparten el controlador de campañas de Catálogo y
 Las propuestas de depuración están pendientes de decisión. El análisis no implica autorización para modificar campañas, precios o interfaces oficiales.
 
 Prueba local a 390 × 844 px con datos simulados, como visitante y con sesión simulada, en ambas versiones. Con cero campañas se ocultó el carrusel. Con tres, las tarjetas midieron 360 × 438.5 px, avanzaron automáticamente de 1/3 a 2/3 y permitieron pasar manualmente a 3/3. No se usaron cuentas de clientes ni se reactivaron campañas. Queda por comprobar el teclado en un iPhone físico.
+
+## 31 de diciembre · Saludo del Inicio privado · V14
+
+El saludo previo comenzaba con Hola detrás del logo y rotaba frases genéricas cada 13 segundos salvo estados urgentes o movimiento reducido. En el espejo ahora se usa la hora local al abrir o volver a la página y el estado de la tarjeta principal. Hay frases específicas de bienvenida, revisión, prórroga y cuenta al corriente por la tarde. Las alertas mantienen un saludo neutro por horario. Se evita repetir el aviso de la tarjeta o cambiar el texto mientras se lee.
+
+La entrada por bloques espera a que desaparezca el logo, respeta movimiento reducido y limpia el nombre al salir. En Chromium móvil local con sesión simulada se comprobó el orden de entrada para alta, revisión y cuenta al corriente, y la ausencia de animación con pago vencido y movimiento reducido. Se acortó después la bienvenida a «Un gusto» y se verificaron las frases por horario. Pendiente revisión visual en Safari físico, incluido el teclado de la lupa.
+
+Para migrar, trasladar únicamente las diferencias de saludo de feed-saludo.js frente a official-feed-runtime-k3.js (base 09d86f5592b0745558c00694919f1b481da73a35). Conservar cambios posteriores del controlador oficial. Sin publicación oficial autorizada.
