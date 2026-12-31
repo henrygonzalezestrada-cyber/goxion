@@ -2,7 +2,7 @@
 
 28 de diciembre de 2026 · Mi Espacio e Index
 
-[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=14) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
+[Entrar en el laboratorio](https://henrygonzalezestrada-cyber.github.io/goxion/laboratorio-open-ui/ayuda.html?v=15) · [Versión V10 de referencia](https://github.com/henrygonzalezestrada-cyber/goxion/blob/688626beec55b345460e252d06c488af2b7b50f0/laboratorio-open-ui/ayuda.html)
 
 Este directorio queda excluido de la paridad, los pendientes generales y los despliegues de las interfaces oficiales. Comparte la sesión y los servicios reales. Usar datos simulados para pruebas de escritura. El visto bueno al diseño no autoriza la migración.
 
@@ -115,3 +115,9 @@ El saludo previo comenzaba con Hola detrás del logo y rotaba frases genéricas 
 La entrada por bloques espera a que desaparezca el logo, respeta movimiento reducido y limpia el nombre al salir. En Chromium móvil local con sesión simulada se comprobó el orden de entrada para alta, revisión y cuenta al corriente, y la ausencia de animación con pago vencido y movimiento reducido. Se acortó después la bienvenida a «Un gusto» y se verificaron las frases por horario. Pendiente revisión visual en Safari físico, incluido el teclado de la lupa.
 
 Para migrar, trasladar únicamente las diferencias de saludo de feed-saludo.js frente a official-feed-runtime-k3.js (base 09d86f5592b0745558c00694919f1b481da73a35). Conservar cambios posteriores del controlador oficial. Sin publicación oficial autorizada.
+
+## 31 de diciembre · Continuidad y nombres largos · V15
+
+Reproducción en Chromium móvil local con sesión simulada. En V14 al abrir Soporte desde un servicio y volver por la casa, el feed recuperó 385 px y la memoria adicional de la cápsula impuso 0. La restauración también activaba la ocultación automática. En V15 solo los visitantes utilizan la memoria adicional. Se conserva la del feed privado y se excluye el desplazamiento de restauración del gesto de ocultar. El recorrido de prueba regresó a 400 px desde Soporte y desde Catálogo sin ocultar la barra.
+
+El saludo conserva la reserva de dos líneas. Puede crecer si el primer nombre necesita más espacio. Se comprobó un nombre continuo de 28 caracteres a 320, 375, 390 y 430 px y la altura habitual con Henry a 320 px. Pendiente comprobación en Safari físico. Oficial intacta.
