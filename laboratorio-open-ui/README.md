@@ -89,3 +89,21 @@ Se verificó que Nu y Revolut copiaran los 18 dígitos correspondientes a la tar
 - Conservar Mis pagos por mes. La búsqueda cruza periodos y sirve para localizar movimientos sin recordar el mes. Evaluar mostrar el campo bajo demanda en historiales cortos.
 - Mantener el resumen de ajustes cerrado y los importes al expandir. Conservar una sola línea de total en el detalle y comprobar mensual, multifecha y paquetes con datos representativos.
 - No trasladar íntegramente index-interacciones.js. Extraer cambios acotados sobre el controlador oficial vigente y conservar sus validaciones. Comprobar por separado en iPhone antes de solicitar publicación.
+
+## 31 de diciembre · Comparación de Mi Espacio
+
+La oficial y el laboratorio comparten el controlador de campañas de Catálogo y la consulta promociones-catalogo. Se verificaron los archivos publicados en el repositorio. El catálogo público respondió correctamente con cero ofertas. Las tres campañas publicadas vencieron el 31 de diciembre de 2026 en horario de Ciudad de México. El combo HBO Max + Prime Video terminó a las 07:03, Disney+ a las 07:06 y Prime Video de tres meses a las 13:00. El filtro exige que la fecha final sea posterior al momento de la consulta, aunque el interruptor siga activo. Cualquier renovación es una decisión comercial aparte.
+
+| Tarea | Oficial | Laboratorio y recomendación |
+| --- | --- | --- |
+| Cambiar de sección | Navegación superior | Conservar la cápsula inferior y la memoria por sección. En el ejemplo móvil el carrusel empieza 92 px más arriba. |
+| Regresar al punto de lectura | Desplazamiento normal | Conservar la flecha reversible. Evaluar retirar el retorno textual del menú de atajos solo cuando lleva al mismo destino. |
+| Buscar | Lupa en la barra de filtros | Conservar una sola lupa flotante, con búsqueda por presupuesto y recientes. Mantener acceso por teclado y validar con teclado de Safari. |
+| Precio de entrada | Mínimo de todos los planes de la tarjeta | Conservar el menor precio con cupo y Agotado si no hay disponibilidad. |
+| Decidir entre planes | En portada, comparación de un perfil con la suscripción directa | El comparador de dos planes propios sirve a otra decisión. Mantener ambos, con una entrada contextual por pantalla. Ocultar el atajo redundante cuando el botón ya se ve. |
+| Filtrar | Opciones visibles | Conservar la fila Comparar planes y Filtros. Aplicar un filtro requiere más toques. Mantener contador y restablecimiento. Mostrar Con combos solo si hay coincidencias o si el filtro está activo para permitir desactivarlo. |
+| Descubrir | Puede mostrar un aviso sin productos | Conservar la ocultación de Descubre más vacío. Aplicar el mismo criterio a recomendaciones sin datos, respetando las demás categorías con contenido. |
+
+Las propuestas de depuración están pendientes de decisión. El análisis no implica autorización para modificar campañas, precios o interfaces oficiales.
+
+Prueba local a 390 × 844 px con datos simulados, como visitante y con sesión simulada, en ambas versiones. Con cero campañas se ocultó el carrusel. Con tres, las tarjetas midieron 360 × 438.5 px, avanzaron automáticamente de 1/3 a 2/3 y permitieron pasar manualmente a 3/3. No se usaron cuentas de clientes ni se reactivaron campañas. Queda por comprobar el teclado en un iPhone físico.
