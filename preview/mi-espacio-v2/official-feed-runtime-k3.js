@@ -110,29 +110,33 @@ function heroState(view){
  return ['soon','Revisa tu próximo pago',dateText(date)?when:'Fecha principal · día '+(Number(c.dia_pago)||15),'due','calendar'];
 }
 const paths={alert:'M12 2 22 20H2L12 2z',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',check:'M4 12l5 5L20 6',calendar:'M5 3v4M19 3v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2',layers:'M12 3 21 8 12 13 3 8 12 3z',spark:'M12 2v20M2 12h20M5 5l14 14M19 5 5 19'};
-let greetingTimer=0;
-function greeting(name,phrase){
- const h=$('greeting'),line=h.querySelector('.greeting-line');line.replaceChildren();
- // Texto real del cliente: misma animación por palabras que el laboratorio.
- for(const part of phrase.split(/(\s+)/)){
-  if(!part)continue;if(!part.trim()){line.append(document.createTextNode(part));continue}
-  const span=document.createElement('span');span.className='word';span.textContent=part;
-  if(part===name)span.classList.add('name');line.append(span);
-  if(!reduced()&&span.animate)span.animate([{transform:'translateY(70%)',filter:'blur(9px)',opacity:0},{transform:'translateY(0)',filter:'blur(0)',opacity:1}],{duration:640,delay:Math.min(line.childElementCount*50,310),easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
+function greetingPrefix(code,hour){
+ const byTime=hour<6||hour>=19?'Buenas noches':hour<12?'Buenos días':'Buenas tardes';
+ switch(code){
+  case 'new':return 'Un gusto';
+  case 'clear':return hour>=12&&hour<19?'Qué gusto verte':byTime;
+  case 'review':return 'Gracias';
+  case 'extension':return 'Qué bueno verte';
+  default:return byTime;
  }
+}
+// El fundido del arranque ya revela el saludo. No reiniciar su opacidad al terminar el viaje del logo.
+function updateGreeting(name,code){
+ const h=$('greeting'),line=h.querySelector('.greeting-line');
+ const prefix=greetingPrefix(code,new Date().getHours());
+ const phrase=prefix+', '+name;
+ if(state.lastState&&h.getAttribute('aria-label')===phrase&&line.querySelector('.name'))return;
+ const lead=document.createElement('span'),person=document.createElement('span');
+ lead.className='word';lead.textContent=prefix+',';
+ person.className='word name';person.textContent=name;
+ person.style.overflowWrap='anywhere';
+ line.replaceChildren(lead,' ',person);
  h.setAttribute('aria-label',phrase);
 }
-function updateGreeting(name,code){
- clearInterval(greetingTimer);greetingTimer=0;
- const urgent=['correction','incomplete','suspended','overdue','review'].includes(code);
- const phrases=['Hola, '+name,'Qué gusto, '+name,'Bienvenido, '+name];
- let i=0;greeting(name,phrases[0]);
- if(urgent||reduced())return;
- greetingTimer=setInterval(()=>{
-  if(document.hidden||state.lastState!==code||!state.view||!document.body.classList.contains('gx-v2-private-visible'))return;
-  i=(i+1)%phrases.length;greeting(name,phrases[i]);
- },13000);
-}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||!state.view||!state.lastState)return;
+ updateGreeting(firstName(),state.lastState);
+});
 // Gesto expresivo, independiente de la transición Morficons y del CTA.
 const heroIcon=$('focus-icon');
 const heroGestures=new Set(['check','alert','calendar','layers','spark']);
@@ -163,7 +167,7 @@ function renderHero(){
  else{icon.setAttribute('aria-hidden','true');icon.removeAttribute('role');icon.removeAttribute('tabindex');icon.removeAttribute('aria-label')}
  const path=$('state-path'),shape=paths[s[4]]||paths.check;
  if(prev!==s[0]||path.getAttribute('d')!==shape){if(iconHandle){try{iconHandle.morphTo(shape,'smooth')}catch(_){path.setAttribute('d',shape)}}else path.setAttribute('d',shape);}
- if(!prev||prev!==s[0])updateGreeting(firstName(),s[0]);
+ updateGreeting(firstName(),s[0]);
  const c=state.view.cliente,account=state.view.estado_cuenta;
  const prepaid=window.GOXION_FINANCIAL?.prepaidBalance?.(account);
  $('gxi-account-info').textContent=account?.publicable===true&&prepaid?.rows.length
@@ -1395,7 +1399,7 @@ if(reader)reader.subscribe(()=>void refreshClient());
 else window.addEventListener('goxion:realtime',event=>{if(!['account_state','rewards','referrals','client_state','client_access','cancellations','resync'].includes(event.detail?.scope||''))return;clearTimeout(realtimeTimer);realtimeTimer=setTimeout(()=>void refreshClient(),220)});
 window.GOXION_V2_RETRY_FEED=()=>load();
 window.addEventListener('goxion:client-ready',()=>{void load()});
-window.addEventListener('goxion:client-logout',()=>{window.GOXION_M1_ACCOUNT_VIEW?.clear();loadFlight=null;refreshFlight=null;sessionToken='';clearTimeout(realtimeTimer);tabScroll?.reset();historyDigest='';snapshotError=false;scrollGeneration++;heroStates?.reset();wipeServiceSecrets();serviceOperation=null;clearInterval(greetingTimer);greetingTimer=0;stopSavingsMotion();state.view=null;state.serviceDigest='';$('gxs-list').replaceChildren();$('gxm-list').replaceChildren();shell.hidden=true;window.GOXION_V2_CLIENT_ID=''});
+window.addEventListener('goxion:client-logout',()=>{window.GOXION_M1_ACCOUNT_VIEW?.clear();loadFlight=null;refreshFlight=null;sessionToken='';clearTimeout(realtimeTimer);tabScroll?.reset();historyDigest='';snapshotError=false;scrollGeneration++;heroStates?.reset();wipeServiceSecrets();serviceOperation=null;$('greeting').querySelector('.greeting-line').replaceChildren();$('greeting').setAttribute('aria-label','Hola');stopSavingsMotion();state.view=null;state.serviceDigest='';$('gxs-list').replaceChildren();$('gxm-list').replaceChildren();shell.hidden=true;window.GOXION_V2_CLIENT_ID=''});
 if(typeof getCurrentClientKey==='function'&&getCurrentClientKey())void load();
 // Se conserva Morphicons del laboratorio aprobado; icono SVG nativo si no hay red.
 if(!reduced())import('https://esm.sh/morphicons@2.0.2/dom?bundle').then(mod=>{
