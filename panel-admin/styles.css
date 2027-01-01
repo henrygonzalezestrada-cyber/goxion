@@ -581,3 +581,10 @@ dialog[data-tone="success"] .dialog-head {background:#f3faf6}
 
 /* Mantener estable el espacio del resultado al copiar. */
 #detail .task-controls .gx-copy-status{display:block;min-height:2.8em;line-height:1.4;font-size:13px!important;margin:6px 0 0;overflow-wrap:anywhere}
+
+.gx-inbox [data-device],.gx-inbox .gx-hours,.gx-inbox .gx-hours label{min-width:0;max-width:100%;box-sizing:border-box}
+.gx-inbox .gx-hours label{grid-template-columns:minmax(0,1fr)}
+.gx-inbox [data-device] .gx-hours input[type=time]{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;padding-inline:8px;font:inherit;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;text-align:left}
+.gx-inbox .gx-hours input::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
+.gx-inbox [data-device]{container-type:inline-size}
+@container (max-width:305px){.gx-inbox .gx-hours{grid-template-columns:minmax(0,1fr)}}
