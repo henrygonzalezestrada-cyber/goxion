@@ -292,10 +292,10 @@ Deno.serve(async (req) => {
       const estado=String(datos.estado||"");
       const motivo=String(datos.motivo||"").trim();
       const periodo=String(datos.periodo||"");
-      if(!uuid.test(clienteId)||!uuid.test(key)||!["pendiente","suspendido"].includes(estado)||
+      if(!uuid.test(clienteId)||!uuid.test(key)||!["pendiente","suspendido","reactivar"].includes(estado)||
         !/^\d{4}-(0[1-9]|1[0-2])-01$/.test(periodo)||motivo.length<3||motivo.length>240||datos.confirmado!==true)
         return responder({ok:false,codigo:"FIN_ESTADO_DATOS_INVALIDOS",error:"Confirma el cliente, estado, periodo y motivo."},400);
-      if(estado==="pendiente"){
+      if(estado==="pendiente"||estado==="reactivar"){
         const capacidad=await validarCapacidadReactivacion(supabase,clienteId);
         if(!capacidad.ok)return responder({ok:false,codigo:"CAPACIDAD_REACTIVACION_INSUFICIENTE",error:"No hay cupos suficientes para reactivar este espacio.",bloqueos:capacidad.bloqueos},409);
       }
@@ -306,6 +306,7 @@ Deno.serve(async (req) => {
         const map:Record<string,string>={
           FIN_COMPROBANTE_EN_REVISION:"Resuelve primero el comprobante en revisión.",
           FIN_SALDO_O_PERIODO_DESACTUALIZADO:"El periodo cambió. Actualiza la ficha.",
+          FIN_SUSPENSION_NO_VERIFICADA:"No se encontró una suspensión verificable del mismo periodo. Revisa el historial.",
           FIN_SIN_SALDO_COBRABLE:"No hay saldo pendiente; no corresponde cambiar el estado a pendiente.",
           FIN_TERMINOS_RECHAZADOS:"Los términos rechazados impiden una reactivación.",
           FIN_CLAVE_REUTILIZADA:"La clave corresponde a otro movimiento.",

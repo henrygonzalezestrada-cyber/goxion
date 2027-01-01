@@ -13,6 +13,17 @@
       ownerFrame=ancestor;
     }
   } catch { /* a different-origin parent does not own this workspace */ }
+  const mirror=root?.document.documentElement.dataset.adminEnv==='aceptacion';
+  if(mirror){
+    // Only this same-origin editor's Storage prototype, never the parent window.
+    for(const name of ['getItem','setItem','removeItem']){
+      const method=Storage.prototype[name];
+      Storage.prototype[name]=function(key,...args){
+        if(this===sessionStorage&&key==='GOXION_ADMIN_TOKEN')key='GOXION_ADMIN_QA_TOKEN';
+        return method.call(this,key,...args);
+      };
+    }
+  }
   const connected=()=>root!==null;
   window.goxionAbrirOfertaEnFicha=(cliente,promocion)=>root?.goxionPanelAbrirOferta?.(ownerFrame,cliente,promocion)===true;
   const notify=kind=>{if(root)root.goxionPanelEvent(kind,ownerFrame)};
@@ -28,6 +39,13 @@
   window.fetch=async (url,init={})=>{
     const target=new URL(typeof url==='string'?url:url.url||String(url),location.href);
     const api=target.origin===origin&&target.pathname.startsWith('/functions/v1/');
+    if(mirror&&api){
+      const mapped={'admin-acciones':'admin4-acciones','admin-operaciones':'admin4-operaciones','notificar-goxion':'admin4-notificar'};
+      const endpoint=target.pathname.split('/').pop();
+      target.hostname='nsvybyvvdpdgbgtvydfb.supabase.co';
+      if(Object.hasOwn(mapped,endpoint))target.pathname='/functions/v1/'+mapped[endpoint];
+      url=url instanceof Request?new Request(target.href,url):target.href;
+    }
     if(api&&!connected())throw new Error('Abre este editor desde el panel de GOXION.');
     let payload={};try{if(typeof init.body==='string')payload=JSON.parse(init.body);}catch{}
     const writing=api && String(init.method||'GET').toUpperCase()==='POST' && payload.accion && writeActions.test(payload.accion);

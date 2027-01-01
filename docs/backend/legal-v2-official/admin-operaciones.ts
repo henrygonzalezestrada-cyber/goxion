@@ -34,10 +34,162 @@ async function pinDisponible(sb:any,pin:string,excludeId=""){
   for(const row of q.data||[]){if(excludeId && String(row.id)===excludeId)continue; const hash=String(row.codigo_hash||""); if(hash && bcrypt.compareSync(pin,hash))return false;} return true;
 }
 
+const endpointValid=(value:unknown)=>{
+  if(typeof value!=="string"||value.length>2048)return false;
+  try {
+    const u=new URL(value),h=u.hostname;
+    return u.protocol==="https:"&&!u.port&&!u.username&&!u.password&&!u.hash&&u.pathname!=="/"&&(
+      h==="fcm.googleapis.com"||h==="updates.push.services.mozilla.com"||
+      h==="web.push.apple.com"||h.endsWith(".push.apple.com")||
+      h.endsWith(".notify.windows.com")
+    );
+  }catch{return false;}
+};
+const decode=(s:string)=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
+function subscriptionValid(s:any) {
+  try{return endpointValid(s?.endpoint)&&/^[A-Za-z0-9_-]{87}$/.test(s?.keys?.p256dh)&&/^[A-Za-z0-9_-]{22}$/.test(s?.keys?.auth)&&decode(s.keys.p256dh)[0]===4;}catch{return false}
+}
+
+const gxDevices="gx_admin_dispositivos_v1",gxJobs="gx_admin_envios_v1",gxFeed="gx_admin_avisos_v1";
+
+async function gxKeys(sb:any){
+
+ const read=await sb.rpc("gx_admin_prod_vapid",{nuevo:null});
+ if(read.error)throw Error("Configuración de avisos no disponible");
+ if(read.data)return read.data;
+ const {default:push}=await import("npm:web-push@3.6.7");
+ const result=await sb.rpc("gx_admin_prod_vapid",{nuevo:push.generateVAPIDKeys()});
+ if(result.error||!result.data)throw Error("No se pudo preparar el envío");
+ return result.data;
+}
+async function gxSend(sb:any,d:any,payload:any){
+ const sub={endpoint:d.endpoint,keys:d.claves};
+ if(!subscriptionValid(sub))return 410;
+ const {publicKey,privateKey}=await gxKeys(sb);
+ if(!publicKey||!privateKey)return 503;
+ try{
+  const {default:push}=await import("npm:web-push@3.6.7");
+  const req=push.generateRequestDetails(sub,JSON.stringify(payload),{TTL:300,urgency:payload.urgent?"high":"normal",
+    vapidDetails:{subject:"https://henrygonzalezestrada-cyber.github.io/goxion/",publicKey,privateKey}});
+  const r=await fetch(req.endpoint,{method:"POST",headers:req.headers,body:req.body as BodyInit,redirect:"error",signal:AbortSignal.timeout(8000)});
+  await r.body?.cancel();return r.status;
+ }catch{return 0}
+}
+async function gxDispatch(sb:any){
+ const now=new Date(),stamp=now.toISOString();
+ const clock=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"America/Mexico_City"}).format(now);
+ const at=Number(clock.slice(0,2))*60+Number(clock.slice(3));
+ const {data:jobs,error}=await sb.rpc("gx_admin_turno_v1");
+ if(error)throw error;
+ if(!jobs.length)return res({ok:true});
+ const [dev,feed,badge]=await Promise.all([sb.from(gxDevices).select("*").in("id",jobs.map((x:any)=>x.dispositivo)),
+ sb.from(gxFeed).select("id,tipo,prioridad,leida,eliminado,archivado,pospuesto,resuelto").in("id",jobs.map((x:any)=>x.aviso)),
+ sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",false).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp)]);
+ if(dev.error||feed.error||badge.error)throw Error("Lectura incompleta");
+ await Promise.all(dev.data.map(async(d:any)=>{
+  if(Date.parse(d.vence)<=now.getTime()){await sb.from(gxDevices).delete().eq("id",d.id);return}
+  const prefs=d.preferencias,send:any[]=[],discard:string[]=[];
+  const remove=(ids:string[])=>sb.from(gxJobs).delete().eq("dispositivo",d.id).in("aviso",ids);
+  for(const job of jobs.filter((x:any)=>x.dispositivo===d.id)){
+   const n=feed.data.find((a:any)=>a.id===job.aviso);
+   const cat=/pedido/.test(n?.tipo)?"pedidos":/pago|cobro|comprobante/.test(n?.tipo)?"pagos":/alerta|falla|incidencia|soporte|consulta|ayuda/.test(n?.tipo)?"soporte":"otros";
+   if(!n||n.archivado||n.eliminado||n.resuelto||(n.leida&&!n.pospuesto)||n.prioridad>prefs.max||!prefs.tipos.includes(cat)||job.intento>5){discard.push(job.aviso);continue}
+   const start=prefs.desde,end=prefs.hasta;
+   const quiet=start<end?at>=start&&at<end:at>=start||at<end;
+   let delay=prefs.silencio&&start!==end&&quiet?(end-at+1440)%1440:0;
+   if(!delay&&prefs.resumen&&n.prioridad!==1&&job.intento===1)delay=60-at%60;
+   if(delay){await sb.from(gxJobs).update({siguiente:new Date(now.getTime()+delay*60000).toISOString()}).eq("dispositivo",d.id).eq("aviso",n.id);continue}
+   send.push(n);
+  }
+  if(discard.length)await remove(discard);
+  if(!send.length)return;
+  const groups=prefs.resumen?[send]:send.map(n=>[n]);
+  for(const group of groups){
+  const code=await gxSend(sb,d,{id:group.length===1?group[0].id:null,kind:group.length===1?group[0].tipo:null,count:group.length,urgent:group.some((x:any)=>x.prioridad===1),badge:badge.count});
+  if(code===410||code===404){await sb.from(gxDevices).delete().eq("id",d.id);break}
+  else if(code>=200&&code<300)await remove(group.map(x=>x.id));
+  }
+ }));
+ return res({ok:true});
+}
+async function gxAdminFeed(sb:any,accion:string,d:any){
+ if(accion==="avisos_adjunto"){
+  const {data:n,error}=await sb.from("notificaciones_admin").select("id,cliente_id,referencia").eq("id",d.id).eq("tipo","soporte").is("gx_eliminado",null).maybeSingle();
+  if(error||!n?.cliente_id||n.referencia!=="adjunto:"+n.id)return res({ok:false,error:"Adjunto no disponible."},404);
+  const signed=await sb.storage.from("goxion-soporte-privado").createSignedUrl(n.cliente_id+"/"+n.id,90,{download:"soporte"});
+  if(!signed.data?.signedUrl)return res({ok:false,error:"No se pudo recuperar el archivo."},409);
+  return res({ok:true,url:signed.data.signedUrl});
+ }
+ if(accion==="avisos_listar"){
+  const stamp=new Date().toISOString();
+  const [result,orders,unread,read]=await Promise.all([
+   sb.from(gxFeed).select("*").order("created_at",{ascending:false}).order("id").range(0,499),
+   sb.from("goxion_pedidos_v1").select("referencia,cliente_id,creado_en,revision_en,aviso_id",{count:"exact"}).is("entregado_en",null).order("creado_en").limit(500),
+   sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",false).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp),
+   sb.from(gxFeed).select("id",{head:true,count:"exact"}).eq("leida",true).eq("archivado",false).is("eliminado",null).or("pospuesto.is.null,pospuesto.lte."+stamp)
+  ]);
+  if(result.error||orders.error||unread.error||read.error)throw result.error||orders.error||unread.error||read.error;
+  return res({ok:true,avisos:result.data,pedidos:orders.data,pendientes:orders.count,sin_leer:unread.count,leidos:read.count,corte:stamp});
+ }
+ if(accion==="avisos_entrada"){
+  // Alcance completo de Entrada. No afectar avisos posteriores a la vista ni otras carpetas.
+  const op=d.op,when=d.corte;
+  if(!["leer","limpiar","deshacer"].includes(op)||typeof when!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(when)||!Number.isFinite(Date.parse(when))||Date.parse(when)>Date.now()+5000)
+    return res({ok:false,error:"Actualiza la bandeja e inténtalo de nuevo."},400);
+  const stamp=new Date().toISOString();
+  const patch=op==="leer"?{leida:true}:{gx_eliminado:op==="limpiar"?stamp:null};
+  let q=sb.from("notificaciones_admin").update(patch,{count:"exact"});
+  if(op==="deshacer")q=q.eq("gx_eliminado",when);
+  else q=q.lte("created_at",when).eq("leida",op==="limpiar").is("gx_eliminado",null).eq("gx_archivado",false).or("gx_pospuesto.is.null,gx_pospuesto.lte."+when);
+  const result=await q;if(result.error)throw result.error;
+  return res({ok:true,afectados:result.count,deshacer:op==="limpiar"?stamp:null});
+ }
+ if(accion==="avisos_editar"||accion==="eliminar_notificaciones"){
+  const op=accion==="eliminar_notificaciones"?"eliminar":String(d.op);
+  const updates:Record<string,unknown>={leer:{leida:true},noleer:{leida:false},archivar:{gx_archivado:true,gx_pospuesto:null},
+    devolver:{gx_archivado:false,gx_pospuesto:null},posponer:{gx_archivado:false,gx_pospuesto:new Date(Date.now()+3600000).toISOString()},
+    limpiar_visibles:{gx_eliminado:new Date().toISOString()},eliminar:{gx_eliminado:new Date().toISOString()},restaurar:{gx_eliminado:null},p1:{gx_prioridad:1},p2:{gx_prioridad:2},p3:{gx_prioridad:3},auto:{gx_prioridad:null}};
+  if(!Array.isArray(d.ids)||!d.ids.length||d.ids.length>500||!Object.hasOwn(updates,op))return res({ok:false,error:"Revisa la selección."},400);
+  let edit=sb.from("notificaciones_admin").update(updates[op]).in("id",d.ids);
+  if(op==="limpiar_visibles")edit=edit.eq("leida",true).is("gx_eliminado",null);
+  const q=await edit.select("id");
+  if(q.error)throw q.error;
+  return res({ok:true,afectados:q.data.length,eliminadas:q.data.length});
+ }
+ if(accion==="avisos_clave"){const keys=await gxKeys(sb);return res({ok:true,clave:keys.privateKey?keys.publicKey:null})}
+ if(accion==="avisos_alta"){
+  const p=d.preferencias;
+  if(!subscriptionValid(d.sub)||![1,2,3].includes(p?.max)||!Array.isArray(p?.tipos)||p.tipos.length<1||p.tipos.length>4||
+    p.tipos.some((v:string)=>!["pedidos","pagos","soporte","otros"].includes(v))||
+    ![p.desde,p.hasta].every(x=>Number.isInteger(x)&&x>=0&&x<1440))return res({ok:false,error:"Revisa categorías y horario."},400);
+  const q=await sb.from(gxDevices).upsert({endpoint:d.sub.endpoint,claves:d.sub.keys,preferencias:p,vence:new Date(Date.now()+30*86400000).toISOString()},{onConflict:"endpoint"}).select("id").single();
+  if(q.error)throw q.error;return res({ok:true,id:q.data.id});
+ }
+ if(accion==="avisos_baja"){
+  const del=await sb.from(gxDevices).delete().eq("id",d.id);if(del.error)throw del.error;return res({ok:true});
+ }
+ if(accion!=="avisos_prueba")return res({ok:false,error:"Acción desconocida."},400);
+ const row=await sb.from(gxDevices).select("*").eq("id",d.id).maybeSingle();
+ if(row.error)throw row.error;
+ if(!row.data||row.data.vence<=new Date().toISOString())return res({ok:false,error:"Activa los avisos en este dispositivo."},409);
+ const status=await gxSend(sb,row.data,{test:true,count:1});
+ return status>=200&&status<300?res({ok:true}):res({ok:false,error:"No se confirmó el envío. Revisa los permisos."},409);
+}
+
 Deno.serve(async(req)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
   if(req.method!=="POST")return res({ok:false,error:"Método no permitido"},405);
   try{
+    const hook=req.headers.get("X-GX-Dispatch");
+    if(hook){
+     if(!/^[a-f0-9]{64}$/.test(hook))return res({ok:false},401);
+     const qa=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
+     const verified=await qa.rpc("gx_admin_prod_autorizar",{candidato:hook});
+     if(verified.error||verified.data!==true)return res({ok:false},401);
+     await gxKeys(qa);
+     return await gxDispatch(qa);
+    }
+
     if(!(await auth(req)))return res({ok:false,error:"Sesión administrativa inválida o expirada"},401);
     const u=Deno.env.get("SUPABASE_URL"),k=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"); if(!u||!k)throw new Error("Configuración incompleta");
     const sb=createClient(u,k,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -317,8 +469,46 @@ Deno.serve(async(req)=>{
       });
     }
 
+    if(accion==="pedidos_admin"){
+      let q=sb.from("goxion_pedidos_v1").select("referencia,cliente_id,revision_en,entregado_en,creado_en,solicitud,preparacion").order("creado_en",{ascending:false}).limit(100);
+      if(cid)q=q.eq("cliente_id",cid);
+      if(!d.historial)q=q.is("entregado_en",null);
+      const r=await q;
+      if(r.error)throw r.error;
+      return res({ok:true,pedidos:r.data});
+    }
+    if(accion==="pedido_admin"){
+      const r=await sb.rpc("goxion_pedido_admin_v2",{ref:d.referencia,accion:d.paso,datos:d.datos||{}});
+      if(r.error){
+        const errors:Record<string,string>={ACTUALIZAR_PEDIDO:"El pedido cambió. Vuelve a abrirlo.",RECOTIZAR:"El cupo o la tarifa cambiaron. Vuelve a consultar.",REVISAR_ACCESOS:"Selecciona los accesos activos de este pedido sin repetir entregas.",VERIFICAR_PROMOCION:"Comprueba que la promoción y su versión correspondan a los accesos.",CLIENTE_BLOQUEADO:"Revisa la suspensión o los términos del cliente.",OFERTA_ESPECIAL:"Revisa esta modalidad en Catálogo antes de preparar el servicio."};
+        return res({ok:false,error:errors[r.error.message]||"Verifica la solicitud, el cliente y la vigencia de los servicios."},409);
+      }
+      return res({ok:true,pedido:r.data});
+    }
+    if(accion==="evidencia_mensual"){
+      const q=await sb.from("goxion_comprobantes_mensuales_envios_v1").select("id,cliente_id,archivo_sha256,referencia_externa,estado,codigo").eq("id",d.reporte_id).eq("cliente_id",cid).single();
+      const row=q.data;
+      if(!row)return res({ok:false,error:"No se encontró el reporte."},404);
+      const ref="privado:"+row.id;
+      if(row.referencia_externa!==ref&&row.codigo!=="PRIVADO_POR_VERIFICAR")return res({ok:true,historico:true});
+      const path=cid+"/"+row.id+"/"+row.archivo_sha256;
+      const signed=await sb.storage.from("goxion-mensual-privado").createSignedUrl(path,90);
+      if(!signed.data?.signedUrl)return res({ok:false,error:"Archivo pendiente de recuperación. No acredites sin comprobar el depósito."},409);
+      if(d.conciliar===true&&row.estado==="incierto"){
+        const fin=await sb.rpc("goxion_comprobante_mensual_resolver_v1",{p_cliente:cid,p_id:row.id,p_estado:"confirmado",p_ref:ref,p_codigo:null});
+        if(!fin.data?.ok)return res({ok:false,error:"Revisa la recepción antes de continuar."},409);
+      }
+      return res({ok:true,url:signed.data.signedUrl});
+    }
+    if(accion==="tomar_pedido"){
+      const ref=String(d.referencia||"");
+      if(!ref.trim()||ref.length>160)return res({ok:false,error:"Referencia inválida"},400);
+      const r=await sb.rpc("goxion_tomar_pedido_v1",{ref});
+      if(r.error)throw r.error;
+      return res({ok:true,tomado:r.data});
+    }
     if(accion==="marcar_notificaciones_leidas"){const ids=Array.isArray(d.ids)?d.ids:[]; let q=sb.from("notificaciones_admin").update({leida:true}); if(ids.length)q=q.in("id",ids); else q=q.eq("leida",false); const r=await q; if(r.error)throw r.error; return res({ok:true});}
-    if(accion==="eliminar_notificaciones"){const ids=Array.isArray(d.ids)?[...new Set(d.ids.map(String).filter(Boolean))]:[]; if(!ids.length)return res({ok:false,error:"No hay notificaciones para eliminar"},400); const q=await sb.from("notificaciones_admin").delete().in("id",ids).select("id"); if(q.error)throw q.error; return res({ok:true,accion,eliminadas:q.data?.length??0});}
+    if(accion.startsWith("avisos_")||accion==="eliminar_notificaciones")return await gxAdminFeed(sb,accion,d);
 
     if(accion==="guardar_referido_inteligente"){
       if(!cid)return res({ok:false,error:"Falta cliente_id"},400);
