@@ -19,7 +19,8 @@ const period=today.slice(0,7)+'-01',prev=new Date(Date.parse(period+'T12:00:00Z'
 const rows=[[-7,prev,2,6615,1715],[-1,period,1,5145,245],[20,period,2,4900,0]].map(([d,p,a,c,m],i)=>({cargo_id:uid(20+i),ciclo_id:p===prev?uid(30):uid(31),acceso_id:uid(40+a),cliente_servicio_id:contract,periodo:p,vence:day(d),base_centavos:4900,principal_centavos:4900,total_centavos:c,mora_centavos:m,descuento_centavos:0,descuento_total_centavos:0,pagado:false,ordinal:a,servicio:'Vix Premium (x2)'}));
 const b2={ok:true,cliente_id:id,periodo:prev,estado:'vencido',codigo:'B2_VERIFICADO',fuente_saldo:'obligaciones_b2',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'obligaciones_b2'},modo_cobro:'b2',publicable:true,total_actual:166.6,total_pendiente_centavos:16660,total_exigible_centavos:11760,periodos_abiertos:2,subtotal:147,cargos:{mora:19.6},descuentos:{total:0},fecha_calculo:today,obligaciones:rows};
 const monthly={ok:true,cliente_id:regular,periodo:period,estado:'pendiente',codigo:'GLOBAL_VERIFICADO',fuente_saldo:'global_legacy',fuente_financiera:'supabase:goxion_hibrido_contrato_unico_v1',contrato_financiero:{modo:'oficial',motor:'hibrido',version:'2.0',contabilidad:'global_legacy'},publicable:true,total_actual:45,total_pendiente_centavos:4500,subtotal:45,desglose:[]};
-const reminderStatement=client=>({...monthly,cliente_id:client,estado:'vencido',dias_atraso:1,fecha_vencimiento:day(-1)});
+let reminderAmount=45;
+const reminderStatement=client=>({...monthly,...(client===reminderNoPhone?{total_actual:reminderAmount,subtotal:reminderAmount,total_pendiente_centavos:reminderAmount*100}:{}),cliente_id:client,estado:'vencido',dias_atraso:1,fecha_vencimiento:day(-1)});
 const reminderClient=(id,nombre,telefono_normalizado)=>({id,nombre,folio:'QA-'+id.slice(-2),estado:'pendiente',dia_pago:Number(day(-1).slice(-2)),periodo_pendiente:period,telefono_normalizado});
 const offer={id:promo,nombre:'Prime video 3 meses',precio_promocional:99,duracion_periodos:3,duracion_tipo:'periodos',mecanica:'precio_fijo',activa:true,publicada:true,adquisicion_habilitada:true,inicio:new Date(Date.now()-86400000).toISOString(),fin:new Date(Date.now()+86400000).toISOString(),revision:1};
 // Add-ons still use the monthly acquisition flow, unlike prepaid fixed-price packages.
@@ -27,6 +28,8 @@ const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',du
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  const feed=[1,2].map(i=>({id:uid(60+i),titulo:"\u{1f514} Pedido de prueba "+i,mensaje:"Un título largo ".repeat(9),tipo:"pedidos",cliente_id:id,referencia:"pedido-"+i,created_at:new Date().toISOString(),leida:false,prioridad:i}));
+  const orders=feed.map(n=>({aviso_id:n.id,referencia:n.referencia,cliente_id:id,creado_en:n.created_at}));
   const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
   const altas=[],calendarios=[],created=new Map(),confirmed=new Map();
   let agreementUpdated=false,reminderReads=0,whatsAppAttempts=0;
@@ -41,6 +44,24 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const endpoint=url.pathname.split('/').at(-1),body=req.postDataJSON()||{},action=body.accion,data=body.datos||{};
    const json=(v,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(v)});
+   if(action==='avisos_listar')return json({ok:true,avisos:feed,pedidos:orders,corte:new Date().toISOString(),leidos:feed.filter(n=>n.leida&&!n.eliminado).length,sin_leer:feed.filter(n=>!n.leida&&!n.eliminado).length});
+   if(action==='avisos_entrada'){
+    const batch=new Date().toISOString();let afectados=0;
+    for(const n of feed){
+     if(data.op==='leer'&&!n.eliminado&&!n.leida){n.leida=true;afectados++}
+     if(data.op==='limpiar'&&!n.eliminado&&n.leida){n.eliminado=batch;afectados++}
+     if(data.op==='deshacer'&&n.eliminado===data.corte){n.eliminado=null;afectados++}
+    }
+    return json({ok:true,afectados,deshacer:data.op==='limpiar'?batch:null});
+   }
+   if(action==='avisos_editar'){
+    for(const n of feed.filter(n=>data.ids.includes(n.id))){
+     if(data.op==='eliminar')n.eliminado=new Date().toISOString();
+     if(data.op==='restaurar')n.eliminado=null;
+     if(data.op==='leer')n.leida=true;
+    }
+    return json({ok:true,afectados:data.ids.length});
+   }
    if(endpoint==='cancelaciones-admin'){
     if(action==='listar')return json({ok:true,solicitudes:[],legacy:[]});
     if(action==='ejecutar_baja_cuenta'&&data.cliente_id===regular&&data.vista?.cliente_id===regular
@@ -103,6 +124,47 @@ try{
   });
   await page.goto(origin+'/admin.html',{waitUntil:'domcontentloaded'});
   await page.getByLabel('Usuario',{exact:true}).fill('operador-local');await page.getByLabel('Contraseña',{exact:true}).fill('sin-acceso-real');await page.getByRole('button',{name:'Entrar al Admin'}).click();
+  await page.locator('#gx-daily [data-bucket="1"] b').filter({hasText:'2'}).first().waitFor({timeout:10000});
+  const checkLayout=async selector=>{
+   const bad=await page.locator(selector).evaluateAll(items=>items.filter(n=>n.offsetWidth&&(n.getBoundingClientRect().left< -1||n.getBoundingClientRect().right>innerWidth+1||n.scrollWidth>n.clientWidth+2)).map(n=>n.className));
+   assert.deepEqual(bad,[],selector+' en '+width+'px');
+  };
+  const home='.gx-buckets button,.gx-spot,.gx-tasks,.gx-tasks button';
+  await checkLayout(home);
+  if(width===390){await page.setViewportSize({width:430,height:910});await checkLayout(home);await page.setViewportSize({width,height:844})}
+  await page.locator('#notifications').click();
+  const inbox=page.locator('.gx-inbox');
+  await inbox.locator('.gx-entry').nth(1).waitFor();
+  await checkLayout('.gx-inbox,.gx-entry,.gx-inbox .notice-item,.gx-inbox .gx-bar');
+  assert.equal(await inbox.locator('.gx-entry input,.gx-entry .item-icon').count(),0);
+  assert.equal(await inbox.locator('.gx-entry strong').first().innerText(),'Pedido de prueba 1');
+  await checkLayout('.gx-tools,.gx-quick,.gx-quick button');
+  const box=await inbox.locator('.notice-item').first().boundingBox();
+  await page.mouse.move(box.x+box.width-14,box.y+25);await page.mouse.down();
+  await page.mouse.move(box.x+12,box.y+25,{steps:12});await page.mouse.up();
+  await inbox.locator('[data-undo]').waitFor({timeout:5500});
+  assert.equal(await inbox.locator('.gx-entry').count(),1);
+  await inbox.locator('[data-undo]').click();await inbox.locator('.gx-entry').nth(1).waitFor();
+  await inbox.locator('[data-mode]').click();
+  await inbox.locator('[data-select]').click();
+  await inbox.locator('.gx-batch select').selectOption('eliminar');
+  await inbox.locator('[data-apply]').click();
+  await inbox.locator('[data-undo]').waitFor();
+  assert.equal(await inbox.locator('.gx-entry').count(),0);
+  assert.equal(await page.locator('[data-bucket="1"] b').innerText(),'2');
+  await inbox.locator('[data-undo]').click();
+  await inbox.locator('.gx-entry').nth(1).waitFor();
+  await inbox.locator('[data-read]').click();
+  await page.locator('#notice-dot').waitFor({state:'hidden'});
+  page.once('dialog',d=>d.accept());
+  await inbox.locator('[data-clean]').click();
+  await inbox.locator('[data-undo]').waitFor();
+  assert.equal(await inbox.locator('.gx-entry').count(),0);
+  await inbox.locator('[data-undo]').click();await inbox.locator('.gx-entry').nth(1).waitFor();
+  assert.equal(await inbox.locator('.gx-entry[data-unread=true]').count(),0);
+  console.log('Deslizar, seleccionar, limpiar leídas y deshacer OK');
+  await page.locator('#close-dialog').click();
+  console.log(bt.name(),width,'Inicio + dos pedidos distintos + papelera, restaurar, leer OK');
   await page.locator('a[href="#clientes"]:visible').first().click();
   const b2Card=page.locator('[data-key="client-'+id+'"]');
   await b2Card.getByText('Vencido y próximos 7 días',{exact:true}).waitFor();
@@ -123,6 +185,7 @@ try{
   async function reopen(client,feature='add-service'){
    await dlg.locator('#close-dialog').click();await dlg.waitFor({state:'hidden'});
    await page.locator('[data-client="'+client+'"]').first().click();
+   if(!await dlg.locator('[data-feature="'+feature+'"]:visible').count()&&await dlg.locator('.gx-actions [data-feature="'+feature+'"]').count())await dlg.locator('.gx-actions summary').click();
    await page.locator('[data-feature="'+feature+'"]:visible').first().click();
    if(feature==='add-service')await select.waitFor();
   }
@@ -268,13 +331,29 @@ try{
   const noPhoneText=await draft.textContent();
   assert.match(noPhoneText,/Nora.*\$45/s);
   assert.equal(await wa.count(),0);
+  // Una actualización de fondo no debe invalidar el recordatorio de esta cuenta.
+  const syncReminder=()=>Promise.all([
+   page.waitForResponse(r=>r.url().endsWith('/admin-operaciones')&&r.request().method()==='POST'&&r.request().postDataJSON()?.accion==='avisos_listar',{timeout:12000}),
+   page.evaluate(()=>window.dispatchEvent(new CustomEvent('goxion:realtime',{detail:{scope:'resync'}})))
+  ]);
+  const beforeCopy=await draft.elementHandle();
+  await syncReminder();
   await copy.click();
+  assert.equal(await beforeCopy.evaluate(n=>n.isConnected),true);
   await dlg.getByText('Mensaje copiado.',{exact:true}).waitFor();
   assert.deepEqual(await page.evaluate(()=>window.qaReminderClipboard.drafts),[noPhoneText]);
   await page.evaluate(()=>window.qaReminderClipboard.deny=true);
   await copy.click();
-  await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el texto para copiarlo.',{exact:true}).waitFor();
+  await dlg.getByText('No se pudo copiar automáticamente. Mantén presionado el mensaje y elige Copiar.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>getSelection().getRangeAt(0).cloneContents().textContent),noPhoneText);
+  // Un importe distinto sí requiere preparar el texto de nuevo, sin enviarlo.
+  reminderAmount=55;
+  await syncReminder();
+  await dlg.getByText('El recordatorio cambió. Revisa el mensaje actualizado.',{exact:true}).waitFor({timeout:15000});
+  assert.match(await draft.textContent(),/Nora.*\$55/s);
+  assert.deepEqual(await page.evaluate(()=>window.qaReminderClipboard.drafts),[noPhoneText]);
+  reminderAmount=45;
+  console.log('Recordatorio estable tras resincronizar y saldo actualizado antes de copiar OK');
   await reopen(reminderPhone,'reminder');
   await copy.waitFor({timeout:20000});
   const phoneText=await draft.textContent();
