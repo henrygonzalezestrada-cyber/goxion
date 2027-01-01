@@ -631,7 +631,7 @@ async function gxReadInbox(){
  try{
   const r=await ae("admin-operaciones","avisos_listar",{},{signal:request.signal});
   if(version!==gxReadVersion||session!==pe||!ee())return;
-  const data=r.avisos.map(v=>({id:v.id,type:v.tipo||"",text:v.titulo||"Aviso",sub:v.mensaje||"",reference:v.referencia||"",client:v.cliente_id||"",at:v.created_at,read:v.leida,p:v.prioridad,archived:v.archivado,deleted:v.eliminado,until:v.pospuesto,resolved:v.resuelto}));
+  const data=r.avisos.map(v=>({id:v.id,type:v.tipo||"",text:gxPlainNotice(v.titulo)||"Aviso",sub:gxPlainNotice(v.mensaje),reference:v.referencia||"",client:v.cliente_id||"",at:v.created_at,read:v.leida,p:v.prioridad,archived:v.archivado,deleted:v.eliminado,until:v.pospuesto,resolved:v.resuelto}));
   const changed=JSON.stringify(gxInboxData)!==JSON.stringify(data)||gxReadError;
   const ordersChanged=JSON.stringify(gxOrders)!==JSON.stringify(r.pedidos);
   gxSnapshot=r.corte&&Number.isInteger(r.leidos)&&Number.isInteger(r.sin_leer)?{cut:r.corte,read:r.leidos,unread:r.sin_leer}:null;
@@ -665,8 +665,11 @@ async function gxReadInbox(){
 function gxSelect(key,label,options){
  return '<label>'+label+'<select data-filter="'+key+'">'+options.map(x=>'<option>'+h(x)+'</option>').join("")+'</select></label>';
 }
+function gxPlainNotice(text){
+ return String(text??"").replace(/\*\*(?!\*)([^\r\n*]+?)\*\*/g,"$1");
+}
 function gxNoticeText(text){
- const clean=String(text||"").replace(/^(?:[\s\u200d\ufe0f]|\p{Extended_Pictographic}|\p{Emoji_Modifier})+/u,"");
+ const clean=gxPlainNotice(text).replace(/^(?:[\s\u200d\ufe0f]|\p{Extended_Pictographic}|\p{Emoji_Modifier})+/u,"");
  return clean||text;
 }
 function gxSwipe(row,button,remove){
@@ -809,6 +812,13 @@ navigator.serviceWorker?.addEventListener("message",event=>{
 });
 const gxDeviceKey="gx-admin-device:"+Ns;
 function gxDevice(){try{return JSON.parse(localStorage.getItem(gxDeviceKey))||{}}catch{return {}}}
+// La página de inicio está fuera del alcance del worker de avisos.
+if(navigator.serviceWorker){
+ const script=new URL("./panel-admin/sw-admin.js",location.href);
+ navigator.serviceWorker.getRegistration(script.href).then(reg=>{
+  if(reg?.active?.scriptURL===script.href)return reg.update();
+ }).catch(()=>{});
+}
 async function gxOff(){
  const id=gxDevice().id;
  const request=id&&ee()?ae("admin-operaciones","avisos_baja",{id}).catch(()=>false):null;
@@ -831,7 +841,7 @@ function gxPhone(box){
  gxSelect("max","Recibir",["Solo urgentes","Urgentes y acciones","Todos"])+
  '<div class="gx-filter">'+types.map(t=>'<label><span><input type="checkbox" value="'+t+'" '+(p.tipos.includes(t)?"checked":"")+'> '+t[0].toUpperCase()+t.slice(1)+'</span></label>').join("")+'</div>'+
  '<label><input type="checkbox" data-summary> Resumen por hora salvo urgencias</label><label><input type="checkbox" data-silent> Silenciar en este horario (CDMX)</label>'+
- '<div class="gx-filter"><label>Desde<input type="time" value="'+clock(p.desde)+'"></label><label>Hasta<input type="time" value="'+clock(p.hasta)+'"></label></div>'+
+ '<div class="gx-filter gx-hours"><label>Desde<input type="time" value="'+clock(p.desde)+'"></label><label>Hasta<input type="time" value="'+clock(p.hasta)+'"></label></div>'+
  '<div class="gx-bar"><button disabled data-on>Activar o renovar por 30 días</button><button data-test>Probar</button><button data-off>Desactivar</button></div><p role="status"></p>');
  const get=s=>box.querySelector(s),msg=get("p[role]"),on=get("[data-on]"),test=get("[data-test]"),off=get("[data-off]");
  get("select").selectedIndex=p.max-1;get("[data-summary]").checked=!!p.resumen;get("[data-silent]").checked=!!p.silencio;

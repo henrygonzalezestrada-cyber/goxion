@@ -28,7 +28,7 @@ const addon={...offer,id:uid(8),nombre:'Complemento mensual',mecanica:'addon',du
 try{
  for(const width of [320,390]){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  const feed=[1,2].map(i=>({id:uid(60+i),titulo:"\u{1f514} Pedido de prueba "+i,mensaje:"Un título largo ".repeat(9),tipo:"pedidos",cliente_id:id,referencia:"pedido-"+i,created_at:new Date().toISOString(),leida:false,prioridad:i}));
+  const feed=[1,2].map(i=>({id:uid(60+i),titulo:"\u{1f514} Pedido de prueba "+i,mensaje:"**Un título largo** ".repeat(9),tipo:"pedidos",cliente_id:id,referencia:"pedido-"+i,created_at:new Date().toISOString(),leida:false,prioridad:i}));
   const orders=feed.map(n=>({aviso_id:n.id,referencia:n.referencia,cliente_id:id,creado_en:n.created_at}));
   const writes=[],cancellations=[],errors=[],unexpected=[],operations=new Set();
   const altas=[],calendarios=[],created=new Map(),confirmed=new Map();
@@ -138,6 +138,15 @@ try{
   await checkLayout('.gx-inbox,.gx-entry,.gx-inbox .notice-item,.gx-inbox .gx-bar');
   assert.equal(await inbox.locator('.gx-entry input,.gx-entry .item-icon').count(),0);
   assert.equal(await inbox.locator('.gx-entry strong').first().innerText(),'Pedido de prueba 1');
+  assert.ok(!(await inbox.locator('.gx-entry .gx-sub').first().textContent()).includes('**'));
+  await inbox.locator('.gx-settings,[data-device]').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+  await inbox.locator('.gx-hours input').first().waitFor();
+  assert.equal(await inbox.locator('.gx-hours input').count(),2);
+  assert.ok(await inbox.locator('.gx-hours input').evaluateAll(nodes=>nodes.every(n=>{
+    const r=n.getBoundingClientRect(),p=n.closest('[data-device]').getBoundingClientRect();
+    return r.width>90&&r.left>=p.left-1&&r.right<=p.right+1;
+  })));
+  await inbox.locator('.gx-settings,[data-device]').evaluateAll(nodes=>nodes.forEach(n=>n.open=false));
   await checkLayout('.gx-tools,.gx-quick,.gx-quick button');
   const box=await inbox.locator('.notice-item').first().boundingBox();
   await page.mouse.move(box.x+box.width-14,box.y+25);await page.mouse.down();
